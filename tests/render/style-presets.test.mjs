@@ -20,6 +20,19 @@ test('preset resources have no generated JavaScript style copy', () => {
     assert.doesNotMatch(fs.readFileSync('scripts/build/' + name, 'utf8'), /writeFile(?:Sync)?\([^\n]*style-presets\.js/);
   }
 });
+
+test('all built-in presets show crossings from z18, after traffic signals', () => {
+  for (const preset of ['osm-carto', 'gray', 'dark', 'bright']) {
+    const project = createProject();
+    const style = JSON.parse(fs.readFileSync(`assets/style-presets/${preset}.style`, 'utf8'));
+    applyStyleBundle(project, style, { replace: true });
+    const crossing = addFeature(project, 'crossing', [{ x: 50, y: 50 }]);
+    const signal = addFeature(project, 'traffic_signals', [{ x: 100, y: 100 }]);
+    assert.equal(geometryPaintedAtZoom(project, crossing, 17.99), false, preset);
+    assert.equal(geometryPaintedAtZoom(project, crossing, 18), true, preset);
+    assert.equal(geometryPaintedAtZoom(project, signal, 17), true, preset);
+  }
+});
 import { createPlanet } from "../../src/planet/project.js";
 import { resolvedStyle,resolvedTextStyle } from "../../src/editor/model/style-resolver.js";
 import { propertyFields } from "../../src/editor/model/properties.js";

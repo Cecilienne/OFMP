@@ -7789,7 +7789,7 @@
       "rock": 16,
       "bus_stop": 16,
       "traffic_signals": 17,
-      "crossing": 16,
+      "crossing": 18,
       "fuel": 17,
       "charging_station": 17,
       "bicycle_parking": 18,
