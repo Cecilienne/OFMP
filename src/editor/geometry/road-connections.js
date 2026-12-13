@@ -6,7 +6,7 @@ import { circularConnection } from '../../smart-roads/geometry/circular-path.js'
 import { bindSmartMemberEndpoint } from '../../smart-roads/model/member-attachments.js';
 import { persistentSmartPart, smartMemberViews } from '../../smart-roads/model/smart-member.js';
 import { simplifyPolylinePoints } from './simplify.js';
-import { simplifyTolerance } from '../state/settings.js';
+import { autoSimplifyTolerance } from '../state/settings.js';
 import { drivingSide } from '../model/driving-side.js';
 
 const EPSILON = 1e-6;
@@ -278,7 +278,7 @@ export function applyJoin(project, preview, options = {}) {
       targetNode = insertAt(project, item.base, target),
       smartTarget = persistentSmartPart(item.base),
       curvePoints = options.simplifyGenerated
-        ? simplifyPolylinePoints(item.points, simplifyTolerance(project))
+        ? simplifyPolylinePoints(item.points, autoSimplifyTolerance(project))
         : item.points,
       curve = item.endpoint.atStart
         ? item.branchFlowsInto
@@ -316,7 +316,7 @@ export function addConnectors(project, preview, options = {}) {
       smartFrom = persistentSmartPart(item.from),
       smartTo = persistentSmartPart(item.to),
       curvePoints = options.simplifyGenerated
-        ? simplifyPolylinePoints(item.points, simplifyTolerance(project))
+        ? simplifyPolylinePoints(item.points, autoSimplifyTolerance(project))
         : item.points,
       points = curvePoints.map((point, index) =>
         index === 0 ? { ...project.nodes[fromNode], id: smartFrom ? undefined : fromNode }

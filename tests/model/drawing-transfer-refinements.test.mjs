@@ -7,7 +7,8 @@ import { resolvedStyle } from '../../src/editor/model/style-resolver.js';
 import { roadWidth } from '../../src/editor/render/road-width.js';
 import { arrowLayout, VectorTileCache } from '../../src/editor/render/tiles.js';
 import { projectSettingFields } from '../../src/editor/ui/project-settings.js';
-import { settings, simplifyTolerance } from '../../src/editor/state/settings.js';
+import { autoSimplifyTolerance, rememberAutoSimplifyTolerance, rememberSimplifyTolerance,
+  settings, simplifyTolerance } from '../../src/editor/state/settings.js';
 import { deriveSmartProject } from '../../src/smart-roads/model/derived-project.js';
 import { detachRoadPart } from '../../src/smart-roads/model/detach-part.js';
 import { connectSmartRoadCrossings } from '../../src/smart-roads/model/smart-topology.js';
@@ -241,4 +242,32 @@ test('project settings do not expose or override style-owned legacy appearance c
   const before = settings(p);
   for (const key of obsolete) p.extensions.display[key] = 20;
   for (const key of obsolete) assert.equal(settings(p)[key], before[key], key + ' legacy override must be inactive');
+});
+
+test('manual and automatic simplification each remember an independent tolerance', () => {
+  const p = createProject();
+  assert.equal(simplifyTolerance(p), 0.2);
+  assert.equal(autoSimplifyTolerance(p), 0.2);
+
+  // A project from before the split may have a very large shared tolerance.
+  p.extensions.display.simplifyTolerance = 8749.8;
+  const legacy = JSON.parse(JSON.stringify(p));
+  validateProject(legacy);
+  assert.equal(simplifyTolerance(legacy), 8749.8);
+  assert.equal(autoSimplifyTolerance(legacy), 0.2);
+
+  assert.equal(rememberAutoSimplifyTolerance(legacy, 0.35), true);
+  assert.equal(simplifyTolerance(legacy), 8749.8);
+  assert.equal(rememberSimplifyTolerance(legacy, 0.6), true);
+  const reopened = JSON.parse(JSON.stringify(legacy));
+  validateProject(reopened);
+  assert.equal(simplifyTolerance(reopened), 0.6);
+  assert.equal(autoSimplifyTolerance(reopened), 0.35);
+
+  reopened.extensions.display.autoSimplifyTolerance = 'invalid';
+  const repaired = [];
+  validateProject(reopened, { tolerant: true, onRepair: key => repaired.push(key) });
+  assert.deepEqual(repaired, ['autoSimplifyTolerance']);
+  assert.equal(simplifyTolerance(reopened), 0.6);
+  assert.equal(autoSimplifyTolerance(reopened), 0.2);
 });

@@ -9,7 +9,7 @@ import { shortcutLabel } from './operation-hints.js';
 import { railwayAnnotations } from './railway-annotations.js';
 import { sameRailwayGeometry } from '../geometry/alignment/project.js';
 import { sampleAlignment } from '../geometry/alignment/alignment.js';
-import { simplifyTolerance } from '../state/settings.js';
+import { autoSimplifyTolerance } from '../state/settings.js';
 
 export function installRailwayTool(api) {
   const buttons = {
@@ -293,7 +293,7 @@ export function installRailwayTool(api) {
       const project = api.getProject();
       let prepared;
       if (simplify) {
-        const tolerance = simplifyTolerance(project);
+        const tolerance = autoSimplifyTolerance(project);
         const simplified = result.results.map((alignment) => {
           try {
             const points = sampleAlignment(alignment, tolerance, alignment.points.length - 1);

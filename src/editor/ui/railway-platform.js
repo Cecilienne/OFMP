@@ -6,7 +6,7 @@ import { isRail } from '../model/catalog.js';
 import { createRadiusPrompt, sizeRadiusInput } from './circle-construction-ui.js';
 import { pathHit, pathPose } from '../geometry/alignment/turnout.js';
 import { autoSimplifyControls } from './simplify-controls.js';
-import { simplifyTolerance } from '../state/settings.js';
+import { autoSimplifyTolerance } from '../state/settings.js';
 import { PlatformDragClient } from '../geometry/alignment/platform-drag-client.js';
 import { removeFeatures } from '../model/model.js';
 
@@ -203,7 +203,7 @@ export function installRailwayPlatform(api) {
   function synchronize() {
     if (!active) return;
     const q = frozenPointer || pointer;
-    const tolerance = autoSimplify ? simplifyTolerance(api.getProject()) : 0;
+    const tolerance = autoSimplify ? autoSimplifyTolerance(api.getProject()) : 0;
     if (armed) api.map.style.cursor = 'crosshair';
     if (armed && q && startAnchor) {
       const first = getRails().find(r=>r.id===startAnchor.first), second = getRails().find(r=>r.id===startAnchor.second);

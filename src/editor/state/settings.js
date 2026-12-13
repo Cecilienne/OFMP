@@ -60,6 +60,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   quickPreviewLineToArc: true,
   smartRoadAllTypes: false,
   simplifyTolerance: 0.2,
+  autoSimplifyTolerance: 0.2,
   smoothTolerance: 10,
   objectDragModifier: 'shift',
   drawSnapModifier: 'ctrl',
@@ -129,6 +130,16 @@ export function simplifyTolerance(project) {
 export function rememberSimplifyTolerance(project, value) {
   if (!validSimplifyTolerance(value) || simplifyTolerance(project) === value) return false;
   (project.extensions.display ??= {}).simplifyTolerance = value;
+  return true;
+}
+export function autoSimplifyTolerance(project) {
+  // Older projects only have the manual field. Do not inherit it for generated paths.
+  const value = Number(project.extensions?.display?.autoSimplifyTolerance);
+  return validSimplifyTolerance(value) ? value : DEFAULT_SETTINGS.autoSimplifyTolerance;
+}
+export function rememberAutoSimplifyTolerance(project, value) {
+  if (!validSimplifyTolerance(value) || autoSimplifyTolerance(project) === value) return false;
+  (project.extensions.display ??= {}).autoSimplifyTolerance = value;
   return true;
 }
 const retiredDisplayFallbacks = Object.freeze(Object.fromEntries(
@@ -359,8 +370,9 @@ export function validateSettings(v, invalid = settingsError) {
   for (const [key, [min, max]] of Object.entries(numericRanges))
     if (v[key] !== undefined && (!Number.isFinite(v[key]) || v[key] < min || v[key] > max))
       invalid(key, '项目设置数值无效：' + key);
-  if (v.simplifyTolerance !== undefined && !validSimplifyTolerance(v.simplifyTolerance))
-    invalid('simplifyTolerance', '项目设置数值无效：simplifyTolerance');
+  for (const key of ['simplifyTolerance', 'autoSimplifyTolerance'])
+    if (v[key] !== undefined && !validSimplifyTolerance(v[key]))
+      invalid(key, '项目设置数值无效：' + key);
   for (const key of [
     ...INTERFACE_COMPONENTS.filter(c => c.id).map(c => c.id),
     ...INTERFACE_COMPONENTS.flatMap(c => (c.fields || []).filter(f => f.type === 'checkbox').map(f => f.id)),
@@ -437,7 +449,7 @@ export function repairSavedSettings(value, onRepair) {
     const current = owner[key];
     if (typeof current === 'string' && current.trim() && Number.isFinite(Number(current))) owner[key] = Number(current);
   };
-  for (const key of [...Object.keys(numericRanges), 'simplifyTolerance']) decodeNumber(value, key);
+  for (const key of [...Object.keys(numericRanges), 'simplifyTolerance', 'autoSimplifyTolerance']) decodeNumber(value, key);
   if (record(value.minZoom)) for (const key of Object.keys(value.minZoom)) decodeNumber(value.minZoom, key);
   if (record(value.shortcuts)) for (const key of Object.keys(value.shortcuts))
     value.shortcuts[key] = normalizeSavedBinding(value.shortcuts[key]);

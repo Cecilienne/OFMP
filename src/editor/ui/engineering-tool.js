@@ -21,7 +21,7 @@ import { bindSmartMemberEndpoint } from '../../smart-roads/model/member-attachme
 import { persistentSmartPart } from '../../smart-roads/model/smart-member.js';
 import { nearestOnPoints } from '../geometry/line-math.js';
 import { matchesKey } from '../input/bindings.js';
-import { settings, simplifyTolerance } from '../state/settings.js';
+import { settings, autoSimplifyTolerance } from '../state/settings.js';
 import { autoSimplifyControls } from './simplify-controls.js';
 import {engineeringConstraints,setEngineeringConstraints} from '../model/engineering-constraints.js';
 import { shortcutLabel } from './operation-hints.js';
@@ -893,7 +893,7 @@ export function installEngineeringTool({
     record();
     let created = null;
     if (edit(() => {
-      const tolerance = simplifyTolerance(getProject());
+      const tolerance = autoSimplifyTolerance(getProject());
       const quick = selectedReferences().every((guide) => guide.quick);
       let trimmed = quick ? route.points :
         trimEngineeringTerminalOverlap(getProject(), route.points, nearbyPaths, scope);

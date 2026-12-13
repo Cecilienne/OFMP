@@ -11,7 +11,7 @@ import { applyParallelPlan } from '../model/parallel-application.js';
 import { distance } from '../geometry/alignment/alignment.js';
 import { measuredPath, pathHit, pathBoxSegments, TURNOUT_RADII } from '../geometry/alignment/turnout.js';
 import { autoSimplifyControls } from './simplify-controls.js';
-import { simplifyTolerance } from '../state/settings.js';
+import { autoSimplifyTolerance } from '../state/settings.js';
 
 export function lastSelectedParallelFeature(selection, getFeature) {
   for (let i = selection.length - 1; i >= 0; i--) {
@@ -258,7 +258,7 @@ export function installRailwayLayout(api, changed) {
       }
       api.redraw();
     } else {
-      const tolerance = autoSimplify ? simplifyTolerance(api.getProject()) : 0;
+      const tolerance = autoSimplify ? autoSimplifyTolerance(api.getProject()) : 0;
       const selected = selectedRails();
       const snapEnabled = api.isSnapEnabled?.() !== false;
       // A temporary snap modifier must not permanently change the turnout

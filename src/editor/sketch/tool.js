@@ -1,7 +1,7 @@
 import { matchesKey as shortcutKey } from '../input/bindings.js';
 import { shortcutLabel } from '../ui/operation-hints.js';
 import { category } from '../model/model.js';
-import { settings, simplifyTolerance } from '../state/settings.js';
+import { settings, autoSimplifyTolerance } from '../state/settings.js';
 import { autoSimplifyControls } from '../ui/simplify-controls.js';
 import { editorToolIcon } from '../ui/tool-toolbar.js';
 import { androidButton, androidToolSettingsDialog } from '../ui/android-chrome.js';
@@ -185,7 +185,7 @@ export function installSketchTool(api) {
   function fitPreview() {
     if (mode !== 'generate' || !preview?.region.size) return null;
     const precision = options.precision;
-    const simplify = options.autoSimplify ? simplifyTolerance(owner) : 0;
+    const simplify = options.autoSimplify ? autoSimplifyTolerance(owner) : 0;
     if (preview.fit?.precision !== precision || preview.fit?.simplify !== simplify) {
       const fit = { precision, simplify, polygons: [] };
       try {

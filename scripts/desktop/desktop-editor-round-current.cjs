@@ -104,7 +104,15 @@ app.on('browser-window-created', (_, win) => win.webContents.once('did-finish-lo
     await input.key('F7');await wait(250);
     assert.ok(await run(`__ofmpInputDebug().featureNodes.some(f=>f.category==='platform_area')`));
     await click('#platformRailwayTool');
-    await input.click(await at(300,212));await input.key('h');
+    await input.click(await at(300,212));
+    await input.key('g');
+    assert.equal(await run(`document.querySelector('#simplifyTolerance').value`),'0.2');
+    await changeNumber('#simplifyTolerance',0.6);
+    await click('#simplifyDialog .button-row button:first-child');
+    await input.key('g');
+    assert.equal(await run(`document.querySelector('#simplifyTolerance').value`),'0.6');
+    await click('#simplifyDialog .button-row button:first-child');
+    await input.key('h');
     assert.ok(await run(`document.querySelector('#properties [role=tab][data-tab=tools].active')`));
     assert.equal(await run(`document.querySelector('#smoothAutoSimplify').checked`),true);
     assert.equal(await run(`document.querySelector('#smoothAutoSimplifyTolerance').value`),'0.4');
@@ -122,7 +130,7 @@ app.on('browser-window-created', (_, win) => win.webContents.once('did-finish-lo
     await input.key('F7');await wait(130);
     assert.equal(await run(`!!document.querySelector('#smoothDialog')`),false);
     await input.key('g');assert.ok(await run(`document.querySelector('#properties #simplifyDialog')`));
-    assert.equal(await run(`document.querySelector('#simplifyTolerance').value`),'0.4');
+    assert.equal(await run(`document.querySelector('#simplifyTolerance').value`),'0.6');
     await panelLayout('simplifyDialog');await panelShot('simplify');
     await click('#simplifyDialog .button-row button:first-child');
     await chord(['Control'],'b');
