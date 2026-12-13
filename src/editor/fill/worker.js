@@ -936,7 +936,7 @@ export async function executeFill(message, hooks = {}) {
         snapshot = originalSnapshot;
       }
     }
-    let result;
+    let result, linkedSignalParts = null;
     if (message.rings || message.scatterParts || message.scatterRange === 'built') {
       if (message.snapshot) {
         snapshot = message.snapshot;
@@ -948,9 +948,16 @@ export async function executeFill(message, hooks = {}) {
         snapshotSignature = '';
       }
       if (!snapshot || revision !== message.revision) throw Error('地图状态已变化，请重试');
-      if (message.scatterRange === 'built' && !message.scatterParts)
-        result = builtUpArea(message.scatterGeometrySnapshot || snapshot, message.point, message.scatterCoverage || []);
-      else {
+      if (message.scatterRange === 'built' && !message.scatterParts) {
+        const geometry = message.scatterGeometrySnapshot || snapshot;
+        result = builtUpArea(geometry, message.point, message.scatterCoverage || []);
+        // An old coverage record can include intersections the former
+        // level-only graph never examined. Check those saved connections
+        // for missing signals while keeping ordinary coverage exclusions.
+        if (result && message.facilityCategory === 'traffic_signals' &&
+            message.scatterCoverage?.length && snapshot.surfaceConnections?.length)
+          linkedSignalParts = builtUpArea(geometry, message.point)?.parts;
+      } else {
         const parts = message.scatterParts || [message.rings];
         result = {
           rings: parts[0] || [],
@@ -978,7 +985,7 @@ export async function executeFill(message, hooks = {}) {
         hooks,
       );
     if (!result) return null;
-    if (result.complete)
+    if (result.complete && !linkedSignalParts?.length)
       return {
         ...result,
         kind: 'scatter',
@@ -1003,9 +1010,11 @@ export async function executeFill(message, hooks = {}) {
         message.options?.seed ||
         `${message.revision.split(':').slice(0, 2).join(':')}:${message.facilityCategory}:${seededRandom(JSON.stringify(result.parts || [result.rings]))().toString(36)}`,
       density: message.scatterDensity ?? 1,
+      linkedSignalParts,
     });
     return {
       ...result,
+      complete: Boolean(result.complete && !scatter.points.length),
       kind: 'scatter',
       seed: scatter.seed,
       scatter: scatter.points,

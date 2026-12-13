@@ -8,11 +8,19 @@ const cache = new WeakMap(),
   controlledCache = new WeakMap(),
   associationCache = new WeakMap(),
   cross = (a, b) => a.x * b.y - a.y * b.x;
+const pointKey = (p) => `${p.x.toFixed(5)},${p.y.toFixed(5)}`;
+
 export function pedestrianCrossings(snapshot) {
   if (walkCache.has(snapshot)) return walkCache.get(snapshot);
   const prepared = preparedContext(snapshot),
     contacts = new Map(),
     walks = new Set(['footway', 'path', 'pedestrian', 'steps']);
+  const links = new Map();
+  for (const connection of snapshot.surfaceConnections || []) {
+    const key = pointKey(connection);
+    if (!links.has(key)) links.set(key, []);
+    links.get(key).push(connection);
+  }
   const epsilon = 1e-9;
   const approaches = (position, forward) =>
     (position > epsilon ? (forward ? 1 : 2) : 0) |
@@ -26,7 +34,7 @@ export function pedestrianCrossings(snapshot) {
         d = { x: b.x - a.x, y: b.y - a.y },
         level = f.levels?.[i - 1] ?? f.level ?? 0;
       for (const s of prepared.roadIndex.query(bounds([a, b], 1e-7))) {
-        if (s.feature.roundabout || s.level !== level) continue;
+        if (s.feature.roundabout) continue;
         const v = { x: s.b.x - s.a.x, y: s.b.y - s.a.y },
           den = cross(d, v);
         if (Math.abs(den) < 1e-10) continue;
@@ -35,7 +43,11 @@ export function pedestrianCrossings(snapshot) {
           u = cross(w, d) / den;
         if (t < -epsilon || t > 1 + epsilon || u < -epsilon || u > 1 + epsilon) continue;
         const p = { x: a.x + d.x * t, y: a.y + d.y * t },
-          key = `${p.x.toFixed(5)},${p.y.toFixed(5)}:${level}`,
+          position = pointKey(p);
+        if (s.level !== level && !links.get(position)?.some(({ features, levels }) =>
+          features.includes(f.id) && features.includes(s.feature.id) &&
+          levels.includes(level) && levels.includes(s.level))) continue;
+        const key = `${position}:${s.level}`,
           length = Math.hypot(v.x, v.y), ux = v.x / length, uy = v.y / length,
           road = roadClass(s.feature.category);
         if (!contacts.has(key)) contacts.set(key, { p, axes: [] });
@@ -66,6 +78,18 @@ export function signalJunctions(snapshot) {
   if (cache.has(snapshot)) return cache.get(snapshot);
   const prepared = preparedContext(snapshot),
     segments = prepared.roads.map((s, i) => ({ ...s, index: i, cuts: [0, 1] }));
+  const levelsAtConnection = new Map();
+  for (const connection of snapshot.surfaceConnections || []) {
+    const position = pointKey(connection);
+    if (!levelsAtConnection.has(position)) levelsAtConnection.set(position, new Map());
+    const aliases = levelsAtConnection.get(position), [a, b] = connection.levels;
+    const left = aliases.get(a) ?? a, right = aliases.get(b) ?? b;
+    const level = Math.min(left, right);
+    for (const [original, linked] of aliases)
+      if (linked === left || linked === right) aliases.set(original, level);
+    aliases.set(a, level);
+    aliases.set(b, level);
+  }
   // Editor paths can end at the receiving road's physical edge. Extend only
   // the endpoint's graph ray to that road's centreline, without changing map
   // geometry. Requiring actual deck contact, a forward ray and a crosswise
@@ -121,7 +145,10 @@ export function signalJunctions(snapshot) {
     }
   }
   const nodes = new Map(),
-    key = (p, l) => `${p.x.toFixed(5)},${p.y.toFixed(5)}:${l}`;
+    key = (p, level) => {
+      const position = pointKey(p);
+      return `${position}:${levelsAtConnection.get(position)?.get(level) ?? level}`;
+    };
   const add = (p, q, s) => {
     const k = key(p, s.level),
       dx = q.x - p.x,
@@ -274,9 +301,14 @@ export function scatterSignals({
   seed = '',
   random,
   category = 'traffic_signals',
+  linkedSignalParts = null,
 }) {
   const all = category === 'crossing' ? pedestrianCrossings(snapshot) : controlledJunctions(snapshot),
-    candidates = all.filter(scatterMask(rings, parts).contains),
+    mask = scatterMask(rings, parts),
+    linkedMask = linkedSignalParts && scatterMask(null, linkedSignalParts),
+    linkedPositions = linkedMask && new Set(snapshot.surfaceConnections.map(pointKey)),
+    candidates = all.filter(j => mask.contains(j) ||
+      (linkedPositions?.has(pointKey(j)) && linkedMask.contains(j))),
     occupied = new Set(),
     index = associationIndex(all),
     limit = data.signals.associationDistance90;

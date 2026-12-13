@@ -20,6 +20,7 @@ import {
 } from "../../src/editor/scatter/context-geometry.js";
 import { createProject, addFeature } from "../../src/editor/model/model.js";
 import { fillSnapshot } from "../../src/editor/fill/snapshot.js";
+import { executeFill } from "../../src/editor/fill/worker.js";
 import { stylePreset } from "../../src/editor/model/style-resource.js";
 import { areaIconVisible } from "../../src/editor/render/area-icon.js";
 import { exportSVG } from "../../src/editor/render/render.js";
@@ -686,6 +687,42 @@ test("scatter places crossings only where a pedestrian route crosses through mot
   ], facilities: [{ category: "crossing", point: { x: 450, y: 350 } }] };
   assert.deepEqual(scatterFacilities({ snapshot, rings, category: "crossing", density: 10 }).points,
     [{ x: 550, y: 350 }, { x: 700, y: 350 }]);
+});
+test("facility scattering follows recorded ground connections across different drawing levels", async () => {
+  const p = createProject();
+  const pt = (x, y) => ({ x, y });
+  const add = (kind, id, coords, level) => addFeature(p, kind, coords.map(([x, y]) => pt(x, y)), {
+    id, level, extensions: { smartRoad: { enabled: false } },
+  });
+  const horizontal = add("primary", "east-west", [[100, 300], [400, 300], [700, 300], [950, 300]], 1);
+  const vertical = add("primary", "north-south", [[400, 100], [400, 300], [400, 500]], 0);
+  const walk = add("footway", "walk", [[700, 200], [700, 300], [700, 400]], 0);
+  let revision = 0;
+  const run = (category) => scatterFacilities({ snapshot: fillSnapshot(p, ++revision), rings, category, density: 10 }).points;
+  assert.deepEqual(run("traffic_signals"), []);
+  assert.deepEqual(run("crossing"), []);
+  const link = (node, peer) => {
+    p.nodes[node].crossingPeers = [{ node: peer, road: "older-feature-id" }];
+  };
+  link(horizontal.nodes[1], vertical.nodes[1]);
+  link(horizontal.nodes[2], walk.nodes[1]);
+  assert.deepEqual(run("traffic_signals"), [pt(400, 300)]);
+  assert.deepEqual(run("crossing"), [pt(700, 300)]);
+  add("residential", "built-up", [[30, 30], [970, 30], [970, 650], [30, 650]], 0);
+  add("primary", "ordinary-intersection", [[200, 100], [200, 500]], 1);
+  const message = {
+    snapshot: fillSnapshot(p, ++revision), revision: "saved-junction-coverage",
+    mode: "scatter", scatterRange: "built", facilityCategory: "traffic_signals",
+    point: pt(400, 300), scatterCoverage: [{ parts: [rings] }],
+  };
+  const covered = await executeFill(message);
+  assert.deepEqual(covered.scatter, [pt(400, 300)]);
+  assert.equal(covered.complete, false);
+  const repeated = await executeFill({ ...message, scatterExisting: covered.scatter });
+  assert.deepEqual(repeated.scatter, []);
+  horizontal.spans = [{ from: horizontal.nodes[0], to: horizontal.nodes.at(-1), kind: "bridge", level: 1 }];
+  assert.deepEqual(run("traffic_signals"), []);
+  assert.deepEqual(run("crossing"), []);
 });
 test("fill snapshots preserve building identity, background banks and grade/roundabout context", () => {
   const p = createProject(),

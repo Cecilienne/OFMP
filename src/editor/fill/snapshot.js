@@ -18,6 +18,7 @@ export function fillSnapshot(...args) {
 function prepareFillSnapshot(project, revision = 0, scale = 1, excludedIds = []) {
   const scene = deriveSmartProject(project, revision),
     features = [],
+    roadNodes = new Map(),
     excluded = new Set(excludedIds);
   const physicalWidth = (f) => {
     const s = resolvedStyle(project, f);
@@ -79,6 +80,15 @@ function prepareFillSnapshot(project, revision = 0, scale = 1, excludedIds = [])
         levels.push(span?.level ?? f.level ?? 0);
         return span?.kind || f.structure || 'ground';
       });
+    if (f.geometry === 'line' && ['road', 'path'].includes(role)) {
+      for (const [i, id] of f.nodes.entries()) {
+        const before = i > 0 ? i - 1 : i;
+        const after = i < kinds.length ? i : i - 1;
+        if (kinds[before] !== 'ground' || kinds[after] !== 'ground' || levels[before] !== levels[after]) continue;
+        const point = scene.nodes[id];
+        if (point) roadNodes.set(id, { point, level: levels[after], feature: f.id });
+      }
+    }
     features.push({
       id: f.id,
       category: f.category,
@@ -119,5 +129,16 @@ function prepareFillSnapshot(project, revision = 0, scale = 1, excludedIds = [])
       category: f.category,
       point: { ...scene.nodes[f.nodes[0]] },
     }));
-  return { extent: { ...project.extent }, features, facilities };
+  const surfaceConnections = [];
+  for (const { point, level, feature } of roadNodes.values()) {
+    for (const peer of point.crossingPeers || []) {
+      const other = roadNodes.get(peer.node);
+      if (!other || other.feature === feature || other.level === level) continue;
+      // Parts can be split or merged after the link was created. Resolve the
+      // live peer node, rather than the historical feature ID in the record.
+      if (Math.hypot(point.x - other.point.x, point.y - other.point.y) > 1e-7) continue;
+      surfaceConnections.push({ x: point.x, y: point.y, levels: [level, other.level], features: [feature, other.feature] });
+    }
+  }
+  return { extent: { ...project.extent }, features, facilities, surfaceConnections };
 }

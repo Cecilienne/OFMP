@@ -105,6 +105,7 @@ export function scatterFacilities({
   density = 1,
   layoutSeed = seed,
   occupied = [],
+  linkedSignalParts = null,
 }) {
   if (!SCATTER_TYPES.includes(category)) throw Error('该设施尚无通过验证的散布模型');
   if (!Number.isFinite(density) || density < 0 || density > 10) throw Error('密度倍率应为 0–10');
@@ -128,6 +129,7 @@ export function scatterFacilities({
       seed,
       density,
       random: seededRandom(seed),
+      linkedSignalParts,
     });
   const mask = scatterMask(rings, maskParts);
   if (BUSINESS_TYPES.includes(category) || OUTDOOR_TYPES.includes(category)) {
