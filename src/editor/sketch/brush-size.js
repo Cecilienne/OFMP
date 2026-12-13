@@ -98,6 +98,5 @@ export function openBrushSize(anchor, size, onInput, onClose) {
   anchor.setAttribute('aria-controls', box.id);
   window.addEventListener('pointerdown', outside, true);
   window.addEventListener('resize', position);
-  if (!document.documentElement.classList.contains('android-editor')) slider.focus({ preventScroll: true });
   return dismiss;
 }

@@ -610,19 +610,31 @@ export function installSketchTool(api) {
     if (!geometry) help('请选择线图层或面图层');
     else if (mode === 'pencil' || mode === 'eraser') {
       const erase = mode === 'eraser';
-      if (!compact) row('草图像素大小 / m',
-        element('output', Number(bitmap.pixelSize.toPrecision(8)).toString()), 'sketch-pixel-size');
       const name = erase ? 'eraserSize' : 'pencilSize';
-      const { button, display } = brushSizeButton(options[name]);
-      button.onclick = () => {
-        if (dismissBrushSize) dismissBrushSize();
-        else dismissBrushSize = openBrushSize(button, options[name], size => {
-          options[name] = size;
-          display(size);
-        }, () => { dismissBrushSize = null; });
-      };
-      section.append(button);
-      if (erase) {
+      if (!compact) {
+        row('草图像素大小 / m',
+          element('output', Number(bitmap.pixelSize.toPrecision(8)).toString()), 'sketch-pixel-size');
+        slider(name, '笔刷大小 / px', 1, 256);
+        if (erase) {
+          const checkbox = element('input');
+          checkbox.type = 'checkbox';
+          checkbox.id = 'sketch-eraseRegion';
+          checkbox.checked = options.eraseRegion;
+          checkbox.onchange = () => { options.eraseRegion = checkbox.checked; };
+          row('擦除整个相连区域', checkbox);
+        }
+      } else {
+        const { button, display } = brushSizeButton(options[name]);
+        button.onclick = () => {
+          if (dismissBrushSize) dismissBrushSize();
+          else dismissBrushSize = openBrushSize(button, options[name], size => {
+            options[name] = size;
+            display(size);
+          }, () => { dismissBrushSize = null; });
+        };
+        section.append(button);
+      }
+      if (compact && erase) {
         const toggle = element('button', '', 'sketch-erase-scope');
         toggle.type = 'button';
         toggle.id = 'sketchEraseScope';

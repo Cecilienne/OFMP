@@ -40,16 +40,6 @@
 .sketch-slider > output { font-variant-numeric: tabular-nums; }
 .sketch-slider > input[type="range"] { grid-column: 1 / -1; grid-row: 2; }
 
-.sketch-editor > :is(.sketch-brush-size, .sketch-erase-scope) {
-  width: max-content;
-  justify-self: start;
-}
-.sketch-editor > .sketch-erase-scope svg { width: 20px; height: 20px; }
-.sketch-editor > .sketch-erase-scope[aria-pressed=true] {
-  border-color: #73998c;
-  background: #29453e;
-}
-.sketch-editor > .sketch-brush-size,
 .android-editor #viewport #androidSketchOptions .sketch-brush-size {
   display: inline-flex;
   justify-content: center;
