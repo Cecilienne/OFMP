@@ -377,6 +377,7 @@ html.android-editor {
   gap: 1px;
   align-items: center;
   width: 100%;
+  --android-primary-button-width: clamp(34px, 11vw, 46px);
 }
 .android-tool-end { display: flex; gap: 1px; margin-inline-start: auto; }
 .android-editor body .android-primary-tools button,
@@ -396,6 +397,15 @@ html.android-editor {
 }
 .android-primary-tools button svg, .android-floating-tools button svg,
 .android-home button svg { width: 22px; height: 22px; pointer-events: none; }
+.android-editor .android-primary-tools > .android-tool-end {
+  flex: 0 1 calc(var(--android-primary-button-width) * 3 + 2px);
+  min-width: 0;
+}
+.android-editor body .android-primary-tools button {
+  flex: 0 1 var(--android-primary-button-width);
+  width: var(--android-primary-button-width);
+}
+.android-editor .android-primary-tools button svg { max-width: 100%; }
 .android-editor :is(.android-primary-tools, .android-floating-tools) button:is(.active,[aria-pressed=true],[aria-expanded=true]) {
   background: #2d5048;
   color: var(--touch-accent);
@@ -682,7 +692,6 @@ html.android-editor {
   }
 }
 @media (max-width: 340px) {
-  .android-editor body .android-primary-tools button,
   .android-editor .android-map-actions button { width: 10.5vw; }
   .android-editor .android-selection-bar button { width: 10vw; min-width: 31px; }
 }
