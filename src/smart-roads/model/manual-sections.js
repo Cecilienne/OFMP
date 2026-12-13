@@ -208,7 +208,13 @@ export function manualIntervals(project, feature) {
       high === base.length - 1
         ? feature.nodes.length - 1
         : (positions.get(base[high].nodeId) ?? feature.nodes.length - 1);
-    if (last <= first) continue;
+    // A joined path is sliced at surviving baseline nodes. If an old join
+    // endpoint was removed, the hand-edited connector lies outside that slice.
+    // Preserve its boundary even when only one physical node remains in it.
+    const missingJoinedEnd = feature._smartMemberOwner &&
+      ((low === 0 && !positions.has(base[0].nodeId)) ||
+       (high === base.length - 1 && !positions.has(base[high].nodeId)));
+    if (last < first || (last === first && !missingJoinedEnd)) continue;
     ranges.push({
       ...sourceRange(saved, base[low].fraction, base[high].fraction),
       first,

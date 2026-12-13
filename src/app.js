@@ -361,7 +361,6 @@ let cursorOnMap = false;
 let pendingModifierNodeAction = null;
 const modifierTapLimitMs = 220;
 function cancelModifierNodeAction() {
-  if (pendingModifierNodeAction?.timer) clearTimeout(pendingModifierNodeAction.timer);
   pendingModifierNodeAction = null;
 }
 const historyCodec = new HistoryCodec(),
@@ -4253,6 +4252,7 @@ function pathGestureCandidateAt(q, event, { forceInsert = false } = {}) {
     const hit = nearest(feature);
     if (hit) return { feature, hit, action };
   }
+  if (forceInsert) return null;
   // If nothing selected, use the painted smart stroke as the same fallback
   // path hit used by ordinary rendering. A materialized member resolves to
   // its own feature; generated members resolve to their smart source.
@@ -4290,6 +4290,7 @@ function beginPathGesture(lineDrag,q,e) {
     objectPending: true,
     beforeSelection: [...selected],
     targetId: clickContext?.targetId || lineDrag.feature.id,
+    wasSelected: clickContext?.wasSelected && selected.includes(lineDrag.feature.id),
     q,
     // A path gesture can also be a stationary selection click. Use the
     // configured additive-selection binding here; hard-coding Shift/Control
@@ -4582,33 +4583,28 @@ map.addEventListener('pointerdown', (e) => {
   const add = additiveSelectionActive(e) || touchTools.add;
   clickContext = { wasSelected: !!target && selected.includes(target.id), targetId: target?.id, q, add };
   const insertingNode = e.ctrlKey || e.metaKey;
-  const moveSelectedNodes = insertingNode && nodeSet.size > 1 &&
-    modifierDown(settings(project).drawSnapModifier);
+  const nodeModifier = insertingNode || e.shiftKey;
   const nodeAt = (feature) => nodeWindow(project, feature).nearest(q, NODE_HIT_RADIUS_PX / scale())?.id;
   const shiftGroupMove = e.shiftKey && !e.ctrlKey && !e.metaKey &&
     settings(project).objectDragModifier === 'shift' && selected.length > 1 && selected.includes(target?.id);
-  const nodeFeature = isLabelFeature(target) || shiftGroupMove ? null :
-    selected.length > 1
-      ? selected
-          .map(featureById)
-          .find(
-            (g) =>
-              g &&
-              !g.extensions?.svgSource && !editingPlatformAxis(g) &&
-              ['line', 'polygon'].includes(g.geometry) &&
-              (moveSelectedNodes ? editable(g) && nodeSet.has(nodeAt(g)) : nodeAt(g)),
-          )
-      : f;
-  // A press on a selected node can start an unsnapped group drag. Other
-  // Ctrl presses still reach the explicit line-insertion gesture.
-  if ((!insertingNode || moveSelectedNodes) && nodeFeature && ['line','polygon'].includes(nodeFeature.geometry) && editable(nodeFeature) && !nodeFeature.extensions?.svgSource && !editingPlatformAxis(nodeFeature) && tool !== 'box') {
+  const nodeFeature = tool === 'select' && (nodeModifier || !isLabelFeature(target))
+    ? (selected.length > 1 ? selected.map(featureById) : [f]).find(
+        (g) => g && ['line', 'polygon'].includes(g.geometry) && editable(g) &&
+          !g.extensions?.svgSource && !editingPlatformAxis(g) && nodeAt(g),
+      )
+    : null;
+  // Modifier presses on existing selected-object nodes belong to the nodes.
+  // A Ctrl press on a segment can still insert a node.
+  if (nodeFeature) {
     const id = nodeAt(nodeFeature);
-    if (id && (!insertingNode || nodeSet.has(id))) {
+    if (id) {
       const beforeNodes = [...nodeSet];
-      const ids = nodeSet.has(id) ? [...nodeSet] : add ? [...nodeSet, id] : [id];
+      const addNode = nodeModifier || add;
+      const ids = nodeSet.has(id) ? beforeNodes : addNode ? [...beforeNodes, id] : [id];
       markNodes(nodeFeature, ids);
       clickContext = {
         ...clickContext,
+        add: addNode,
         nodePending: true,
         beforeNodes,
         nodeId: id,
@@ -4661,10 +4657,6 @@ map.addEventListener('pointerdown', (e) => {
   // available when the clicked line is already selected.
   if ((add || insertingNode) && target && editable(target) && !isLabelFeature(target) &&
       !selected.includes(target.id) && !selectedPathCapture) {
-    if(insertingNode){
-      const gesture=pathGestureCandidateAt(q,e,{forceInsert:true});
-      if(gesture){beginPathGesture(gesture,q,e);return;}
-    }
     clickContext = { ...clickContext, objectPending: true, beforeSelection: [...selected] };
     selected = [...selected, target.id];
     markNodes(null, []);
@@ -4689,7 +4681,9 @@ map.addEventListener('pointerdown', (e) => {
   const areaInterior = target?.geometry === 'polygon' && !editingPlatformAxis(target) && nearestOnLine(target, q)?.d > 12 / scale();
   const multiObjectDrag = !insertingNode && !!target && selected.includes(target.id) &&
     (touchTools.move && (target.geometry !== 'polygon' || areaInterior) || selected.length > 1 && (areaInterior || shiftGroupMove || (e.shiftKey && target.geometry !== 'polygon')));
-  const lineDrag = isLabelFeature(target) || multiObjectDrag || touchTools.add || (!insertingNode && e.shiftKey && lineModifier !== 'shift')
+  const lineDrag = isLabelFeature(target) || multiObjectDrag || touchTools.add ||
+    (insertingNode && target && !selected.includes(target.id)) ||
+    (!insertingNode && e.shiftKey && lineModifier !== 'shift')
     ? null : selectedPathCapture ? selectedLineGesture : pathGestureCandidateAt(q, e, { forceInsert: e.ctrlKey || e.metaKey });
   if (lineDrag) {
     beginPathGesture(lineDrag,q,e);
@@ -4750,6 +4744,12 @@ map.addEventListener('pointerdown', (e) => {
   active = target.category;
   render();
   panels();
+});
+map.addEventListener('mousedown', (e) => {
+  // Pointer events carry no mouse click count. The matching mouse event
+  // identifies the second press before the captured release places a node.
+  if (e.button === 0 && e.detail > 1 && drag?.type === 'freehand')
+    drag.repeatedClick = true;
 });
 map.addEventListener('click', (e) => {
   if (e.button !== 0) return;
@@ -4951,11 +4951,15 @@ map.addEventListener('pointermove', (e) => {
     scheduleRender();
     return;
   }
-  const movingSelectedNodes = drag?.type === 'node' && drag.ids?.length > 1 &&
-    modifierDown(settings(project).drawSnapModifier);
-  if(ctrlDown&&drag&&!drag.moved&&!drag.insertedByLineDrag&&!movingSelectedNodes&&['node','objects','pathMovePending'].includes(drag.type)){
-    const previous=drag,gesture=pathGestureCandidateAt(previous.start,e,{forceInsert:true});
-    if(gesture){beginPathGesture(gesture,previous.start,e);drag.before=previous.before;drag.snapRevision=previous.snapRevision;}
+  if (ctrlDown && clickContext?.wasSelected && drag && !drag.moved &&
+      ['objects', 'pathMovePending'].includes(drag.type)) {
+    const previous = drag;
+    const gesture = pathGestureCandidateAt(previous.start, e, { forceInsert: true });
+    if (gesture) {
+      beginPathGesture(gesture, previous.start, e);
+      drag.before = previous.before;
+      drag.snapRevision = previous.snapRevision;
+    }
   }
   if (orthogonalDirectionPicking) {
     orthogonalGuide = nearestOrthogonalGuide(q);
@@ -5419,7 +5423,7 @@ map.addEventListener('pointerup', (event) => {
     // stroke. Activate during movement, or when a large final move was missed.
     if (stroke.moved || Math.hypot(q.x - stroke.start.x, q.y - stroke.start.y) * stroke.scale >= 16)
       finishFreehand(stroke, q);
-    else appendDraftPoint(q);
+    else if (!stroke.repeatedClick) appendDraftPoint(q);
     drawingPointerCommitted = true;
     return;
   }
@@ -6774,7 +6778,9 @@ window.addEventListener('wheel', cancelModifierNodeAction, true);
 window.addEventListener('keyup', (e) => {
   if (pendingModifierNodeAction?.key === e.key) {
     const pending = pendingModifierNodeAction;
-    const shortTap = performance.now() - pending.startedAt <= modifierTapLimitMs;
+    // A previous edit can delay keyup delivery without extending the key press.
+    const duration = e.timeStamp - pending.startedAt;
+    const shortTap = duration >= 0 && duration <= modifierTapLimitMs;
     cancelModifierNodeAction();
     const config = settings(project);
     const binding = pending.action === 'insert'
@@ -6831,15 +6837,12 @@ window.addEventListener('keydown', (e) => {
         !(e.key === 'Control' ? e.shiftKey : e.ctrlKey) &&
         !e.target.closest('input, textarea, select, [contenteditable="true"]') &&
         !document.querySelector('dialog[open]')) {
-      const pending = { key: e.key, action: tapAction,
-        startedAt: performance.now(),
-        target: tapAction === 'insert' && cursorWorld ? nearestModifierNodeTarget('insert', cursorWorld) : null };
-      pending.timer = setTimeout(() => {
-        if (pendingModifierNodeAction !== pending) return;
-        cancelModifierNodeAction();
-        if (pending.action === 'insert') scheduleRender();
-      }, modifierTapLimitMs);
-      pendingModifierNodeAction = pending;
+      pendingModifierNodeAction = {
+        key: e.key,
+        action: tapAction,
+        startedAt: e.timeStamp,
+        target: tapAction === 'insert' && cursorWorld ? nearestModifierNodeTarget('insert', cursorWorld) : null,
+      };
     }
   }
   shiftDown = e.shiftKey;

@@ -835,6 +835,36 @@ test('reversing a physical member survives later smart-road reflow', () => {
   assert.equal(member.extensions.smartPart.sourceReversed, true);
 });
 
+test('inserting source nodes preserves a joined carriageway whose old seam nodes were removed', () => {
+  const project = createProject();
+  const first = smartRoad(project, [0, 100, 200].map(x => ({ x, y: 100 })));
+  const second = smartRoad(project, [260, 360, 460].map(x => ({ x, y: 100 })));
+  const firstMember = forwardMember(project, first);
+  const secondMember = forwardMember(project, second);
+  const oldEnd = firstMember.nodes.at(-1), oldStart = secondMember.nodes[0];
+  const joined = connectPaths(project, firstMember, secondMember, oldEnd, oldStart);
+  assert.equal(joined.extensions.additionalSmartParts.length, 1);
+  const seam = [175, 285].map(x => {
+    const id = crypto.randomUUID();
+    project.nodes[id] = { x, y: 97 };
+    return id;
+  });
+  const index = joined.nodes.indexOf(oldEnd);
+  joined.nodes.splice(index, 2, ...seam);
+  delete project.nodes[oldEnd];
+  delete project.nodes[oldStart];
+  const original = [...joined.nodes];
+  const seamPoints = seam.map(id => ({ ...project.nodes[id] }));
+
+  for (const [source, x] of [[first, 150], [second, 310]]) {
+    const id = insertAt(project, source, { x, y: 100 }, { forceNew: true });
+    project.nodes[id].y += 12;
+    reflowSmartRoadMembers(project, source);
+    assert.deepEqual(joined.nodes, original, 'reflow must not regrow removed ends across the surviving connector');
+    assert.deepEqual(seam.map(id => project.nodes[id]), seamPoints);
+  }
+});
+
 for (const operation of ['smooth', 'simplify']) for (const joined of [false, true])
 test(`${operation} restores ordinary crossings on ${joined ? 'joined' : 'unjoined'} smart-road members`, () => {
   const project = createProject();

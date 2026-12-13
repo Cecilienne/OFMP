@@ -188,51 +188,49 @@ app.on('browser-window-created', (_, win) =>
       // A normal editable line isolates keyboard sequencing from smart geometry.
       const loadSmooth = async () => {
         await run(
-          `(async()=>{const {createProject,addFeature}=await import('./src/editor/model/model.js');const p=createProject();p.extent={width:1000,height:800};p.extensions.display={...p.extensions.display,lodEnabled:false,simplifyTolerance:0.8,smoothTolerance:10};p.defaults.street={smartRoadEnabled:false};const f=addFeature(p,'street',[{x:100,y:500},{x:300,y:500},{x:420,y:460},{x:540,y:340},{x:700,y:240},{x:900,y:240}]);window.smoothFixture={p,f};await window.__ofmpLoadProjectForTest(p);})()`,
+          `(async()=>{const {createProject,addFeature}=await import('./src/editor/model/model.js');const p=createProject();p.extent={width:1000,height:800};p.extensions.display={...p.extensions.display,lodEnabled:false,simplifyTolerance:0.8,autoSimplifyTolerance:0.8,smoothTolerance:10};p.defaults.street={smartRoadEnabled:false};const f=addFeature(p,'street',[{x:100,y:500},{x:300,y:500},{x:420,y:460},{x:540,y:340},{x:700,y:240},{x:900,y:240}]);window.smoothFixture={p,f};await window.__ofmpLoadProjectForTest(p);})()`,
         );
         await wait(350);
         await input.click(await at(220, 500));
       };
       const smoothPoints = () => run(`smoothFixture.f.nodes.map(id=>smoothFixture.p.nodes[id])`);
-      await loadSmooth();
-      let hgPoints;
-      await test('H then G applies smoothing followed by remembered simplification', async () => {
-        await input.key('h');
-        await wait();
-        assert.equal(await run(`!!document.querySelector('#smoothDialog[open]')`), true);
-        assert.deepEqual(
-          await run(
-            `Array.from(document.querySelectorAll('#smoothDialog .dialog-actions button')).map(e=>e.textContent)`,
-          ),
-          ['取消', '应用平滑', '应用平滑并简化'],
-        );
-        const rect = await run(
-          `(()=>{const r=document.getElementById('smoothDialog').getBoundingClientRect();return{x:Math.floor(r.x),y:Math.floor(r.y),width:Math.ceil(r.width),height:Math.ceil(r.height)}})()`,
-        );
-        await fs.writeFile(path.join(output, 'smooth-dialog.png'), (await wc.capturePage(rect)).toPNG());
-        await input.key('g');
-        await wait(250);
-        assert.equal(await run(`!!document.querySelector('#smoothDialog[open]')`), false);
-        assert.equal(await run(`!!document.querySelector('#simplifyDialog[open]')`), false);
-        assert.ok(await run(`smoothFixture.f.nodes.length>6`));
-        hgPoints = await smoothPoints();
+      const toggleAutoSimplify = async () => {
+        const toggle = await run(`(() => {
+          const r = document.querySelector('#smoothAutoSimplify').getBoundingClientRect();
+          return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+        })()`);
+        await input.click(toggle);
+        assert.equal(await run("document.querySelector('#smoothAutoSimplify').checked"), false);
+      };
+      await test('the smoothing panel applies optional automatic simplification', async () => {
+        await loadSmooth();
+        await input.key('h'); await wait();
+        assert.equal(await run("!!document.querySelector('#properties #smoothDialog')"), true);
+        assert.deepEqual(await run(`[...document.querySelectorAll('#smoothDialog .button-row button')].map(e=>e.textContent.trim())`), ['取消', '应用']);
+        assert.equal(await run("document.querySelector('#smoothAutoSimplify').checked"), true);
+        assert.equal(await run("document.querySelector('#smoothAutoSimplifyTolerance').value"), '0.8');
+        await input.key('h'); await wait();
+        const combined = await smoothPoints();
+        assert.ok(combined.length > 6);
+        await loadSmooth();
+        await input.key('h'); await wait();
+        await toggleAutoSimplify();
+        await input.key('Enter'); await wait();
+        assert.ok((await smoothPoints()).length > combined.length);
       });
-      await test('HG, HHGG and the combined button produce identical geometry', async () => {
+      await test('automatic and manual simplification produce identical geometry at equal tolerance', async () => {
         await loadSmooth();
-        for (const key of ['h', 'h', 'g', 'g']) {
-          await input.key(key);
-          await wait(120);
-        }
-        assert.deepEqual(await smoothPoints(), hgPoints);
+        await input.key('h'); await wait();
+        await input.key('Enter'); await wait();
+        const combined = await smoothPoints();
         await loadSmooth();
-        await input.key('h');
-        await wait();
-        const button = await run(
-          `(()=>{const r=document.getElementById('smoothAndSimplifyApply').getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()`,
-        );
-        await input.click(button);
-        await wait();
-        assert.deepEqual(await smoothPoints(), hgPoints);
+        await input.key('h'); await wait();
+        await toggleAutoSimplify();
+        await input.key('h'); await wait();
+        await input.key('g'); await wait();
+        assert.equal(await run("document.querySelector('#simplifyTolerance').value"), '0.8');
+        await input.key('g'); await wait();
+        assert.deepEqual(await smoothPoints(), combined);
       });
       await test('engineering shortcut hints separate entries with spaces', async () => {
         await input.key('Escape');
