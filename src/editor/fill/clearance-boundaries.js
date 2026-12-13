@@ -9,6 +9,54 @@ const edgesOf = (rings) =>
       .slice(1)
       .map((b, i) => ({ a: r[i], b })),
   );
+
+// Remove ribbons between nearly coincident, facing banks before looking for
+// passages. Such a ribbon can wrap around a whole obstacle without forming
+// the reflex corners that the normal cross-section search depends on.
+export function discardLandSlivers(geometry) {
+  const width = 0.1;
+  const masks = [];
+  for (const rings of points(geometry)) {
+    // The clipping engine orients outer and hole rings so land is always
+    // on the same side of each directed edge.
+    const edges = edgesOf(rings).filter(({ a, b }) => distance(a, b) >= 4 * width);
+    const index = prepareSegments(edges);
+    for (const [i, { a, b }] of edges.entries()) {
+      const length = distance(a, b),
+        dx = (b.x - a.x) / length,
+        dy = (b.y - a.y) / length;
+      for (const { a: c, b: d, index: j } of nearbySegments(index, {
+        minX: Math.min(a.x, b.x) - width,
+        minY: Math.min(a.y, b.y) - width,
+        maxX: Math.max(a.x, b.x) + width,
+        maxY: Math.max(a.y, b.y) + width,
+      })) {
+        if (j <= i) continue;
+        const position = (p) => (p.x - a.x) * dx + (p.y - a.y) * dy,
+          normal = (p) => (p.y - a.y) * dx - (p.x - a.x) * dy,
+          tc = position(c),
+          td = position(d);
+        if (tc - td < 0.995 * distance(c, d)) continue;
+        const from = Math.max(0, td),
+          to = Math.min(length, tc);
+        if (to - from < 4 * width) continue;
+        const nc = normal(c), nd = normal(d),
+          separation = (t) => nd + (nc - nd) * (t - td) / (tc - td),
+          start = separation(from), end = separation(to);
+        if (Math.min(start, end) < -EPS || Math.max(start, end) > width) continue;
+        const at = (t, n) => ({ x: a.x + dx * t - dy * n, y: a.y + dy * t + dx * n });
+        masks.push(polygon([[
+          at(from - EPS, -EPS),
+          at(to + EPS, -EPS),
+          at(to + EPS, end + 2 * EPS),
+          at(from - EPS, start + 2 * EPS),
+        ]]));
+      }
+    }
+  }
+  return masks.length ? clip.difference(geometry, masks) : geometry;
+}
+
 export function partitionAtCuts(source, cuts, { fullSections = false } = {}) {
   const band = ({ a, b, width }) => {
     const dx = ((b.x - a.x) / width) * EPS * 4,

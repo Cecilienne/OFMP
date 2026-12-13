@@ -19,14 +19,16 @@ import { prepareSegments, nearbySegments } from '../../building/src/prepared-rin
 import { localRegions, localRegionAt } from './local-regions.js';
 import { physicalRooms, differenceInCells } from './physical-rooms.js';
 import { openLandSite } from './open-land-site.js';
-import { trimClearanceTails } from './clearance-boundaries.js';
+import { discardLandSlivers, trimClearanceTails } from './clearance-boundaries.js';
 import { frontageEnvelope } from './frontage-room.js';
 const topologyFeatureIds = new WeakMap();
 let topologySerial = 0;
 const topologySignatures = new Map();
 const topologyNetworks = new WeakMap();
 function featureGeometryToken(f) {
-  const meta = JSON.stringify([f.id, f.role, f.category, f.geometry, f.widthM, f.kinds, f.startCap, f.endCap]),
+  const meta = JSON.stringify([
+      f.id, f.role, f.category, f.geometry, f.widthM, f.kinds, f.levels, f.level, f.startCap, f.endCap,
+    ]),
     saved = topologyFeatureIds.get(f),
     unchanged =
       saved?.meta === meta &&
@@ -135,6 +137,7 @@ export function boundaryProject(snapshot, settings, mode = 'land') {
       // Structure is resolved per segment. A tunnel's interior cannot divide
       // a surface block; an adjoining ground interval still can.
       let chain = [],
+        segmentGrades = [],
         chainIndex = 0;
       const flush = () => {
         if (chain.length > 1) {
@@ -149,11 +152,13 @@ export function boundaryProject(snapshot, settings, mode = 'land') {
             points: chain,
             widthM: f.widthM,
             role: f.role,
+            segmentGrades,
             startCap: same(chain[0], original[0]) ? f.startCap || 'round' : 'butt',
             endCap: same(chain.at(-1), original.at(-1)) ? f.endCap || 'round' : 'butt',
           });
         }
         chain = [];
+        segmentGrades = [];
       };
       for (let i = 0; i < f.rings[0].length - 1; i++) {
         if (options.ignoreTunnels && f.kinds?.[i] === 'tunnel') {
@@ -162,6 +167,7 @@ export function boundaryProject(snapshot, settings, mode = 'land') {
         }
         if (!chain.length) chain.push(f.rings[0][i]);
         chain.push(f.rings[0][i + 1]);
+        segmentGrades.push((f.kinds?.[i] ?? 'ground') + ':' + (f.levels?.[i] ?? f.level ?? 0));
       }
       flush();
     } else if (['water', 'island'].includes(f.role)) {
@@ -270,10 +276,9 @@ export function parcelIndex(
       ...r,
       deadEnd: deadEnds.get(r.id) || false,
     }));
-    // Butt caps describe the visible end of a feature, not a break in an
-    // otherwise connected physical road. Buffer connected paths with a round
-    // join at that shared vertex. Separate butt masks otherwise leave a thin
-    // wedge reaching all the way back to the centreline at a slight bend.
+    // Connected road segments need a join at bends. A terminating branch
+    // at a T-junction is different: its round cap can protrude through a
+    // narrower through road and cut a notch into the parcel opposite it.
     const vertices = new Map(),
       vertexKey = (q) => Math.round(q.x * 1000) + ':' + Math.round(q.y * 1000);
     for (const road of roads) {
@@ -291,10 +296,42 @@ export function parcelIndex(
         vertices.get(key).push({ road, i });
       }
     }
+    const direction = (road, i, j) => {
+      const p = road.points[i], q = road.points[j];
+      if (!q) return null;
+      const dx = q.x - p.x, dy = q.y - p.y, length = Math.hypot(dx, dy);
+      return length > 1e-8 ? { x: dx / length, y: dy / length } : null;
+    };
+    const dot = (a, b) => a.x * b.x + a.y * b.y;
+    const joinedCap = (road, i, cap) => {
+      const neighbours = vertices.get(vertexKey(road.points[i]))?.filter((v) => v.road !== road || v.i !== i);
+      if (!neighbours?.length) return cap;
+      if (mode !== 'land' || road.role !== 'road') return 'round';
+      const j = i === 0 ? 1 : i - 1,
+        end = direction(road, i, j),
+        grade = road.segmentGrades[Math.min(i, j)];
+      if (!end) return cap;
+      const arms = [];
+      for (const v of neighbours) {
+        if (v.road.role !== 'road') continue;
+        for (const k of [v.i - 1, v.i + 1]) {
+          if (v.road.segmentGrades[Math.min(v.i, k)] !== grade) continue;
+          const arm = direction(v.road, v.i, k);
+          if (arm) arms.push(arm);
+        }
+      }
+      if (!arms.length) return cap;
+      const continuation = arms.reduce((best, arm) => Math.min(best, dot(end, arm)), 1);
+      // A pair of other arms defines the through road only if it is both
+      // nearly straight and more aligned than a continuation of this end.
+      const hasThroughRoad = arms.some((a, k) =>
+        arms.slice(k + 1).some((b) => dot(a, b) < Math.min(-0.85, continuation - 0.01)),
+      );
+      return hasThroughRoad ? 'butt' : 'round';
+    };
     for (const road of roads) {
-      const connected = (i) => vertices.get(vertexKey(road.points[i]))?.some((v) => v.road !== road || v.i !== i);
-      if (connected(0)) road.startCap = 'round';
-      if (connected(road.points.length - 1)) road.endCap = 'round';
+      road.startCap = joinedCap(road, 0, road.startCap);
+      road.endCap = joinedCap(road, road.points.length - 1, road.endCap);
     }
     const interiorByRoad = new Map(),
       rawRoadSegments = roads.flatMap((road) =>
@@ -537,7 +574,7 @@ function regionsOfFace(index, face, query = null, { skipPassages = false } = {})
       if (index.wet.length) geometry = differenceInCells(geometry, index.wet);
       if (index.groups.length) geometry = differenceInCells(geometry, index.groups);
     }
-    if (mode === 'land') geometry = simpleGeometry(geometry);
+    if (mode === 'land') geometry = discardLandSlivers(simpleGeometry(geometry));
     index.onStage?.('exclusions');
     if (!geometry.length) return [];
     // Width decisions are local and apply to every obstacle type. Their output

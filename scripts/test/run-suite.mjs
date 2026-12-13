@@ -113,6 +113,7 @@ const files = [
   "tests/geometry/smart-fill.test.mjs",
   "tests/geometry/smart-fill-integration.test.mjs",
   "tests/geometry/fill-local-regions.test.mjs",
+  "tests/geometry/land-road-junction-slivers.test.mjs",
   "tests/geometry/fill-generation-behavior.test.mjs",
   "tests/geometry/fill-physical-preview.test.mjs",
   "tests/geometry/fill-coherence-generation.test.mjs",
