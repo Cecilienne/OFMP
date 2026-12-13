@@ -1871,8 +1871,7 @@
         "fontFamily": "Noto Sans, Microsoft YaHei, sans-serif",
         "wrapWidthPx": 30,
         "lineSpacing": -1.5,
-        "areaMinPx": 3000,
-        "maxZoom": 17
+        "areaMinPx": 3000
       },
       "edgeColor": "#e7e1d6",
       "areaStrokeWidthPx": 0.5
@@ -1891,8 +1890,7 @@
         "fontFamily": "Noto Sans, Microsoft YaHei, sans-serif",
         "wrapWidthPx": 30,
         "lineSpacing": -1.5,
-        "areaMinPx": 3000,
-        "maxZoom": 17
+        "areaMinPx": 3000
       },
       "edgeColor": "#e9e3d8",
       "areaStrokeWidthPx": 0.5
@@ -11423,7 +11421,7 @@
         },
         {
           "minZoom": 17,
-          "maxZoom": 17,
+          "maxZoom": 24,
           "style": {
             "label": {
               "areaMinPx": 0
@@ -11441,7 +11439,7 @@
         },
         {
           "minZoom": 17,
-          "maxZoom": 17,
+          "maxZoom": 24,
           "style": {
             "label": {
               "areaMinPx": 0
@@ -12301,8 +12299,6 @@
       "label_admin3": 11,
       "label_admin5": 13,
       "label_admin7": 16,
-      "commercial": 17,
-      "retail": 17,
       "label_town": 15,
       "label_suburb": 16,
       "label_village": 16,
