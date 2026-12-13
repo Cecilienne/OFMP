@@ -258,16 +258,26 @@ function lockEndpointDirections(source, result) {
 
 function smoothClosed(points, tolerance, protectedIds) {
   if (points.length < 4) return { points: [...points], bends: 0 };
-  let far = 1;
-  for (let i = 2; i < points.length - 1; i++)
-    if (distance(points[i], points[0]) > distance(points[far], points[0])) far = i;
-  const first = smoothOpen(points.slice(0, far + 1), tolerance, protectedIds);
-  const second = smoothOpen([points[far], ...points.slice(far + 1)], tolerance, protectedIds);
-  const joined = [...first.points.slice(0, -1), ...second.points];
-  lockEndpointDirections(points, joined);
-  if (same(joined[0], joined.at(-1))) joined[joined.length - 1] = { ...joined[0], id: joined[0].id };
-  else joined.push({ ...joined[0], id: joined[0].id });
-  return { points: joined, bends: first.bends + second.bends };
+  const ring = points.slice(0, -1);
+  const protectedStart = ring.findIndex(point => protectedIds.has(point.id));
+  if (protectedStart >= 0) {
+    const rotated = [...ring.slice(protectedStart), ...ring.slice(0, protectedStart)];
+    return smoothOpen([...rotated, rotated[0]], tolerance, protectedIds);
+  }
+  // Cut the cyclic input at a temporary tangent anchor on an edge. Every
+  // original corner is then an interior point of the fitting problem.
+  let edge = 0;
+  for (let i = 1; i < ring.length; i++)
+    if (distance(points[i], points[i + 1]) > distance(points[edge], points[edge + 1])) edge = i;
+  const a = points[edge], b = points[edge + 1];
+  const anchor = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const result = smoothChain(
+    [anchor, ...ring.slice(edge + 1), ...ring.slice(0, edge + 1), anchor],
+    tolerance,
+  );
+  if (!result.bends) return { points: [...points], bends: 0 };
+  const fitted = result.points.slice(1, -1);
+  return { points: [...fitted, fitted[0]], bends: result.bends };
 }
 function selectedRanges(points, selection) {
   const chosen = new Set(selection || []), ranges = [];
@@ -307,12 +317,17 @@ function smoothSelected(points, tolerance, protectedIds, selection) {
   }
   return { points: output, bends };
 }
-function smoothSelectedRing(points,tolerance,protectedIds,selection){
- const chosen=new Set(selection),anchor=points.findIndex(p=>!chosen.has(p.id));
- if(!points.some(p=>chosen.has(p.id)))return {points:[...points,points[0]],bends:0};
- if(anchor<0)return smoothClosed([...points,points[0]],tolerance,protectedIds);
- const rotated=[...points.slice(anchor),...points.slice(0,anchor)];
- return smoothSelected([...rotated,rotated[0]],tolerance,protectedIds,selection);
+function smoothSelectedRing(points, tolerance, protectedIds, selection) {
+  const chosen = new Set(selection), anchor = points.findIndex(p => !chosen.has(p.id));
+  if (!points.some(p => chosen.has(p.id))) return { points: [...points, points[0]], bends: 0 };
+  if (anchor < 0) {
+    const result = smoothClosed([...points, points[0]], tolerance, protectedIds);
+    if (!result.bends) return result;
+    const selected = result.points.slice(0, -1).map(point => ({ ...point, _selectedForEdit: true }));
+    return { points: [...selected, selected[0]], bends: result.bends };
+  }
+  const rotated = [...points.slice(anchor), ...points.slice(0, anchor)];
+  return smoothSelected([...rotated, rotated[0]], tolerance, protectedIds, selection);
 }
 
 export function smoothPreview(project, ids, tolerance, nodeSelections = null) {

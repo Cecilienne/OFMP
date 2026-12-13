@@ -212,6 +212,24 @@ test('smoothing also applies to polygon outer and hole boundaries', () => {
   assert.equal(polygon.holes[0][0], polygon.holes[0].at(-1));
 });
 
+test('whole polygon smoothing rounds every unprotected corner, including both sides of the ring seam', () => {
+  const project = createProject();
+  const feature = addFeature(project, 'park', points([0, 0], [200, 0], [200, 140], [0, 140]));
+  const hole = addFeature(project, 'park', points([50, 45], [150, 45], [150, 95], [50, 95]));
+  feature.holes = [hole.nodes];
+  project.features.pop();
+  const original = [...feature.nodes, ...hole.nodes].map(id => project.nodes[id]);
+  const preview = smoothPreview(project, [feature.id], 8);
+  assert.equal(preview.bends, 8);
+  for (const ring of preview.features[0].rings) {
+    assert.deepEqual(ring[0], ring.at(-1));
+    assert.ok(ring.every(p => !original.some(q => Math.hypot(p.x - q.x, p.y - q.y) < 1e-7)));
+  }
+  const allSelected = smoothPreview(project, [feature.id], 8, { [feature.id]: [...feature.nodes, ...hole.nodes] });
+  const applied = applySmoothing(project, allSelected);
+  assert.equal(applied.selected[feature.id].length, feature.nodes.length + feature.holes[0].length - 2);
+});
+
 test('partial line node selection smooths and simplifies only the selected run', () => {
   const project = createProject();
   const feature = addFeature(project, 'street', points([0, 0], [30, 0], [60, 35], [90, -35], [120, 0], [150, 0]));
