@@ -5,6 +5,7 @@ import { transformAsync } from '@babel/core';
 import presetEnv from '@babel/preset-env';
 import postcss from 'postcss';
 import presetCSS from 'postcss-preset-env';
+import { verifyEditorImports } from './verify-editor-imports.mjs';
 
 const require = createRequire(import.meta.url);
 const assets = path.resolve(process.argv[2]);
@@ -58,6 +59,7 @@ async function transformTree(relative) {
   }
 }
 
+await verifyEditorImports(assets);
 await mkdir(output, { recursive: true });
 await transformTree('src');
 await transformTree('assets');

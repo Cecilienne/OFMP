@@ -40,7 +40,7 @@ export function mapExportDialog(getProject, getZoom) {
     $('exportBackground').value = current().background;
     $('exportLineColor').value = current().lineColor;
     $('exportLineColors').hidden = memory.mode !== 'line';
-    $('exportImageQuality').disabled = !['jpeg', 'webp', 'pdf'].includes(current().format);
+    $('exportImageQuality').disabled = !['jpeg', 'webp'].includes(current().format);
     renderTree();
   };
   for (const [id, key] of [
@@ -53,7 +53,7 @@ export function mapExportDialog(getProject, getZoom) {
       if (!memory) return;
       current()[key] = $(id).type === 'number' ? Number($(id).value) : $(id).value;
       persist();
-      if (id === 'exportFormat') $('exportImageQuality').disabled = !['jpeg', 'webp', 'pdf'].includes(current().format);
+      if (id === 'exportFormat') $('exportImageQuality').disabled = !['jpeg', 'webp'].includes(current().format);
     });
   for (const [id, key] of [
     ['exportWidth', 'width'],

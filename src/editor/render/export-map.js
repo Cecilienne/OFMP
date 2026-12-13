@@ -81,11 +81,14 @@ export function renderExportMap(project, width, mode, options, layout = {}) {
         mode === 'line'
           ? exportProject(project, selected)
           : { ...project, references: exportSVGReferences(project, selected) },
-      wrap = exportLayerWrapper(project, { editableLayers: mode === 'line' && layout.editableLayers !== false });
+      wrap = layout.groupLayers === false
+        ? Object.assign((_feature, markup) => markup, { finish: (svg) => svg })
+        : exportLayerWrapper(project, { editableLayers: mode === 'line' && layout.editableLayers !== false });
     if (mode !== 'line')
       return wrap.finish(
         exportSVG(p, width, (f) => selected(f.category), true, {
           zoom: options.zoom,
+          vectorClips: layout.vectorClips,
           layerWrap: wrap,
           referenceVisibleOverride: (_p, r) => selected(r.category || 'reference:' + r.id),
         }),

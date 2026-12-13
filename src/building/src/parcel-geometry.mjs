@@ -168,16 +168,16 @@ export function stroke(a, b, radius) {
 }
 // Physical line footprints, including their rounded endpoints. Topological
 // faces still use centre lines; only their buildable interiors use this mask.
-export function lineBuffer(ring, radius, {startCap='round',endCap='round'}={}) {
+export function lineBuffer(ring, radius, {startCap='round',endCap='round',arcTolerance=0.05}={}) {
   if (ring.length < 2 || radius <= 0) return [];
   const bothButt=startCap==='butt'&&endCap==='butt';
   if(bothButt&&ring.length===2)return stroke(ring[0],ring[1],radius);
   const origin = gridOrigin([ring[0].x, ring[0].y]),
     input=ring.map(p=>({X:Math.round((p.x-origin[0])*SCALE),Y:Math.round((p.y-origin[1])*SCALE)})),
-    native=nativePaths([input],null,[radius*SCALE,2,0.05*SCALE,1,bothButt?2:4]);
+    native=nativePaths([input],null,[radius*SCALE,2,arcTolerance*SCALE,1,bothButt?2:4]);
   let result=native?fromPaths(native,origin):null;
   if(!result){
-    const engine=new C.ClipperOffset(2,0.05*SCALE),solution=[];
+    const engine=new C.ClipperOffset(2,arcTolerance*SCALE),solution=[];
     engine.AddPath(input,C.JoinType.jtRound,bothButt?C.EndType.etOpenButt:C.EndType.etOpenRound);
     engine.Execute(solution,radius*SCALE);result=fromPaths(solution,origin);
     if(!result){const tree=new C.PolyTree();engine.Execute(tree,radius*SCALE);result=fromTree(tree,origin);}

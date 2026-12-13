@@ -126,6 +126,7 @@
     projectOpened: (token, project) => call('opened', { token, projectId: project?.id }),
     saveProject: (name, data, saveAs, projectId) => call('saveProject', { name, data, saveAs, projectId }),
     save: (name, data) => call('export', { name, data }),
+    exportVectorPDF: (name, page) => call('printVectorPDF', { name, ...page }),
     saveToGallery: (name, data) => call('saveToGallery', { name, data }),
     autosave: writeRecovery,
     recover: async () => {

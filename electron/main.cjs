@@ -1,6 +1,7 @@
 const { app, BrowserWindow, dialog, ipcMain, Menu, screen, clipboard, nativeTheme, globalShortcut } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const os = require('node:os');
 // Keep Chromium's normal Windows compositor enabled. Earlier builds forced a
 // software/GPU-disabled path, which can lose its backing surface after a
 // minimize, Alt-Tab, or display change and leave the editor black.
@@ -236,7 +237,9 @@ ipcMain.handle('snapshot-create', (_, { id, name, data }) => versions.createSnap
 ipcMain.handle('snapshot-read', (_, { id, snapshot }) => versions.readSnapshot(id, snapshot));
 ipcMain.handle('snapshot-delete', (_, { id, snapshot }) => versions.deleteSnapshot(id, snapshot));
 ipcMain.handle('save', async (_, { name, data }) => {
-  if (typeof name !== 'string' || typeof data !== 'string') throw Error('Invalid file');
+  if (typeof name !== 'string' || (typeof data !== 'string' && !(data instanceof Uint8Array)))
+    throw Error('Invalid file');
+  if (name.endsWith('.ofmp') && typeof data !== 'string') throw Error('Invalid project');
   const result = await dialog.showSaveDialog(win, { defaultPath: path.basename(name) });
   if (result.canceled) return false;
   if (name.endsWith('.ofmp')) {
@@ -245,10 +248,41 @@ ipcMain.handle('save', async (_, { name, data }) => {
   } else
     await atomicWrite(
       result.filePath,
-      /^data:(?:image\/(?:png|jpeg|webp|tiff)|application\/(?:pdf|zip));base64,/.test(data)
+      typeof data === 'string' && /^data:(?:image\/(?:png|jpeg|webp|tiff)|application\/(?:pdf|zip));base64,/.test(data)
         ? Buffer.from(data.slice(data.indexOf(',') + 1), 'base64') : data,
     );
   return true;
+});
+ipcMain.handle('export-vector-pdf', async (event, { name, html, widthPt, heightPt }) => {
+  if (event.sender !== win?.webContents || typeof name !== 'string' || typeof html !== 'string' ||
+      ![widthPt, heightPt].every(value => Number.isFinite(value) && value > 0)) throw Error('Invalid PDF export');
+  const result = await dialog.showSaveDialog(win, {
+    defaultPath: path.basename(name),
+    filters: [{ name: 'PDF', extensions: ['pdf'] }],
+  });
+  if (result.canceled) return false;
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'ofmp-pdf-'));
+  const file = path.join(directory, 'map.html');
+  let printWindow;
+  try {
+    await fs.writeFile(file, html);
+    printWindow = new BrowserWindow({
+      show: false,
+      webPreferences: { sandbox: true, javascript: false, backgroundThrottling: false },
+    });
+    await printWindow.loadFile(file);
+    const pdf = await printWindow.webContents.printToPDF({
+      pageSize: { width: widthPt / 72, height: heightPt / 72 },
+      printBackground: true,
+      preferCSSPageSize: true,
+    });
+    await atomicWrite(result.filePath, pdf);
+    return true;
+  } finally {
+    printWindow?.destroy();
+    await fs.unlink(file).catch(() => {});
+    await fs.rmdir(directory).catch(() => {});
+  }
 });
 ipcMain.handle('save-project', async (_, { name, data, saveAs }) => {
   if (typeof name !== 'string' || typeof data !== 'string') throw Error('项目数据无效');

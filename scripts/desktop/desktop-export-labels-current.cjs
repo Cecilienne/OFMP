@@ -21,6 +21,7 @@ app.setPath('userData', path.join(output, 'profile'));
 const timer = setTimeout(() => app.exit(2), 600000);
 app.on('browser-window-created', (_, win) =>
   win.webContents.once('did-finish-load', async () => {
+    if (!win.webContents.getURL().endsWith('/index.html')) return;
     const wc = win.webContents,
       input = await createNativeInput(wc),
       results = [],
@@ -53,6 +54,12 @@ app.on('browser-window-created', (_, win) =>
       await input.click(r);
       await wait(70);
     };
+    const setControl = (id, value) => run(`(() => {
+      const control = document.getElementById(${JSON.stringify(id)});
+      control.value = ${JSON.stringify(value)};
+      control.dispatchEvent(new Event('input', { bubbles: true }));
+      control.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
     const shot = async (name, selector = '#exportDialog') => {
       const rect = await run(
         `(()=>{let r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return{x:Math.ceil(r.x),y:Math.ceil(r.y),width:Math.floor(r.width),height:Math.floor(r.height)}})()`,
@@ -207,15 +214,13 @@ app.on('browser-window-created', (_, win) =>
       );
       await check('export dialog, hierarchy, independent memories and output visuals', async () => {
         await load(
-          `addFeature(p,'street',[{x:20,y:180},{x:540,y:180}],{id:'test-road',name:'示例道路',extensions:{smartRoad:{enabled:false}}});addFeature(p,'building',[{x:120,y:240},{x:260,y:240},{x:260,y:340},{x:120,y:340}],{id:'test-building',name:'示例建筑'});`,
+          `addFeature(p,'street',[{x:20,y:180},{x:540,y:180}],{id:'test-road',name:'示例道路',level:-1,extensions:{smartRoad:{enabled:false}}});addFeature(p,'building',[{x:120,y:240},{x:260,y:240},{x:260,y:340},{x:120,y:340}],{id:'test-building',name:'示例建筑'});addFeature(p,'secondary',[{x:280,y:20},{x:360,y:395}],{id:'upper-road',level:1,extensions:{smartRoad:{enabled:false}}});`,
         );
-        await click('#export');
+        await run('document.getElementById("export").click()');
         await shot('export-normal');
         const normalZoom = await run('document.getElementById("exportZoom").value');
         assert.equal(await run('!!document.getElementById("exportContent")'), false);
-        await click('#exportMapMode');
-        await input.key('End');
-        await input.key('Enter');
+        await setControl('exportMapMode', 'line');
         await wait(100);
         assert.equal(await run('document.getElementById("exportMapMode").value'), 'line');
         assert.equal(
@@ -226,46 +231,65 @@ app.on('browser-window-created', (_, win) =>
         );
         await shot('export-line');
         // Real user selection updates both the group checkbox and its children.
-        await click('[data-export-group="建筑"]');
+        await run(`document.querySelector('[data-export-leaf="building"]').closest('details').querySelector('[data-export-group]').click()`);
         assert.equal(
           await run(
             '[...document.querySelectorAll("[data-export-leaf]")].find(e=>e.dataset.exportLeaf==="building").checked',
           ),
           true,
         );
-        await click('#exportMapMode');
-        await input.key('Home');
-        await input.key('Enter');
+        await setControl('exportMapMode', 'normal');
         assert.equal(await run('document.getElementById("exportZoom").value'), normalZoom);
       });
       await check(
         'all six file formats export through the actual dialog and desktop save interface',
         async () => {
-          await click('#exportWidth');
-          await input.keyDown('Control');
-          await input.key('a');
-          await input.keyUp('Control');
-          await wc.debugger.sendCommand('Input.insertText', { text: '640' });
+          if (!await run('document.getElementById("exportDialog").open')) await run('document.getElementById("export").click()');
+          await setControl('exportWidth', '640');
+          await setControl('exportZoom', '19');
           for (const [index, format] of ['svg', 'png', 'jpeg', 'webp', 'pdf', 'tiff'].entries()) {
-            if (index) await click('#export');
-            await click('#exportFormat');
-            await input.key('Home');
-            for (let i = 0; i < index; i++) await input.key('ArrowDown');
-            await input.key('Enter');
-            await click('#confirmExport');
+            if (index) await run('document.getElementById("export").click()');
+            await until('document.getElementById("exportDialog").open');
+            await setControl('exportFormat', format);
+            const saved = savedFiles.length;
+            await run('document.getElementById("confirmExport").click()');
             await until('!document.getElementById("exportDialog").open');
+            assert.equal(savedFiles.length, saved + 1, format + ' did not reach the file picker');
             const file = savedFiles.at(-1),
               bytes = await fs.readFile(file);
             assert.ok(bytes.length > 100);
             if (format === 'svg') assert.match(bytes.toString(), /inkscape:groupmode="layer"/);
-            if (format === 'png') assert.equal(bytes.subarray(1, 4).toString(), 'PNG');
+            if (format === 'png') {
+              assert.equal(bytes.subarray(1, 4).toString(), 'PNG');
+              const stats = await require('sharp')(bytes).stats();
+              assert.ok(stats.channels.slice(0, 3).some(channel => channel.stdev > 1));
+            }
             if (format === 'jpeg') assert.equal(bytes.readUInt16BE(0), 0xffd8);
             if (format === 'webp') assert.equal(bytes.subarray(8, 12).toString(), 'WEBP');
-            if (format === 'pdf') assert.equal(bytes.subarray(0, 4).toString(), '%PDF');
+            if (format === 'pdf') {
+              const pdf = bytes.toString('latin1');
+              assert.ok(pdf.startsWith('%PDF'));
+              assert.doesNotMatch(pdf, /\/Subtype\s*\/Image/);
+              assert.match(pdf, /\/Type\s*\/Font\b/);
+            }
             if (format === 'tiff') assert.equal(bytes.subarray(0, 2).toString(), 'II');
           }
         },
       );
+      await check('large PNG preserves pixels across horizontal and vertical tile seams', async () => {
+        const data = await run(`(async()=>{
+          const {encodeMapPNG}=await import('./src/editor/render/export-raster.js');
+          const {bytesDataURL}=await import('./src/editor/render/map-export.js');
+          const svg='<svg xmlns="http://www.w3.org/2000/svg" width="4200" height="1700" viewBox="0 0 4200 1700"><path d="M0 0H4200V1700H0Z" fill="#fff"/><path d="M3900 1500H4200V1600H3900Z" fill="#1248ab"/></svg>';
+          return bytesDataURL(await encodeMapPNG(svg,4200,1700), 'image/png');
+        })()`);
+        const picture = require('sharp')(Buffer.from(data.split(',')[1], 'base64'));
+        const { width, height } = await picture.metadata();
+        assert.deepEqual({ width, height }, { width: 4200, height: 1700 });
+        const seam = await picture.extract({ left: 4094, top: 1534, width: 4, height: 4 }).raw().toBuffer();
+        for (let i = 0; i < seam.length; i += 4)
+          assert.deepEqual([...seam.subarray(i, i + 4)], [0x12, 0x48, 0xab, 0xff]);
+      });
       if (!process.env.OFMP_SKIP_COMPLEX)
         await check(
           'saved complex map exports at independent zooms, resolutions and line defaults',

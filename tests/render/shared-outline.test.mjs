@@ -49,6 +49,15 @@ function fixture(edge = "#555555", thickness = 1, level = 0) {
 }
 test("equal band and area outlines fuse through shared paint rules for arbitrary custom layers", () =>
   assert.match(drawing(fixture(), { scale: 1 }), /data-outline-fusion/));
+test("PDF outline fusion uses vector clips for roads and areas", () => {
+  const project = fixture();
+  const svg = drawing(project, { scale: 1, vectorClips: true });
+  for (const kind of ["bands", "areas"]) {
+    assert.ok(svg.includes(`<clipPath id="outline-fusion-0-${kind}"`));
+    assert.ok(svg.includes(`clip-path="url(#outline-fusion-0-${kind})"`));
+  }
+  assert.doesNotMatch(svg, /<mask data-outline-fusion/);
+});
 test("a fused area uses the same visible width as an isolated area", () => {
   const p = fixture();
   const fused = drawing(p, { scale: 1 });

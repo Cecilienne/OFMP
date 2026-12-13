@@ -14,7 +14,13 @@ import android.graphics.Shader;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Build;
+import android.os.CancellationSignal;
 import android.os.Environment;
+import android.os.ParcelFileDescriptor;
+import android.print.PageRange;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.AtomicFile;
@@ -354,6 +360,9 @@ public final class EditorActivity extends Activity {
                     requestPermissions(new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, GALLERY_PERMISSION);
                 } else writeGallery(request);
                 break;
+            case "printVectorPDF":
+                printVectorPDF(request);
+                break;
             case "beginAutosave": submit(request, () -> {
                 abortRecoveryUpload();
                 recoveryOutput = new FileOutputStream(recoveryStagingFile());
@@ -422,6 +431,51 @@ public final class EditorActivity extends Activity {
                 break;
             default: request.reply(null, "Unsupported Android operation");
         }
+    }
+
+    private void printVectorPDF(Request request) throws Exception {
+        String fileName = request.args.getString("name");
+        String name = fileName.endsWith(".pdf") ? fileName.substring(0, fileName.length() - 4) : fileName;
+        String html = request.args.getString("html");
+        int width = Math.max(1, (int)Math.round(request.args.getDouble("widthPt") * 1000 / 72));
+        int height = Math.max(1, (int)Math.round(request.args.getDouble("heightPt") * 1000 / 72));
+        WebView page = new WebView(this);
+        page.getSettings().setBlockNetworkLoads(true);
+        page.setWebViewClient(new WebViewClient() {
+            private boolean started;
+            @Override public void onPageFinished(WebView view, String url) {
+                if (started) return;
+                started = true;
+                try {
+                    PrintManager manager = (PrintManager)getSystemService(PRINT_SERVICE);
+                    PrintDocumentAdapter document = view.createPrintDocumentAdapter(name);
+                    PrintAttributes attributes = new PrintAttributes.Builder()
+                        .setMediaSize(new PrintAttributes.MediaSize("OFMP", name, width, height))
+                        .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                        .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+                        .build();
+                    manager.print(name, new PrintDocumentAdapter() {
+                        @Override public void onStart() { document.onStart(); }
+                        @Override public void onLayout(PrintAttributes previous, PrintAttributes current,
+                            CancellationSignal signal, LayoutResultCallback callback, Bundle extras) {
+                            document.onLayout(previous, current, signal, callback, extras);
+                        }
+                        @Override public void onWrite(PageRange[] ranges, ParcelFileDescriptor target,
+                            CancellationSignal signal, WriteResultCallback callback) {
+                            document.onWrite(ranges, target, signal, callback);
+                        }
+                        @Override public void onFinish() {
+                            try { document.onFinish(); } finally { view.destroy(); }
+                        }
+                    }, attributes);
+                    request.reply("print", null);
+                } catch (Exception error) {
+                    view.destroy();
+                    request.reply(null, error.toString());
+                }
+            }
+        });
+        page.loadDataWithBaseURL(ORIGIN + "/print-map", html, "text/html", "UTF-8", null);
     }
 
     private void pickForWrite(Request request) {

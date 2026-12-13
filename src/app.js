@@ -126,7 +126,8 @@ import { selectionMarkup, sourceSelectionMarkup, geometryPreviewMarkup } from '.
 import { holePreview, applyAreaResult } from './editor/geometry/area-operations.js';
 import { operationHint, shortcutLabel } from './editor/ui/operation-hints.js';
 import { INTERFACE_COMPONENTS, applyInterfaceSettings } from './editor/state/interface-components.js';
-import { exportFileBase, projectFileName, exportDimensions, createRasterPDF, createTIFF, dataURLBytes, bytesDataURL } from './editor/render/map-export.js';
+import { exportFileBase, projectFileName, exportDimensions, pdfExportPage, printPDFInBrowser, createTIFF, dataURLBytes, bytesDataURL } from './editor/render/map-export.js';
+import { encodeMapPNG, renderRasterTiles } from './editor/render/export-raster.js';
 import {renderExportMap}from './editor/render/export-map.js';
 import {mapExportDialog}from './editor/ui/map-export-dialog.js';
 import { HistoryCodec } from './editor/state/history-codec.js';
@@ -6289,7 +6290,7 @@ $('resize').onclick = () => {
 };
 async function saveFile(name, data, type = 'application/json') {
   if (window.desktop) return window.desktop.save(name, data);
-  const dataType = /^data:([^;]+);base64,/.exec(data);
+  const dataType = typeof data === 'string' && /^data:([^;]+);base64,/.exec(data);
   const blob = dataType
     ? new Blob([dataURLBytes(data)], { type: dataType[1] })
     : new Blob([data], { type });
@@ -6654,7 +6655,7 @@ $('export').onclick = () => {
 };
 function updateExportFormatOptions() {
   const format = $('exportFormat').value;
-  $('exportImageQuality').disabled = !['jpeg', 'webp', 'pdf'].includes(format);
+  $('exportImageQuality').disabled = !['jpeg', 'webp'].includes(format);
   if (exportGalleryButton) exportGalleryButton.disabled = exportingMap || !['png', 'jpeg', 'webp'].includes(format);
 }
 $('exportFormat').addEventListener('change', updateExportFormatOptions);
@@ -6685,7 +6686,8 @@ async function exportMap(gallery) {
       const extent = region ? { width: region.box.w, height: region.box.h } : project.extent;
       const { width, height } = exportDimensions($('exportWidth').value, extent);
       const quality = Number($('exportImageQuality').value) / 100;
-      if (!Number.isFinite(quality) || quality < .5 || quality > 1) throw Error('图片质量应为 50–100');
+      if (['jpeg', 'webp'].includes(format) && (!Number.isFinite(quality) || quality < .5 || quality > 1))
+        throw Error('图片质量应为 50–100');
       const {mode,options}=exportDialogController.value();
       const documentProject = planetUI?.parentProject() || project;
       const projectPath = await window.desktop?.projectPath?.(documentProject.id);
@@ -6699,23 +6701,38 @@ async function exportMap(gallery) {
           if (Object.hasOwn(options.layers, source)) options.layers['reference:' + ref.id] = options.layers[source];
         }
       }
-      const svg = renderExportMap(mapProject,width,mode,options,{editableLayers:format === 'svg'});
+      const svg = renderExportMap(mapProject, width, mode, options, {
+        groupLayers: format === 'svg',
+        vectorClips: format === 'pdf',
+      });
       await update(60, '编码并保存文件');
       let ok;
       if (format === 'svg') ok = await saveFile(exportName + '.svg', svg, 'image/svg+xml');
-      else {
-        const svgURL = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-        let image;
-        try { image = await imageFrom(svgURL); }
-        finally { URL.revokeObjectURL(svgURL); }
+      else if (format === 'pdf') {
+        const page = pdfExportPage(svg, width, height);
+        ok = window.desktop?.exportVectorPDF
+          ? await window.desktop.exportVectorPDF(exportName + '.pdf', page)
+          : await printPDFInBrowser(page);
+      } else if (format === 'png') {
+        const bytes = await encodeMapPNG(svg, width, height, {
+          background: mode === 'line' ? options.background : canvasColor(mapProject),
+          tileWidth: mobile ? 4096 : 12288,
+          onBand: (fraction) => update(60 + 35 * fraction, '编码并保存文件'),
+        });
+        const name = exportName + '.png';
+        if (gallery && !window.desktop?.saveToGallery) throw Error('当前环境不支持保存到系统相册');
+        ok = gallery ? await window.desktop.saveToGallery(name, bytesDataURL(bytes, 'image/png'))
+          : await saveFile(name, mobile ? bytesDataURL(bytes, 'image/png') : bytes, 'image/png');
+      } else {
         const canvas = document.createElement('canvas');
         canvas.width = width;
         canvas.height = height;
-        const context = canvas.getContext('2d');
+        const context = canvas.getContext('2d', { willReadFrequently: true });
         if (!context) throw Error('当前环境无法创建此尺寸的画布');
-        context.fillStyle = mode==='line'?options.background:canvasColor(project);
-        context.fillRect(0, 0, width, height);
-        context.drawImage(image, 0, 0);
+        await renderRasterTiles(svg, width, height, (tile, _, x, y) => context.drawImage(tile, x, y), {
+          background: mode === 'line' ? options.background : canvasColor(mapProject),
+        });
+        if (context.isContextLost?.()) throw Error('当前环境无法创建此尺寸的画布');
         if (format === 'tiff') {
           const body = region?.projection;
           const model = body && planetExtent(body);
@@ -6728,11 +6745,6 @@ async function exportMap(gallery) {
           } : null;
           const bytes = createTIFF(context.getImageData(0,0,width,height).data, width, height, extent, georeference);
           ok = await saveFile(exportName + '.tif', bytesDataURL(bytes, 'image/tiff'));
-        } else if (format === 'pdf') {
-          const jpeg = canvas.toDataURL('image/jpeg', quality);
-          if (jpeg === 'data:,') throw Error('当前环境无法编码此尺寸的图片');
-          const bytes = createRasterPDF(dataURLBytes(jpeg), width, height);
-          ok = await saveFile(exportName + '.pdf', bytesDataURL(bytes, 'application/pdf'));
         } else {
           const mime = `image/${format}`, extension = format === 'jpeg' ? 'jpg' : format;
           const data = canvas.toDataURL(mime, quality);
@@ -6745,7 +6757,7 @@ async function exportMap(gallery) {
       }
       if (ok) {
         $('exportDialog').close();
-        notify(gallery ? '图片已保存到相册' : '地图已导出');
+        if (ok !== 'print') notify(gallery ? '图片已保存到相册' : '地图已导出');
       } else if (gallery) notify('未获得保存到相册的权限');
     });
   } catch (error) {

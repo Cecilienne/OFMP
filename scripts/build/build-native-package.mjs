@@ -1,4 +1,5 @@
 import fs from'node:fs/promises';import path from'node:path';import{fileURLToPath}from'node:url';import{spawnSync}from'node:child_process';import packager from'@electron/packager';
+import { verifyEditorImports } from './verify-editor-imports.mjs';
 const root=path.resolve(fileURLToPath(new URL('../../',import.meta.url)));process.chdir(root);
 const run=(command,args,env={})=>{const r=spawnSync(command,args,{cwd:root,stdio:'inherit',env:{...process.env,...env}});if(r.error)throw r.error;if(r.status)process.exit(r.status);};
 const platform = process.argv[2] || process.platform;
@@ -8,6 +9,8 @@ if (!/^[a-z0-9-]+$/.test(stagingName)) throw Error('Expected a staging directory
 const arch = process.argv[4] || process.arch;
 if (platform === 'darwin' && (process.platform === 'win32' || !['arm64', 'x64'].includes(arch)))
   throw Error('Build macOS arm64 or x64 packages on macOS or a Linux filesystem, such as WSL');
+const exclusions = JSON.parse(await fs.readFile('scripts/build/runtime-exclusions.json', 'utf8'));
+await verifyEditorImports(root, exclusions);
 if (platform === 'darwin' && process.env.OFMP_USE_PREBUILT_GEOMETRY === '1') {
   // WebAssembly is architecture independent. The source repository ships the
   // module so cross packaging does not require an additional C++ toolchain.
@@ -16,7 +19,7 @@ if (platform === 'darwin' && process.env.OFMP_USE_PREBUILT_GEOMETRY === '1') {
   try{await fs.access(path.join(process.env.EMSDK||'.tools/emsdk','upstream/emscripten/em++.py'));}catch{run(process.env.PYTHON||(process.platform==='win32'?'python':'python3'),['scripts/build/setup-emsdk.py']);}
   run(process.execPath,['scripts/build/compile-geometry.mjs']);
 }
-const { directories, files } = JSON.parse(await fs.readFile('scripts/build/runtime-exclusions.json', 'utf8'));
+const { directories, files } = exclusions;
 const excluded = new Set(files);
 // Image decoders run in the main process. The renderer uses vendored copies.
 const runtimeModules = new Set(['geotiff', '@petamoriken', 'lerc', 'pako',

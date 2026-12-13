@@ -24,6 +24,7 @@ contextBridge.exposeInMainWorld('desktop', {
   readSnapshot: (id, snapshot) => ipcRenderer.invoke('snapshot-read', { id, snapshot }),
   deleteSnapshot: (id, snapshot) => ipcRenderer.invoke('snapshot-delete', { id, snapshot }),
   save: (name, data) => ipcRenderer.invoke('save', { name, data }),
+  exportVectorPDF: (name, page) => ipcRenderer.invoke('export-vector-pdf', { name, ...page }),
   readNameLibrary: () => ipcRenderer.invoke('name-library-read'),
   writeNameLibrary: (value) => ipcRenderer.invoke('name-library-write', value),
   saveProject: (name, data, saveAs = false) =>

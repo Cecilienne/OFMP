@@ -5,6 +5,7 @@ import { paintClass, paintStructure, structureRank } from "../geometry/paint-ord
 import { osmZoom } from "../state/settings.js";
 import {areaOutlineVisible}from './area-outline.js';
 import { BoundsIndex } from './bounds-index.js';
+import { vectorExclusion } from './vector-exclusion.js';
 
 const color = (value) =>
   String(value || "")
@@ -84,7 +85,7 @@ export function sharedOutlinePlan(
   project,
   features,
   scale,
-  { width, path, lineFootprint, ownerId, viewport, paintContext },
+  { width, path, lineFootprint, lineRegion = null, ownerId, viewport, paintContext },
 ) {
   const groups = new Map(),
     masks = new Map(),
@@ -133,22 +134,32 @@ export function sharedOutlinePlan(
     });
     const activeAreas = areas.filter(area => touchedAreas.has(area));
     if (!activeBands.length || !activeAreas.length) continue;
-    const id = "outline-fusion-" + definitions.length,
-      areaFootprints = activeAreas
-        .map(
-          ({ f }) =>
-            `<path data-outline-source="${escape(ownerId(f))}" d="${path(f)}" fill="black" fill-rule="evenodd"/>`,
-        )
-        .join(""),
-      bandFootprints = activeBands
-        .map(
-          ({ f }) =>
-            `<g data-outline-source="${escape(ownerId(f))}">${lineFootprint(f)}</g>`,
-        )
+    const id = "outline-fusion-" + definitions.length;
+    if (lineRegion) {
+      const frame = { x, y, w, h };
+      const areaRegions = activeAreas.map(({ f }) =>
+        [f.nodes, ...(f.holes || [])].map(ids => ids.map(node => {
+          const point = project.nodes[node];
+          return [point.x, point.y];
+        })),
+      );
+      const bandRegions = activeBands.flatMap(({ f }) => lineRegion(f));
+      definitions.push(
+        vectorExclusion(id + "-bands", frame, areaRegions) +
+        vectorExclusion(id + "-areas", frame, [...areaRegions, ...bandRegions]),
+      );
+    } else {
+      const areaFootprints = activeAreas
+        .map(({ f }) =>
+          `<path data-outline-source="${escape(ownerId(f))}" d="${path(f)}" fill="black" fill-rule="evenodd"/>`)
         .join("");
-    definitions.push(
-      `<mask data-outline-fusion="true" id="${id}-bands" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}">${white}${areaFootprints}</mask><mask data-outline-fusion="true" id="${id}-areas" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}">${white}${areaFootprints}${bandFootprints}</mask>`,
-    );
+      const bandFootprints = activeBands
+        .map(({ f }) => `<g data-outline-source="${escape(ownerId(f))}">${lineFootprint(f)}</g>`)
+        .join("");
+      definitions.push(
+        `<mask data-outline-fusion="true" id="${id}-bands" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}">${white}${areaFootprints}</mask><mask data-outline-fusion="true" id="${id}-areas" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}">${white}${areaFootprints}${bandFootprints}</mask>`,
+      );
+    }
     activeBands.forEach(({ f }) => masks.set(f.id, id + "-bands"));
     activeAreas.forEach(({ f }) => masks.set(f.id, id + "-areas"));
   }
@@ -157,7 +168,7 @@ export function sharedOutlinePlan(
     isMasked: (f) => masks.has(f.id),
     wrap: (f, markup) =>
       masks.has(f.id)
-        ? `<g mask="url(#${masks.get(f.id)})">${markup}</g>`
+        ? `<g ${lineRegion ? "clip-path" : "mask"}="url(#${masks.get(f.id)})">${markup}</g>`
         : markup,
   };
 }

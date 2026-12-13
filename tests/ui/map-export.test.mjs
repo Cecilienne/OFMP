@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRasterPDF, createTIFF, exportDimensions, exportFileBase } from "../../src/editor/render/map-export.js";
+import { pdfExportPage, createTIFF, exportDimensions, exportFileBase } from "../../src/editor/render/map-export.js";
 import { mercatorExportRegion } from '../../src/planet/edit-window.js';
 import { geographicCoordinate, planetExtent } from '../../src/planet/coordinates.js';
 import { rasterProjection } from '../../src/planet/geotiff.js';
@@ -17,25 +17,13 @@ test('exports reject invalid dimensions but oversized valid dimensions only prod
   for (const n of [0, NaN, -1, Infinity]) assert.throws(() => exportDimensions(n, { width: 600, height: 450 }));
   assert.deepEqual(exportDimensions(100000, { width: 600, height: 450 }), { width: 100000, height: 75000 });
 });
-test('PDF embeds exact JPEG bytes with correct byte offsets and page aspect', () => {
-  const jpeg = Uint8Array.from([255, 216, 0, 128, 255, 217]);
-  const bytes = createRasterPDF(jpeg, 1200, 800),
-    text = new TextDecoder('latin1').decode(bytes);
-  assert.ok(text.startsWith('%PDF-1.4'));
-  assert.match(text, /\/Width 1200 \/Height 800/);
-  const box = text.match(/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/);
-  assert.ok(Math.abs(Number(box[1]) / Number(box[2]) - 1.5) < 1e-5);
-  const xref = Number(text.match(/startxref\n(\d+)/)[1]);
-  assert.equal(new TextDecoder().decode(bytes.slice(xref, xref + 4)), 'xref');
-  const offsets = text
-    .slice(xref)
-    .split('\n')
-    .slice(3, 8)
-    .map((line) => Number(line.slice(0, 10)));
-  offsets.forEach((offset, i) =>
-    assert.equal(new TextDecoder().decode(bytes.slice(offset, offset + 7)), `${i + 1} 0 obj`),
-  );
-  assert.ok(bytes.some((_, i) => jpeg.every((n, j) => bytes[i + j] === n)));
+test('PDF prints inline map vectors on a single page with the map aspect ratio', () => {
+  const svg = '<svg viewBox="0 0 1200 800"><path d="M10 5L100 200"/><text>南德西路</text></svg>';
+  const { html, widthPt, heightPt } = pdfExportPage(svg, 1200, 800);
+  assert.ok(Math.abs(widthPt / heightPt - 1.5) < 1e-9);
+  assert.ok(html.includes(`@page { size: ${widthPt}pt ${heightPt}pt; margin: 0 }`));
+  assert.ok(html.includes(`<body>${svg}</body>`));
+  assert.doesNotMatch(html, /canvas|image\/jpeg/);
 });
 test('TIFF preserves RGB pixels and local canvas dimensions for reimport', async () => {
   const { fromArrayBuffer } = await import('geotiff');

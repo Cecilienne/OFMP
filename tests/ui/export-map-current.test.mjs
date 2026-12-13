@@ -36,6 +36,20 @@ const fixture = () => {
   );
   return p;
 };
+test('PDF keeps ground casings as vector paths even when a building separates their painter groups', () => {
+  const p = fixture();
+  p.features[0].level = -1;
+  addFeature(p, 'street', [{ x: 170, y: 20 }, { x: 210, y: 280 }], {
+    id: 'upper-road', level: 1, extensions: { smartRoad: { enabled: false } },
+  });
+  const options = { ...exportPreferences(p).normal, zoom: 19 };
+  const normal = renderExportMap(p, 800, 'normal', options);
+  assert.match(normal, /<mask id="ground-casing-fusion"/);
+  const pdf = renderExportMap(p, 800, 'normal', options, { groupLayers: false, vectorClips: true });
+  assert.match(pdf, /<clipPath id="ground-casing-fusion"/);
+  assert.match(pdf, /data-ground-casings="true" clip-path="url\(#ground-casing-fusion\)"/);
+  assert.doesNotMatch(pdf, /<mask id="ground-casing-fusion"/);
+});
 test('line map defaults only to roads and metric stroke is independent from physical width and output pixels', () => {
   const p = fixture(),
     o = exportPreferences(p).line;

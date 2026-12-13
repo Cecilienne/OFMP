@@ -14,54 +14,39 @@ export function exportDimensions(value, extent) {
     throw Error('导出尺寸必须为有效的正数');
   return { width, height };
 }
-// Raster PDF uses the same canvas as PNG/JPG, so labels, icons and backgrounds
-// retain their exact exported layout in both the browser and desktop app.
-export function createRasterPDF(jpeg, width, height) {
-  const encoder = new TextEncoder(),
-    chunks = [],
-    offsets = [0];
-  let size = 0;
-  const push = (value) => {
-    const data = typeof value === 'string' ? encoder.encode(value) : value;
-    chunks.push(data);
-    size += data.length;
-  };
-  const object = (id, text) => {
-    offsets[id] = size;
-    push(`${id} 0 obj\n${text}\nendobj\n`);
-  };
-  const factor = 841.89 / Math.max(width, height),
-    w = +(width * factor).toFixed(4),
-    h = +(height * factor).toFixed(4);
-  push('%PDF-1.4\n%OFMP\n');
-  object(1, '<< /Type /Catalog /Pages 2 0 R >>');
-  object(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-  object(
-    3,
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`,
-  );
-  offsets[4] = size;
-  push(
-    `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`,
-  );
-  push(jpeg);
-  push('\nendstream\nendobj\n');
-  const commands = `q\n${w} 0 0 ${h} 0 0 cm\n/Im0 Do\nQ\n`;
-  object(5, `<< /Length ${encoder.encode(commands).length} >>\nstream\n${commands}endstream`);
-  const xref = size;
-  push(
-    `xref\n0 6\n0000000000 65535 f \n${offsets
-      .slice(1)
-      .map((n) => String(n).padStart(10, '0') + ' 00000 n \n')
-      .join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`,
-  );
-  const result = new Uint8Array(size);
-  let index = 0;
-  for (const chunk of chunks) {
-    result.set(chunk, index);
-    index += chunk.length;
-  }
-  return result;
+export function pdfExportPage(svg, width, height) {
+  const scale = 841.89 / Math.max(width, height);
+  const widthPt = width * scale;
+  const heightPt = height * scale;
+  const html = `<!doctype html><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'">
+<style>
+@page { size: ${widthPt}pt ${heightPt}pt; margin: 0 }
+html, body { margin: 0; padding: 0; overflow: hidden; }
+body > svg { display: block; position: fixed; top: 0; left: 0; width: 100%; height: 100%; }
+</style><body>${svg}</body>`;
+  return { html, widthPt, heightPt };
+}
+
+export function printPDFInBrowser({ html }) {
+  const frame = document.createElement('iframe');
+  frame.setAttribute('sandbox', 'allow-same-origin allow-modals');
+  frame.style.cssText = 'position:absolute;width:1px;height:1px;left:-10px;border:0;';
+  frame.srcdoc = html;
+  return new Promise((resolve, reject) => {
+    frame.addEventListener('load', () => {
+      try {
+        const printing = frame.contentWindow;
+        printing.addEventListener('afterprint', () => frame.remove(), { once: true });
+        printing.print();
+        resolve('print');
+      } catch (error) {
+        frame.remove();
+        reject(error);
+      }
+    }, { once: true });
+    document.body.append(frame);
+  });
 }
 export function dataURLBytes(url) {
   return Uint8Array.from(atob(url.split(',')[1]), (c) => c.charCodeAt(0));
