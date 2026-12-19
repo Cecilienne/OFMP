@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="startup_failed">编辑器启动失败。如果重试后仍无法打开，请更新 Android 系统 WebView 或 Chrome。</string>
-    <string name="startup_retry">重试</string>
-    <string name="starting">正在启动…</string>
-</resources>
