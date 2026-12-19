@@ -3,6 +3,15 @@
   "name": "OFMP 示例插件源",
   "plugins": [
     {
+      "id": "ofmp.ai.chat",
+      "name": "AI 对话",
+      "version": "1.0.0",
+      "description": "在地图右键菜单选择“对话…”，或按 Shift+G 在鼠标旁打开输入框，连接 OpenAI 兼容的大模型服务；也可用自然语言让模型按当前图层目录绘制点、线、面和文字标注。",
+      "author": "OFMP",
+      "download": "plugins/ofmp.ai.chat-1.0.0.zip",
+      "sha256": "e6442b85757effd582c5050652bc380ed408e4b27d43c17c6df85511cb681774"
+    },
+    {
       "id": "ofmp.sample.hello",
       "name": "Hello OFMP",
       "version": "1.0.0",
