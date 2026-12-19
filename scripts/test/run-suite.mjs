@@ -14,6 +14,8 @@ const files = [
   "tests/electron/keyboard-routing.test.cjs",
   "tests/plugins/plugin-host.test.mjs",
   "tests/plugins/plugin-runtime.test.mjs",
+  "tests/plugins/ai-chat.test.mjs",
+  "tests/plugins/drawing.test.mjs",
   "tests/engineering/orthogonal-engineering-actions.test.mjs",
   "tests/model/facility-catalog.test.mjs",
   "tests/render/style-ownership.test.mjs",

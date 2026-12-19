@@ -961,8 +961,10 @@ function createPluginHost(options) {
       if (typeof requestId !== 'string' || !HTTP_REQUEST_ID_PATTERN.test(requestId)) {
         throw new Error('Invalid plugin HTTP request id');
       }
-      const pending = httpControllers.get(id + '\u0000' + requestId);
+      const key = id + '\u0000' + requestId;
+      const pending = httpControllers.get(key);
       if (!pending) return false;
+      httpControllers.delete(key);
       pending.cancelled = true;
       pending.controller.abort();
       return true;

@@ -2,18 +2,21 @@
 
 OFMP 的桌面版（Electron）提供**插件市场**：顶栏“帮助”右侧的“插件市场”菜单可以打开本地插件管理器与插件商店。本地管理器自动扫描程序根目录下的 Local-plugin 文件夹，商店可以从内置离线示例源或自定义的 HTTP(S) 目录源安装插件。
 
-插件运行在编辑器的渲染进程中，与编辑器具有相同的信任级别：可以注册命令、调用宿主 API、直接操作 DOM/CSS。本文档说明插件如何制作、校验、安装和运行。
+插件运行在编辑器的渲染进程中，与编辑器具有相同的信任级别：可以注册菜单命令和地图右键菜单、调用宿主 API（包括主进程代发的 HTTP 请求）、直接操作 DOM/CSS。本文档说明插件如何制作、校验、安装和运行。
 
 > Android 版和普通浏览器页面没有桌面的插件桥接（window.desktop），插件市场会显示不可用提示，插件无法运行。
 
 ## 快速开始
 
-仓库预装了一个 Hello 示例插件：Local-plugin/ofmp.sample.hello/。通过 OFMP-Launcher.cmd 或 npm start 启动桌面版后，打开“插件市场”，应能在“本地插件”标签看到 **Hello OFMP**，状态为“可运行”或“已启用”。它的命令会出现在两处：
+仓库预装了两个本地插件：
 
-- “插件市场”菜单底部，以插件名为子菜单；
-- 插件卡片中的命令按钮。
+- Local-plugin/ofmp.sample.hello/：最小示例 **Hello OFMP**，注册一个命令；
+- Local-plugin/ofmp.ai.chat/：**AI 对话**，在地图右键菜单选择“对话…”，或在地图区域按 Shift+G 在鼠标旁打开输入框；在面板设置中填写 OpenAI 兼容的 Base URL、模型名和 API Key 后即可对话。输入框为空时再次按 Shift+G 关闭面板，正在输入文字时 Shift+G 正常输入大写 G。
+  也可用自然语言要求模型按当前项目图层目录绘制常用的点、线、面和文字标注对象：默认直接绘制到地图并记为一次可撤销的“AI 绘制”操作，在对话设置中可改为先预览再确认。
 
-“插件商店”标签默认使用内置示例源，可以安装第二个示例 **项目统计 Project Stats**，它演示了两个命令、清单中声明的样式表以及剪贴板 API。
+通过 OFMP-Launcher.cmd 或 npm start 启动桌面版后，打开“插件市场”，应能在“本地插件”标签看到它们，状态为“可运行”或“已启用”。Hello OFMP 的命令会出现在两处：“插件市场”菜单底部以插件名为子菜单，以及插件卡片中的命令按钮。
+
+“插件商店”标签默认使用内置示例源，除上述两个插件外还可以安装 **项目统计 Project Stats**，它演示了两个命令、清单中声明的样式表以及剪贴板 API。
 
 修改插件目录后，在“本地插件”标签点击“重新扫描”。“打开 Local-plugin 文件夹”按钮会直接在资源管理器中打开扫描目录。
 
@@ -105,7 +108,7 @@ UTF-8 JSON 对象，最大 64 KB。未知字段会被忽略。
 
 命令标题在注册时确定。若插件希望在运行时切换语言，可以在 run 内调用 ofmp.locale() 组织消息；已在菜单中注册的命令标题不会随界面语言变化自动翻译，提升 version 或切换启用状态可重新注册。
 
-清理责任：禁用、移除或更新插件时，宿主会自动撤销该插件注册的命令并移除 manifest 注入的样式。插件自己添加到 DOM 的元素、事件监听器、定时器和全局对象不会被自动清理，也没有专门的卸载回调，因此请避免在插件生命周期外留下副作用，或为监听器和定时器设计可重复执行且不会累积的创建方式。
+清理责任：禁用、移除或更新插件时，宿主会自动撤销该插件注册的命令和右键菜单项、移除 manifest 注入的样式、按注册的逆序调用 ofmp.onCleanup 注册的回调，并中止仍在进行的 ofmp.http 请求。请用 ofmp.onCleanup 释放插件自己创建的 DOM 节点、事件监听器、定时器和其他资源；清理回调同步执行，抛出的错误只会写入控制台，不会阻止后续清理。未通过该接口登记的资源不会被自动清理，因此应避免在插件生命周期外留下副作用。
 
 ## 宿主 API
 
@@ -116,10 +119,15 @@ UTF-8 JSON 对象，最大 64 KB。未知字段会被忽略。
 | ofmp.apiVersion | 当前 API 版本，值为 1 |
 | ofmp.plugin / plugin | 只读元数据：id、name、version、apiVersion、description、author |
 | ofmp.registerCommand(def) | 注册命令，返回一个注销函数。见下文 |
+| ofmp.registerContextMenu(def) | 注册地图右键菜单项，返回一个注销函数。见下文 |
+| ofmp.onCleanup(fn) | 注册停用或更新插件时调用的清理函数，返回一个注销函数。见下文 |
+| ofmp.http.request(options) | 通过主进程代发 HTTP(S) GET/POST 请求，返回带 abort() 方法的 Promise。见下文 |
 | ofmp.project.get() | 返回当前项目对象（每次调用都取最新项目） |
 | ofmp.selection.get() | 返回已选对象 id 数组的副本 |
 | ofmp.selection.set(ids) | 设置选择，ids 必须是字符串数组；只保留项目中存在的对象 id 并去重，更新选择并重绘，返回实际选中的 id 数组 |
 | ofmp.edit(fn, label?, options?) | 在一次可撤销编辑中执行同步回调 fn，返回布尔值表示是否成功。撤销记录名称为“插件名: label”或“插件名” |
+| ofmp.drawing.context() | 返回当前项目可绘制图层目录与地图状态快照；当前环境不支持 AI 绘制时 supported 为 false。见下文 |
+| ofmp.drawing.add(features) | 校验并一次绘制矢量对象数组，返回 { ids, count }；任一项无效时抛错且不修改地图。见下文 |
 | ofmp.runCommand(action) | 执行编辑器的内置菜单动作，action 是动作名（如 help） |
 | ofmp.commandEnabled(action) | 返回内置动作当前是否可用 |
 | ofmp.render() | 重绘地图画布 |
@@ -146,6 +154,62 @@ UTF-8 JSON 对象，最大 64 KB。未知字段会被忽略。
 - 返回的函数用于注销该命令；注销后菜单和市场卡片会刷新。
 - 命令运行时抛出的错误会被宿主捕获并显示通知；异步命令的拒绝也会被捕获。需要更精细的控制请在命令内部自行 try/catch。
 
+### registerContextMenu
+
+    ofmp.registerContextMenu({
+      id: 'inspect',                 // 1–64 位小写字母、数字、点、下划线或连字符
+      title: '查看位置',              // 1–80 个字符的字符串，或返回标题的函数
+      description: '可选说明',        // 可选，最多 200 个字符
+      when: function (context) { return true; }, // 可选；返回 false 时隐藏
+      run: function (context) { /* ... */ }       // 函数，可以返回 Promise
+    });
+
+注册的菜单项会出现在编辑器的地图右键菜单中，位于内置菜单项之后，并用分隔线隔开。每个插件最多注册 16 个右键菜单项，同一插件内 id 不能重复；返回的函数用于注销。
+
+- title 和 when 在每次打开右键菜单时调用，参数是新的冻结上下文对象。返回的标题会去除首尾空白，空标题不显示，过长会截断到 80 个字符；when、title 抛出的错误会写入控制台并跳过该项。
+- run 可以是同步或异步函数；它抛出的错误或返回的 Promise 拒绝会被宿主捕获并显示通知，不会关闭面板或让菜单失效。run 仍可使用原来激活时获得的 ofmp 对象，但插件被停用后菜单项会被移除。
+- 上下文对象：clientX、clientY 为视口坐标，world 为右键处的世界坐标 { x, y }（无法确定时为 null），selection 为当前选中对象 id 的只读副本（最多 1000 个），target 为命中的对象 id，reference 为命中的参考对象 id，nodeSelection 为命中的节点 id；没有对应值时这些 id 为 null。selection 是副本，修改它不会改变编辑器选择，请使用 ofmp.selection.set()。
+- 右键菜单项只在桌面版插件桥接可用且插件处于启用状态时显示。
+
+### onCleanup
+
+    var off = ofmp.onCleanup(function () {
+      window.removeEventListener('resize', onResize);
+      clearInterval(timer);
+      panel.remove();
+    });
+
+每个插件最多登记 64 个清理函数。插件被禁用、更新，或激活失败需要回滚时，宿主会按登记的逆序同步调用它们；单个回调抛出的错误会写入控制台，但不会阻止其余清理。返回值是一个注销函数，可提前移除该回调。清理回调不会等待 Promise，异步资源请在回调里发起取消或中止操作。
+
+### http
+
+    var request = ofmp.http.request({
+      url: 'https://api.example.com/v1/chat/completions',
+      method: 'POST',              // 可选，默认 POST；仅支持 GET 或 POST
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ...'
+      },
+      body: JSON.stringify({ model: '...', messages: [] }), // 字符串；GET 不允许 body
+      timeoutMs: 120000            // 可选，1000–180000，默认 120000
+    });
+
+    // request.abort() 可取消请求
+    var response = await request;
+    if (!response.ok) {
+      // response.status、response.statusText、response.body 可用于显示错误
+    }
+    var data = JSON.parse(response.body);
+
+ofmp.http.request 通过 Electron 主进程代发请求，返回 Promise；Promise 上附有 abort() 方法。规则与限额：
+
+- url 必填，只支持 http/https，长度不超过 4096 个字符，不能包含用户名或密码；不跟随重定向，请直接填写最终地址。
+- method 默认 POST，只支持 GET 与 POST。body 必须是 UTF-8 字符串，最多 2 MB；GET 请求不能带 body。
+- headers 必须是字符串值的普通对象，最多 32 个，总大小不超过 16 KB；头名称必须合法，不能重复（不区分大小写），值不能包含回车、换行或 NUL。禁止手动设置 host、content-length、connection、cookie、transfer-encoding、upgrade、proxy-authorization、proxy-connection、keep-alive 和 te。
+- timeoutMs 必须是 1000–180000 的整数毫秒；超时、网络错误、被取消、配置非法或响应过大时 Promise 会拒绝。request.abort() 会取消请求并让 Promise 拒绝，重复调用 abort() 没有副作用；插件被停用时尚未完成的请求也会自动中止。
+- 成功得到响应时返回 { ok, status, statusText, contentType, body }。即使服务返回 4xx/5xx，只要收到了完整响应，Promise 也会成功，ok 为 false，需要插件自行根据 status 和 body 处理错误。
+- 响应正文按 UTF-8 解码为字符串，大小最多 8 MB（同时检查 content-length 与实际读取大小）；不提供二进制、流式传输或自动 JSON 解析。需要流式或非文本接口时请自行设计方案，当前 API 不支持。
+
 ### edit 与撤销
 
 ofmp.edit(fn, label, options) 把 fn 作为一次可撤销操作执行。fn 必须是同步函数并直接修改项目对象；返回 Promise 会报错。fn 抛错时 OFMP 会恢复编辑前的状态并显示错误。只有在 edit 中使用修改才能可靠地进入撤销栈并标记项目为已修改；直接修改 ofmp.project.get() 返回的对象不会被记录。
@@ -154,6 +218,73 @@ ofmp.edit(fn, label, options) 把 fn 作为一次可撤销操作执行。fn 必�
       var project = ofmp.project.get();
       project.features.push({ /* 新对象 */ });
     }, '添加示例对象');
+
+### drawing（AI 绘制）
+
+ofmp.drawing 让插件读取当前项目的可绘制图层目录，并通过编辑器的标准对象创建流程写入地图。它只支持平面地图（coordinateSystem 为 'local'）；星球地图不应尝试绘制。当前没有桌面插件桥接、或宿主没有提供绘制接口时，调用这些方法会抛错。
+
+ofmp.drawing.context() 返回冻结快照：
+
+    {
+      supported: true,
+      coordinateSystem: 'local',
+      viewport: { x, y, w, h },      // 当前视口；无法取得时为 null
+      extent: { width, height },      // 项目范围；无法取得时为 null
+      activeCategory: 'road_local',   // 当前激活的可绘制图层 id，可能为 null
+      categories: [
+        {
+          id: 'road_local',
+          name: '居住区道路',
+          group: '道路',
+          geometry: 'polygon',       // point、line 或 polygon
+          text: false,
+          available: true,
+          reason: ''                 // planet、locked、hidden 或 filtered
+        }
+      ]
+    }
+
+- categories 只包含当前项目图层目录中的点、线、面图层，不包含 svg_path、svg_text 等特殊图层。图层目录由宿主每次重新读取，插件不能通过修改快照绕过校验。
+- available 为 false 时，reason 说明不可用原因：planet（星球地图暂不支持 AI 绘制）、locked（图层已锁定）、hidden（图层已隐藏）或 filtered（当前图层视图未显示该图层）。可用性按 planet、locked、hidden、filtered 的顺序判定。只能向 available 为 true 的图层绘制。
+- viewport、extent 和 activeCategory 反映编辑器当前状态，与项目对象使用同一局部坐标系。
+
+ofmp.drawing.add(features) 是同步调用，接受对象数组并返回 { ids, count }。每个对象包含：
+
+    {
+      category: 'road_local',       // 必需的可用图层 id
+      name: '示例道路',              // 可选；空白会压成单个空格并去除首尾空白，最多 120 字符；文字标注必填
+      points: [                     // 必需；[x, y] 或 { x, y }
+        [0, 0], [100, 0], [100, 40]
+      ]
+    }
+
+- 一次最多 64 个对象，每个对象最多 2000 个点（多边形可额外带一个闭合点）。name 超过 120 个字符、坐标不是有限数字或绝对值超过 10^9 时都会失败。
+- geometry 只取自图层目录，调用方无法指定。点对象最终必须恰好 1 个点；线对象至少需要 2 个不同的点；面对象至少需要 3 个不同的点且面积不能为零。连续重复的点会被去除，多边形的首尾闭合重复点也会被去除。
+- 每个对象都会再次检查 category 是否存在且可用；文字类图层必须提供非空 name。不要向隐藏、锁定、被图层视图过滤的图层或星球地图绘制。
+- 宿主在真正写入前会根据最新项目、图层可见性、锁定和过滤状态重新校验全部对象。任意一项失败都会抛出包含错误的 Error，整批对象都不会写入地图。
+- 成功后整批对象只产生一次撤销记录，标签为“AI 绘制”，新对象会被选中；撤销一次即可移除整批对象。add 返回新对象的 id 数组与数量 count。
+- 插件被禁用或停用后再调用会抛出“Plugin is not active”之类的错误。
+
+先读取目录、再绘制一段线：
+
+    var context = ofmp.drawing.context();
+    if (!context.supported) {
+      ofmp.notify('AI 绘制在当前地图中不可用');
+      return;
+    }
+    var layer = context.categories.find(function (item) {
+      return item.available && item.geometry === 'line';
+    });
+    if (!layer) {
+      ofmp.notify('当前没有可用的线图层');
+      return;
+    }
+    var result = ofmp.drawing.add([
+      { category: layer.id, name: '示例线', points: [[0, 0], [80, 20]] }
+    ]);
+    ofmp.notify('已绘制 ' + result.count + ' 个对象');
+
+如果需要先让用户确认，应在展示预览前调用 context() 读取目录，用户确认后再调用一次 context() 并重新校验，然后才调用 add()；宿主在 add 时仍会做最终校验。
 
 ### storage 限制
 
@@ -228,10 +359,11 @@ catalog.json 格式（UTF-8 JSON，最大 1 MB，最多 200 个插件条目）�
 ## 信任模型与安全边界
 
 - 插件与编辑器运行在同一渲染进程、同一主世界，**不是沙箱程序**。插件脚本可以读取和修改页面 DOM、样式与页面可见数据，其能力范围与编辑器自身代码相同。请只安装和运行可信来源的插件。
-- 插件代码在 contextIsolation 开启、nodeIntegration 关闭的渲染器环境中执行，只能使用 ofmp 提供的宿主 API 和页面标准浏览能力，没有 Node.js 的 require 或任意文件系统访问接口。文件、剪贴板和持久化都通过受控的 preload/IPC 桥接完成。
+- 插件代码在 contextIsolation 开启、nodeIntegration 关闭的渲染器环境中执行，只能使用 ofmp 提供的宿主 API 和页面标准浏览能力，没有 Node.js 的 require 或任意文件系统访问接口。文件、剪贴板和持久化都通过受控的 preload/IPC 桥接完成。网络请求可通过主进程代发的 ofmp.http.request 发出（仅 http/https 的 GET/POST，受上文大小、请求头和超时限制）；它不受页面 connect-src 限制，仍请只向可信服务发送数据。
 - 宿主会校验清单位置、相对路径、符号链接、ZIP 结构、大小和数量限制；这些校验防止路径逃逸和资源滥用，不等同于代码签名或恶意代码防护。sha256 只能校验压缩包与目录清单的一致性：目录清单本身若来自不受信任的服务器，摘要也由该服务器提供，不能验证发布者身份。
-- 自定义源没有审核机制。页面 CSP 仍适用于渲染页面，插件不应依赖外部脚本加载；资源应随插件目录一起分发。
-- 插件加载失败或命令出错不会让市场界面失去响应：错误会显示在市场卡片（状态“加载失败”）或通知中，并写入开发者工具控制台。禁用插件会撤销命令和 manifest 样式，但不会撤销插件已经造成的 DOM 改动。
+- 自定义源没有审核机制。页面 CSP 仍适用于渲染页面的普通脚本与资源加载，插件不应依赖外部脚本加载；需要联网时应使用 ofmp.http.request 并在插件中说明数据去向。资源应随插件目录一起分发。
+- 插件私有存储保存在用户数据目录的 plugins/plugins-state.json 中，是本机明文 JSON，不会加密。不要保存不必要的敏感信息，也不要让设置界面回显已保存的 API Key 等凭据。
+- 插件加载失败或命令出错不会让市场界面失去响应：错误会显示在市场卡片（状态“加载失败”）或通知中，并写入开发者工具控制台。禁用插件会撤销命令、右键菜单和 manifest 样式，调用 ofmp.onCleanup 回调并中止其未完成的 HTTP 请求；未登记清理的 DOM 改动或其他外部副作用仍可能残留。
 
 ## 常见问题
 
@@ -247,6 +379,8 @@ catalog.json 格式（UTF-8 JSON，最大 1 MB，最多 200 个插件条目）�
 
 **插件商店无法加载。** 检查自定义源的 URL 是否为有效的 http/https 地址、服务器是否返回 catalog.json；检查错误提示是网络超时、HTTP 状态错误、catalog.json 格式问题还是摘要/压缩包校验失败。留空源输入框并点击“恢复内置源”可回到随程序分发的示例源。
 
+**AI 对话插件无法回答或无法绘制。** 在对话面板右上角打开设置，确认 Base URL、模型名与该服务的 API Key 填写正确；HTTP 错误、超时或网络错误会显示在对话中。插件只使用 ofmp.http.request 访问你填写的地址，API Key 保存在本机插件私有存储中且不会在设置界面回显。直接绘制失败时，错误会显示在对话中，地图不会只写入一部分对象；预览模式下会在应用前重新检查图层目录、隐藏、锁定、过滤状态以及当前地图是否仍为平面地图。星球地图不支持 AI 直接绘制。
+
 **在 Android 或浏览器中看不到可用插件。** 插件运行依赖桌面版 Electron 的受控桥接；Android 和普通网页环境不支持运行插件。
 
-**需要示例代码。** 参考 plugin-examples/ofmp.sample.hello/index.js（最小命令插件）与 plugin-examples/ofmp.sample.stats/index.js（多命令、样式、项目读取、剪贴板和异步命令）。
+**需要示例代码。** 参考 plugin-examples/ofmp.sample.hello/index.js（最小命令插件）、plugin-examples/ofmp.sample.stats/index.js（多命令、样式、项目读取、剪贴板和异步命令）与 plugin-examples/ofmp.ai.chat/index.js（右键菜单、onCleanup、HTTP 请求、设置存储、面板 UI 与通过 ofmp.drawing 直接绘制矢量对象）。

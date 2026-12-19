@@ -7,6 +7,6 @@
   "styles": [
     "style.css"
   ],
-  "description": "在地图右键菜单选择“对话…”，或按 Shift+G 在鼠标旁打开输入框，连接 OpenAI 兼容的大模型服务。",
+  "description": "在地图右键菜单选择“对话…”，或按 Shift+G 在鼠标旁打开输入框，连接 OpenAI 兼容的大模型服务；也可用自然语言让模型按当前图层目录绘制点、线、面和文字标注。",
   "author": "OFMP"
 }

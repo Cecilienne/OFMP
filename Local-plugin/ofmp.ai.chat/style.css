@@ -462,6 +462,122 @@
   cursor: default;
 }
 
+.ofmp-ai-chat-panel .ofmp-ai-chat-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.ofmp-ai-chat-panel input.ofmp-ai-chat-check-input {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: #3b9275;
+  cursor: pointer;
+}
+
+.ofmp-ai-chat-panel input.ofmp-ai-chat-check-input:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+
+.ofmp-ai-chat-check-label {
+  color: #cbd8de;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.ofmp-ai-chat-field-hint {
+  color: #8397a0;
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.ofmp-ai-chat-draw {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 7px;
+  min-width: 0;
+  padding: 8px 10px;
+  color: #cbd8de;
+  background: #1c272d;
+  border: 1px solid #3b4d57;
+  border-left: 2px solid #58b996;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.45;
+  user-select: text;
+}
+
+.ofmp-ai-chat-draw.is-cancelled {
+  border-left-color: #71858e;
+}
+
+.ofmp-ai-chat-draw.is-error {
+  border-color: rgba(214, 105, 93, 0.4);
+  border-left-color: #d6695d;
+}
+
+.ofmp-ai-chat-draw-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ofmp-ai-chat-draw-title {
+  color: #eef4f6;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.ofmp-ai-chat-draw-count {
+  flex: 0 0 auto;
+  color: #8fa3ab;
+  font-size: 10.5px;
+}
+
+.ofmp-ai-chat-draw-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding-left: 16px;
+  color: #b8c7ce;
+}
+
+.ofmp-ai-chat-draw-item {
+  overflow-wrap: anywhere;
+}
+
+.ofmp-ai-chat-draw-note {
+  color: #92a5ad;
+  font-size: 10.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ofmp-ai-chat-draw.is-error .ofmp-ai-chat-draw-note {
+  color: #efb8af;
+}
+
+.ofmp-ai-chat-draw-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.ofmp-ai-chat-panel .ofmp-ai-chat-draw-actions .ofmp-ai-chat-primary,
+.ofmp-ai-chat-panel .ofmp-ai-chat-draw-actions .ofmp-ai-chat-secondary {
+  padding: 5px 10px;
+  font-size: 11px;
+}
+
 @media (max-width: 480px) {
   .ofmp-ai-chat-log {
     max-height: 250px;

@@ -444,6 +444,15 @@ export function installPluginRuntime(options = {}) {
       registerContextMenu,
       onCleanup,
       http: Object.freeze({ request: httpRequest }),
+      drawing: Object.freeze({
+        context() {
+          return host('getDrawingContext')();
+        },
+        add(features) {
+          if (!Array.isArray(features)) throw new TypeError('ofmp.drawing.add expects an array of drawing objects');
+          return host('addFeatures')(features.slice());
+        },
+      }),
       project: Object.freeze({
         get() {
           return host('getProject')();

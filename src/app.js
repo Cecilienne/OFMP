@@ -218,6 +218,7 @@ import { setupShell, showMenu, closeMenu } from './editor/ui/menus.js';
 import { showAbout, showOperationGuide } from './editor/ui/help.js';
 import { showPluginMarket } from './editor/ui/plugin-market.js';
 import { installPluginRuntime } from './editor/plugins/runtime.js';
+import { buildDrawingContext, drawingFeatureExtra, validateDrawFeatures } from './editor/plugins/drawing.js';
 import { installNameGenerator } from './editor/ui/name-generator.js';
 import { nameGeneratorToggleMarkup } from './editor/ui/name-generator-markup.js';
 import { styleBundle, applyStyleBundle } from './editor/model/style-io.js';
@@ -8440,6 +8441,34 @@ pluginRuntime = installPluginRuntime({
       if (window.desktop?.readClipboard) return window.desktop.readClipboard();
       if (navigator.clipboard?.readText) return navigator.clipboard.readText();
       throw new Error('Clipboard is unavailable');
+    },
+    getDrawingContext: () => buildDrawingContext(project, {
+      hidden: [...hidden],
+      locked: [...locked],
+      viewOnly,
+      viewport: view,
+      activeCategory: editableDrawingCategory(),
+    }),
+    addFeatures: (items) => {
+      const context = buildDrawingContext(project, {
+        hidden: [...hidden],
+        locked: [...locked],
+        viewOnly,
+        viewport: view,
+        activeCategory: editableDrawingCategory(),
+      });
+      const checked = validateDrawFeatures(items, context);
+      if (!checked.ok) throw new Error(checked.errors.join('；'));
+      const created = [];
+      const applied = edit(() => {
+        for (const feature of checked.features) {
+          created.push(addFeature(project, feature.category, feature.points.map((point) => ({ x: point.x, y: point.y })), drawingFeatureExtra(feature)));
+        }
+        selected = created.map((feature) => feature.id);
+        markNodes(null, []);
+      }, 'AI 绘制');
+      if (!applied) throw new Error('绘制失败，地图未修改');
+      return { ids: created.map((feature) => feature.id), count: created.length };
     },
   },
 });

@@ -13,7 +13,7 @@ Windows 桌面构建运行 `build-and-package.cmd`，便携程序位于 `release
 
 ### 插件与插件市场
 
-顶栏“帮助”右侧的“插件市场”会自动扫描程序或仓库根目录下的 `Local-plugin` 文件夹，可启用、禁用、重新扫描本地插件，并从内置示例商店或自定义的 HTTP(S) 插件源安装插件。插件规范、目录结构、清单字段、宿主 API 与打包说明见[插件制作规范](docs/PLUGINS.md)，仓库中提供 `plugin-examples/` 示例；运行 `npm run build:plugin-store` 可重新生成内置示例源（`assets/plugin-store/`）。启动器会通过 `OFMP_PLUGIN_ROOT` 把插件根目录固定为原程序所在目录，即使运行时被暂存到其他位置也仍然扫描原来的 `Local-plugin`。
+顶栏“帮助”右侧的“插件市场”会自动扫描程序或仓库根目录下的 `Local-plugin` 文件夹，可启用、禁用、重新扫描本地插件，并从内置示例商店或自定义的 HTTP(S) 插件源安装插件。仓库的 `Local-plugin/` 预装了 Hello 示例和 AI 对话插件：AI 对话可在地图右键菜单选择“对话…”，或在地图区域按 Shift+G 在鼠标旁打开输入面板，使用 OpenAI 兼容的 Base URL、模型名与 API Key。可直接用自然语言让模型按当前项目的图层目录绘制点、线、面和文字标注，默认直接绘制到地图并作为一次可撤销的“AI 绘制”操作；在对话设置中勾选“绘制前先预览确认”后，会先展示待绘制对象，确认后再应用。插件规范、目录结构、清单字段、宿主 API 与打包说明见[插件制作规范](docs/PLUGINS.md)，仓库中提供 `plugin-examples/` 示例；运行 `npm run build:plugin-store` 可重新生成内置示例源（`assets/plugin-store/`）。启动器会通过 `OFMP_PLUGIN_ROOT` 把插件根目录固定为原程序所在目录，即使运行时被暂存到其他位置也仍然扫描原来的 `Local-plugin`。
 
 ### 开发
 ```powershell
@@ -41,7 +41,7 @@ On Windows, run `build-and-package.cmd` to build the portable desktop app under 
 
 ### Plugins and the plugin market
 
-The Plugin Market menu, to the right of Help in the top bar, automatically scans the `Local-plugin` folder beside the program or in the repository root. It can enable, disable and rescan local plugins and install plugins from the built-in sample store or a custom HTTP(S) plugin source. See [Plugin Authoring](docs/PLUGINS.md) for the format, manifest fields, host API and packaging details; sample plugins live in `plugin-examples/` and `npm run build:plugin-store` rebuilds the built-in sample store under `assets/plugin-store/`. The launcher uses `OFMP_PLUGIN_ROOT` to keep the plugin root at the original program folder, so `Local-plugin` is still scanned when the runtime is staged elsewhere.
+The Plugin Market menu, to the right of Help in the top bar, automatically scans the `Local-plugin` folder beside the program or in the repository root. It can enable, disable and rescan local plugins and install plugins from the built-in sample store or a custom HTTP(S) plugin source. The repository's `Local-plugin/` ships the Hello sample and an AI chat plugin: open chat from the map context menu or press Shift+G beside the pointer to open the input panel, using an OpenAI-compatible base URL, model and API key. In natural language you can also ask the model to draw points, lines, polygons and text labels using the current project's layer catalog; by default it draws directly onto the map as one undoable “AI 绘制” edit, or you can enable “Preview before drawing” in the chat settings to review the objects and confirm before they are applied. See [Plugin Authoring](docs/PLUGINS.md) for the format, manifest fields, host API and packaging details; sample plugins live in `plugin-examples/` and `npm run build:plugin-store` rebuilds the built-in sample store under `assets/plugin-store/`. The launcher uses `OFMP_PLUGIN_ROOT` to keep the plugin root at the original program folder, so `Local-plugin` is still scanned when the runtime is staged elsewhere.
 
 ### Development
 ```powershell
