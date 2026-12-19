@@ -1,0 +1,15 @@
+import {webcrypto} from 'node:crypto';globalThis.crypto??=webcrypto;
+import {createProject,addFeature} from '../../src/editor/model/model.js';
+import {findSnap} from '../../src/editor/geometry/geometry.js';
+import {edgeSnap} from '../../src/editor/geometry/edge-snap.js';
+import {layerMarkup} from '../../src/editor/ui/editor-ui.js';
+import {planetParameters,projectCoordinate} from '../../src/planet/coordinates.js';
+const results=[],measure=(name,fn)=>{const start=performance.now(),result=fn();results.push({name,milliseconds:performance.now()-start,result});};
+const p=createProject();addFeature(p,'primary',Array.from({length:2500},(_,i)=>({x:i,y:0})));
+addFeature(p,'rail',Array.from({length:2500},(_,i)=>({x:i,y:4})));
+const source={category:'primary',geometry:'line',level:0,style:{widthM:6}};
+measure('snap-200',()=>{let total=0;for(let i=0;i<200;i++)total+=findSnap(p,{x:1000+i/3,y:1},{source,tolerance:2000}).x;return total;});
+measure('edge-snap-200',()=>{let total=0;for(let i=0;i<200;i++)total+=edgeSnap(p,{x:1000+i/3,y:3},source,{enabled:true,smart:true,tolerance:100},'edge',1)?.x||0;return total;});
+measure('sidebar-100',()=>{let size=0;for(let i=0;i<100;i++)size+=layerMarkup(p,{active:'primary',hidden:new Set(),locked:new Set(),expanded:new Set(),query:i%2?'路':''}).length;return size;});
+for(const crs of ['EPSG:3857','EPSG:3395'])measure('project-500000-'+crs,()=>{const planet=planetParameters({crs});let total=0;for(let i=0;i<500000;i++){const q=projectCoordinate((i%360)-180,(i%160)-80,planet);total+=q.x+q.y;}return total;});
+console.log(JSON.stringify(results,null,2));

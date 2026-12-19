@@ -1,0 +1,12 @@
+import fs from 'node:fs/promises';
+import inspector from 'node:inspector';
+import {gunzipSync} from 'node:zlib';
+import {executeFill} from '../../src/editor/fill/worker.js';
+import {preparePack} from '../../src/building/src/ofmp-generator.mjs';
+const p=preparePack(JSON.parse(gunzipSync(await fs.readFile('src/building/runtime-data/china/templates-v1.json.gz')))),f=JSON.parse(await fs.readFile('tests/fixtures/building/diverse-large-block.json')),project=JSON.parse(await fs.readFile('.desktop-test/split-matching-2026-10-28/source.ofmp')),used=[...new Set(project.features.filter(f=>f.extensions?.buildingGenerator?.sourceStyle==='china').map(f=>f.extensions.buildingGenerator.sourceTemplateIndex))];
+const session=new inspector.Session();session.connect();const call=(name,params={})=>new Promise((resolve,reject)=>session.post(name,params,(error,result)=>error?reject(error):resolve(result)));
+await call('Profiler.enable');await call('Profiler.start');const start=performance.now();
+const result=await executeFill({snapshot:{extent:{width:20000,height:20000},features:[]},revision:'profile',mode:'building',point:f.point,rings:f.rings,seed:'subdivision-2',options:{style:'china',buildingMode:'draw'},usedTemplateIndexes:used},{loadPack:async()=>p});
+console.log(JSON.stringify({ms:performance.now()-start,count:result.buildings.length}));
+const {profile}=await call('Profiler.stop');session.disconnect();await fs.writeFile('.desktop-test/split-matching-2026-10-28/subdivision.cpuprofile',JSON.stringify(profile));
+console.log(JSON.stringify(profile.nodes.filter(n=>n.hitCount).sort((a,b)=>b.hitCount-a.hitCount).slice(0,25).map(n=>({function:n.callFrame.functionName,hits:n.hitCount,file:n.callFrame.url.split('/').slice(-2).join('/')})),null,2));

@@ -1,0 +1,8 @@
+import fs from'node:fs/promises';import{webcrypto}from'node:crypto';globalThis.crypto??=webcrypto;
+import*as before from'../../.desktop-test/style-width-workflow-2026-11-02/before/prepared-ring.mjs';import*as after from'../../src/building/src/prepared-ring.mjs';
+import{createSeededRandom}from'../../src/building/src/ofmp-generator.mjs';
+const project=JSON.parse(await fs.readFile('.desktop-test/scatter-display-roads-2026-11-01/source.ofmp','utf8')),random=createSeededRandom('real-geometry-queries');
+const items=project.features.flatMap(f=>[f.nodes,...f.holes||[]].flatMap(ids=>ids.slice(1).map((id,i)=>({a:project.nodes[ids[i]],b:project.nodes[id],owner:f.id})))),queries=Array.from({length:3000},()=>{const x=random()*project.extent.width,y=random()*project.extent.height,r=8+random()*500;return{minX:x-r,minY:y-r,maxX:x+r,maxY:y+r}}),rows=[],found=[];
+for(const[label,api]of[['before',before],['after',after],['before',before],['after',after]]){const start=performance.now(),index=api.prepareSegments(items),buildMs=performance.now()-start,qt=performance.now(),hits=queries.map(q=>api.nearbySegments(index,q)),queryMs=performance.now()-qt;rows.push({label,buildMs,queryMs});found.push(hits.map(h=>h.map(e=>e.index).sort((a,b)=>a-b)));}
+if(found.some(f=>JSON.stringify(f)!==JSON.stringify(found[0])))throw Error('Real boundary query candidates differ');
+await fs.writeFile('.desktop-test/style-width-workflow-2026-11-02/packed-real-benchmark.json',JSON.stringify({segments:items.length,queries:queries.length,rows},null,2));console.log(JSON.stringify({segments:items.length,queries:queries.length,rows}));

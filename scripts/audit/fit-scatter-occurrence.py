@@ -1,0 +1,87 @@
+"""Measure per-building shop occurrence from the audited complete OSM hosts.
+
+Keep empty hosts in denominators. Indoor observations train indoor placement;
+nearby outdoor markers are reported separately, never assigned to an apartment.
+"""
+import gzip, hashlib, json, re, xml.etree.ElementTree as ET
+from collections import defaultdict, Counter
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[2]
+source=json.loads((ROOT/'src/editor/scatter/context-profiles.json').read_text(encoding='utf8'))
+tags={}
+expected_hashes={s['sha256'] for s in source['sources']+source['hostSources']};verified=set()
+for directory in [ROOT/'.desktop-test/scatter-osm-2026-10-31',ROOT/'.desktop-test/scatter-hosts-2026-10-31/raw']:
+    for file in sorted(directory.glob('*.xml.gz')):
+        raw=gzip.decompress(file.read_bytes());digest=hashlib.sha256(raw).hexdigest()
+        if digest not in expected_hashes:continue
+        verified.add(digest);doc=ET.fromstring(raw)
+        for element in [*doc.findall('way'),*doc.findall('relation')]:
+            tags[element.tag+'/'+element.attrib['id']]={t.attrib['k']:t.attrib['v'] for t in element.findall('tag')}
+assert verified==expected_hashes,'The cached source XML does not match the audited source fingerprints'
+
+def kind(host):
+    if host['group']!='housing':return host['group']
+    t=tags.get(host['id'].split(':')[0],{})
+    building=t.get('building:use',t.get('building',''))
+    if building in ['apartments','dormitory']:return 'apartments'
+    if building in ['house','detached','terrace','semidetached_house']:return 'house'
+    return 'housing'
+
+kinds={h['id']:kind(h) for h in source['hosts']}
+groups=defaultdict(list)
+for h in source['hosts']:
+    groups[kinds[h['id']]].append(h)
+    if h['group']=='housing' and kinds[h['id']]!='housing':groups['housing'].append(h)
+def levels(value):
+    result=set()
+    for part in str(value or '').split(';'):
+        part=part.strip()
+        if re.fullmatch(r'-?\d+(?:\.\d+)?',part):result.add(float(part))
+        else:
+            match=re.fullmatch(r'(-?\d+)\s*-\s*(-?\d+)',part)
+            if match:
+                a,b=map(int,match.groups())
+                if 0<=b-a<=50:result.update(range(a,b+1))
+    return result
+horizontal={}
+for host in source['hosts']:
+    for category,slots in host['slots'].items():
+        indoor=[p for p in slots if p[2]];known=[p for p in indoor if len(p)>4 and levels(p[4])]
+        floors=set().union(*(levels(p[4]) for p in known)) if known else set()
+        if len(floors)>1:
+            horizontal.setdefault(host['id'],{})[category]={
+                'mappedLevels':sorted(floors),'indoorAllLevels':len(indoor),'unknownLevel':len(indoor)-len(known),
+                'planCount':max(1,len(indoor)-len(known)+len(known)/len(floors))}
+business={}
+for category in source['business']:
+    cells={}
+    for name,hosts in sorted(groups.items()):
+        if category=='atm' and name=='bank':hosts=hosts+[h for h in source['hosts'] if h.get('hasBank') and h['group']!='bank']
+        counts=[sum(bool(p[2]) for p in h['slots'].get(category,[])) for h in hosts]
+        associated=sum(len(h['slots'].get(category,[])) for h in hosts)
+        occupied=sum(n>0 for n in counts)
+        cells[name]={'hosts':len(hosts),'occupied':occupied,'facilities':sum(counts),
+                     'outsideAssociated':associated-sum(counts),'sources':len({h['site'] for h in hosts}),
+                     'probability':occupied/len(hosts),'positiveCounts':dict(sorted(Counter(n for n in counts if n>0).items())),
+                     'meanWhenPresent':sum(counts)/occupied if occupied else 0}
+        cells[name]['meanInPlanWhenPresent']=sum(horizontal.get(h['id'],{}).get(category,{}).get('planCount',count) for h,count in zip(hosts,counts))/occupied if occupied else 0
+        positive=[horizontal.get(h['id'],{}).get(category,{}).get('planCount',count) for h,count in zip(hosts,counts) if count>0]
+        mean=cells[name]['meanInPlanWhenPresent']
+        cells[name]['planVariance']=sum((n-mean)**2 for n in positive)/occupied if occupied else 0
+        cells[name]['planMaximum']=max(positive) if positive else 0
+    business[category]=cells
+
+result={'version':3,'license':source['license'],'attribution':source['attribution'],
+        'sources':source['sources']+source['hostSources'],'hostCount':len(source['hosts']),
+        'trainingSHA256':hashlib.sha256((ROOT/'src/editor/scatter/context-profiles.json').read_bytes()).hexdigest(),
+        'hostKinds':{key:value for key,value in kinds.items() if value in ['apartments','house']},'horizontalCounts':horizontal,
+        'business':business}
+output=ROOT/'src/editor/scatter'
+serialized=json.dumps(result,ensure_ascii=False,separators=(',',':'))
+(output/'occurrence-profiles.json').write_text(serialized,encoding='utf8')
+(output/'occurrence-profiles-data.js').write_text('// OSM-derived database, ODbL-1.0. © OpenStreetMap contributors. Generated by fit-scatter-occurrence.py.\nexport default '+serialized+';\n',encoding='utf8')
+audit=ROOT/'.desktop-test/editor-round-2026-10-31';audit.mkdir(exist_ok=True,parents=True)
+(audit/'shop-host-statistics.json').write_text(json.dumps({k:v for k,v in result.items() if k!='hostKinds'},ensure_ascii=False,indent=2),encoding='utf8')
+print(json.dumps({'hosts':result['hostCount'],'categories':len(business),'kinds':len(groups),
+                 'clothes':business['clothes'],'restaurant':business['restaurant']},ensure_ascii=False,indent=2))

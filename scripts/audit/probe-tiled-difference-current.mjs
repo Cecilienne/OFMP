@@ -1,0 +1,5 @@
+import fs from'node:fs/promises';import{execFileSync}from'node:child_process';
+const file='src/editor/fill/physical-rooms.js',source=await fs.readFile(file,'utf8');
+let variant=source.replace('free.set(row * columns + col, localMasks.length ? clip.intersection(tile, localMasks) : []);','const localCanvas=clip.intersection(canvas,tile);\n      free.set(row * columns + col, localMasks.length ? clip.difference(localCanvas, localMasks) : localCanvas);').replace('return clip.difference(canvas, merge(0, 0, columns, rows));','return merge(0, 0, columns, rows);');
+await fs.writeFile('.desktop-test/style-width-workflow-2026-11-02/tiled-difference-candidate.js',variant);
+try{await fs.writeFile(file,variant);console.log(execFileSync(process.execPath,['scripts/audit/probe-wasm-clipping-current.mjs','normal','10000','15000'],{encoding:'utf8'}));await fs.copyFile('.desktop-test/scatter-display-roads-2026-11-01/land-wasm-normal.json','.desktop-test/style-width-workflow-2026-11-02/tiled-difference-result.json');}finally{await fs.writeFile(file,source);}

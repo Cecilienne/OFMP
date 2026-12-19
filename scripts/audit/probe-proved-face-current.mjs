@@ -1,0 +1,10 @@
+import{createProject,addFeature}from'../../src/editor/model/model.js';
+import{fillSnapshot}from'../../src/editor/fill/snapshot.js';
+import{regionalIndex}from'../../src/editor/fill/regional-index.js';
+import{landParcelAt,faceContains}from'../../src/editor/fill/parcels.js';
+import{webcrypto}from'node:crypto';globalThis.crypto??=webcrypto;
+const p=createProject();p.extent={width:30000,height:20000};
+for(const a of [[[1000,1000],[2300,1000]],[[2300,1000],[2300,2100]],[[2300,2100],[1000,2100]],[[1000,2100],[1000,1000]]])addFeature(p,'primary',a.map(([x,y])=>({x,y})),{style:{widthM:10}});
+const q={x:1600,y:1500};const index=regionalIndex(fillSnapshot(p),{ignoreLowRoads:true,excludeBuildings:false,excludeLand:false},'land',q,{onStage:s=>console.log(s)});
+console.log(JSON.stringify({coverage:index.coverage,features:index.snapshot.features.length,faces:index.faces.map(f=>({ring:f.ring,widths:f.widths,area:f.centerlineAreaM2,contains:faceContains(f,q)}))}));
+console.log(landParcelAt(index,q));

@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import {createHash,webcrypto} from 'node:crypto';
+globalThis.crypto ||=webcrypto;
+import {deriveSmartProject} from '../../src/smart-roads/model/derived-project.js';
+import {normalizeSmartMemberGaps} from '../../src/smart-roads/model/member-join.js';
+import {smartMemberParts} from '../../src/smart-roads/model/smart-member.js';
+const file=process.argv[2]||'C:/Users/18169/Downloads/玭城.ofmp',p=JSON.parse(fs.readFileSync(file,'utf8'));
+const sources=new Set(p.features.filter(f=>f.extensions?.smartRoad?.enabled).map(f=>f.id));
+const saved=new Set(p.features.map(f=>f.id));
+const generated=()=>deriveSmartProject(p).features.filter(f=>f.extensions?.smartPart?.role==='main'&&sources.has(f.extensions.smartPart.parent)&&!saved.has(f.id)).map(f=>({id:f.id,parent:f.extensions.smartPart.parent,from:f.extensions.smartPart.sourceFrom,to:f.extensions.smartPart.sourceTo}));
+const digest=()=>createHash('sha256').update(JSON.stringify({nodes:p.nodes,features:p.features.map(({id,nodes,holes,spans,category,style,properties,name,level,structure})=>({id,nodes,holes,spans,category,style,properties,name,level,structure}))})).digest('hex');
+const before=digest(),beforeGenerated=generated(),repaired=normalizeSmartMemberGaps(p),afterGenerated=generated();
+if(before!==digest())throw Error('Coverage normalization changed physical map data');
+console.log(JSON.stringify({file,features:p.features.length,sources:sources.size,repaired,beforeGenerated,afterGenerated,physicalDataUnchanged:true,orphanBindings:p.features.flatMap(smartMemberParts).filter(part=>!sources.has(part.parent)).length},null,2));

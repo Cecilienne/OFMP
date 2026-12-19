@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100">
+ <g id="roads" transform="translate(10,5)"><path d="M0 10 L100 10 L150 60" fill="none" stroke="#e6a58b" stroke-width="4"/><line x1="0" y1="30" x2="150" y2="30" stroke="#666"/></g>
+ <g id="park"><rect x="100" y="55" width="70" height="35" fill="#c8dfb1"/></g>
+</svg>

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "name": "OFMP 示例插件源",
+  "plugins": [
+    {
+      "id": "ofmp.sample.hello",
+      "name": "Hello OFMP",
+      "version": "1.0.0",
+      "description": "示例插件：注册一个命令，显示当前项目概况。",
+      "author": "OFMP",
+      "download": "plugins/ofmp.sample.hello-1.0.0.zip",
+      "sha256": "4c552bf1c79b504c7f50120dd04f9d07386f1a781571a931802e7d7f86e9dc6a"
+    },
+    {
+      "id": "ofmp.sample.stats",
+      "name": "项目统计 Project Stats",
+      "version": "1.0.0",
+      "description": "示例插件：统计所选对象与项目对象类别，并可将项目摘要复制到剪贴板。",
+      "author": "OFMP",
+      "download": "plugins/ofmp.sample.stats-1.0.0.zip",
+      "sha256": "a6c69e865531329ef8ca83288042c3263854627cbd65f687420f651fe67a0d89"
+    }
+  ]
+}

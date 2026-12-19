@@ -1,0 +1,1956 @@
+{
+  "source": {
+    "name": "thirsk-mainline",
+    "railway": "rail",
+    "bounds": [
+      54.17,
+      -1.4,
+      54.27,
+      -1.33
+    ],
+    "query": "[out:json][timeout:45];way[railway=\"rail\"](54.17,-1.4,54.27,-1.33);out body geom;",
+    "url": "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A45%5D%3Bway%5Brailway%3D%22rail%22%5D%2854.17%2C-1.4%2C54.27%2C-1.33%29%3Bout+body+geom%3B",
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL 1.0",
+    "downloadedUTC": "2026-11-03T12:39:56Z"
+  },
+  "projection": {
+    "lat": 54.22,
+    "lon": -1.365
+  },
+  "chains": [
+    {
+      "id": "thirsk-mainline-0",
+      "points": [
+        {
+          "x": -2294.627851604903,
+          "y": -3705.781320712134
+        },
+        {
+          "x": -2256.4616145020086,
+          "y": -3627.2008921611828
+        },
+        {
+          "x": -2216.6356928047544,
+          "y": -3549.900637754286
+        },
+        {
+          "x": -2149.7471493691482,
+          "y": -3431.2006647208536
+        },
+        {
+          "x": -2078.797260102659,
+          "y": -3315.1723594676246
+        },
+        {
+          "x": -1764.9801918637215,
+          "y": -2831.9789777304495
+        },
+        {
+          "x": -1729.6191471536124,
+          "y": -2777.4324272410418
+        },
+        {
+          "x": -1610.0567706904253,
+          "y": -2594.5456358167476
+        },
+        {
+          "x": -1464.1867662651011,
+          "y": -2371.394584572623
+        },
+        {
+          "x": -1457.3853137118087,
+          "y": -2360.841496845488
+        },
+        {
+          "x": -1267.3676990769175,
+          "y": -2069.729896472013
+        },
+        {
+          "x": -1259.0953103733368,
+          "y": -2057.0506064711903
+        },
+        {
+          "x": -1187.9631812298305,
+          "y": -1948.2246722710286
+        },
+        {
+          "x": -1182.5740877234769,
+          "y": -1940.0760855454434
+        },
+        {
+          "x": -1180.3807006321326,
+          "y": -1936.758764719795
+        },
+        {
+          "x": -1088.6619739517034,
+          "y": -1795.9062130190632
+        },
+        {
+          "x": -1029.993750683383,
+          "y": -1706.1715714907873
+        },
+        {
+          "x": -979.5718818504819,
+          "y": -1628.4037752226318
+        },
+        {
+          "x": -811.2017611794705,
+          "y": -1371.266883439227
+        },
+        {
+          "x": -696.0456846000791,
+          "y": -1194.3468167207836
+        },
+        {
+          "x": -656.1156258302645,
+          "y": -1132.41978399254
+        },
+        {
+          "x": -633.5764581823491,
+          "y": -1096.7196232955753
+        },
+        {
+          "x": -610.5100966044756,
+          "y": -1057.8913849071491
+        },
+        {
+          "x": -577.6613587705193,
+          "y": -1001.9088129871283
+        },
+        {
+          "x": -557.5238523591413,
+          "y": -967.8450488041733
+        },
+        {
+          "x": -526.3152734184238,
+          "y": -918.7197575172648
+        },
+        {
+          "x": -482.07003470329323,
+          "y": -859.2083577389897
+        },
+        {
+          "x": -452.6057517283892,
+          "y": -818.7882506318093
+        },
+        {
+          "x": -429.1358589942537,
+          "y": -784.2680765368051
+        },
+        {
+          "x": -362.2277898575261,
+          "y": -681.9543325490095
+        },
+        {
+          "x": -277.14780155447926,
+          "y": -551.7216602698783
+        },
+        {
+          "x": -173.368700155155,
+          "y": -392.66837182452224
+        },
+        {
+          "x": 198.02315208997265,
+          "y": 177.3096849352363
+        },
+        {
+          "x": 636.8567759688266,
+          "y": 851.9280630406654
+        },
+        {
+          "x": 827.1607675533241,
+          "y": 1142.6166493489286
+        },
+        {
+          "x": 1437.7229326940944,
+          "y": 2081.084484532734
+        },
+        {
+          "x": 1452.315139990249,
+          "y": 2103.7268689605025
+        },
+        {
+          "x": 1541.2026400097316,
+          "y": 2240.8613496687926
+        },
+        {
+          "x": 1558.7106853383154,
+          "y": 2267.2106731390018
+        },
+        {
+          "x": 1683.343235523062,
+          "y": 2457.8898289189256
+        },
+        {
+          "x": 1807.429066076729,
+          "y": 2648.157102582847
+        },
+        {
+          "x": 2054.1688424359886,
+          "y": 3028.2686358454775
+        },
+        {
+          "x": 2158.4816463323264,
+          "y": 3187.1883409019024
+        },
+        {
+          "x": 2271.587524295162,
+          "y": 3361.6371149243305
+        },
+        {
+          "x": 2302.3144692751757,
+          "y": 3407.5230090292653
+        }
+      ],
+      "ids": [
+        3114677901,
+        3114677897,
+        3114677894,
+        3114677890,
+        3114677887,
+        3114677884,
+        7450414130,
+        3114677880,
+        3114677877,
+        3114677874,
+        3114677871,
+        3114677868,
+        3114677865,
+        3114677862,
+        13081660843,
+        5528279993,
+        5528279983,
+        7450414134,
+        3114677859,
+        3105675083,
+        674133258,
+        3114677856,
+        674133257,
+        3114677854,
+        5528072888,
+        674133256,
+        674133255,
+        5528072881,
+        674133254,
+        3105675076,
+        3105675073,
+        7450414138,
+        3105675070,
+        7450414142,
+        3105675066,
+        3105675063,
+        7449992625,
+        3105675060,
+        3105675057,
+        3105675053,
+        3105675049,
+        3105675045,
+        3777767342,
+        7449992629,
+        3105675040
+      ],
+      "length": 8471.216182484291,
+      "members": [
+        {
+          "id": 53278823,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525351,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 576374820,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525333,
+          "tags": {
+            "bridge": "viaduct",
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "layer": "1",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525346,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525337,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "layer": "1",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525343,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525335,
+          "tags": {
+            "bridge": "viaduct",
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "layer": "1",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525355,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 305875635,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 305875617,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 305875608,
+          "tags": {
+            "bridge": "viaduct",
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "layer": "1",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 305875598,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "70 mph",
+            "name": "East Coast Main Line",
+            "note": "down slow",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        }
+      ]
+    },
+    {
+      "id": "thirsk-mainline-1",
+      "points": [
+        {
+          "x": -2290.0978889473968,
+          "y": -3707.451113073772
+        },
+        {
+          "x": -2252.1724688248546,
+          "y": -3629.015399860961
+        },
+        {
+          "x": -2212.1968500857715,
+          "y": -3551.759673250111
+        },
+        {
+          "x": -2145.223695278683,
+          "y": -3433.2378114024477
+        },
+        {
+          "x": -2075.1069025928796,
+          "y": -3317.944214788339
+        },
+        {
+          "x": -1761.2572915187536,
+          "y": -2834.617249662233
+        },
+        {
+          "x": -1725.8116354371766,
+          "y": -2780.215414510966
+        },
+        {
+          "x": -1606.0214591277042,
+          "y": -2597.3397550358814
+        },
+        {
+          "x": -1459.8976205879471,
+          "y": -2373.2870159160766
+        },
+        {
+          "x": -1453.109185168721,
+          "y": -2362.711664291314
+        },
+        {
+          "x": -1263.4039817515977,
+          "y": -2072.1566613711907
+        },
+        {
+          "x": -1255.1055587798699,
+          "y": -2059.6666145045556
+        },
+        {
+          "x": -1182.9580931786465,
+          "y": -1949.1152281974994
+        },
+        {
+          "x": -1177.6015425074804,
+          "y": -1940.5881552027488
+        },
+        {
+          "x": -1175.5188010557515,
+          "y": -1937.471209460497
+        },
+        {
+          "x": -1134.0266861971404,
+          "y": -1873.3066549672628
+        },
+        {
+          "x": -975.562604555908,
+          "y": -1631.2312902886026
+        },
+        {
+          "x": -806.9126155023164,
+          "y": -1373.2149745279369
+        },
+        {
+          "x": -761.294069142461,
+          "y": -1303.217278716992
+        },
+        {
+          "x": -692.2576985847503,
+          "y": -1196.8849011112645
+        },
+        {
+          "x": -668.3517318591504,
+          "y": -1160.4388998251786
+        },
+        {
+          "x": -630.094374817748,
+          "y": -1102.2855978354237
+        },
+        {
+          "x": -569.8120269243219,
+          "y": -1009.8236287824795
+        },
+        {
+          "x": -552.3625586990732,
+          "y": -982.9733676025924
+        },
+        {
+          "x": -485.6757808415907,
+          "y": -880.403588786144
+        },
+        {
+          "x": -460.72193482310036,
+          "y": -839.6495232066361
+        },
+        {
+          "x": -357.7954557055688,
+          "y": -684.848639309446
+        },
+        {
+          "x": -284.8539449258735,
+          "y": -573.005946909126
+        },
+        {
+          "x": -272.5137018243838,
+          "y": -553.8255986459378
+        },
+        {
+          "x": -169.3203714583529,
+          "y": -395.28437985788713
+        },
+        {
+          "x": 202.27324636489857,
+          "y": 174.66028105424311
+        },
+        {
+          "x": 641.6796241429795,
+          "y": 848.610742215017
+        },
+        {
+          "x": 831.0724163423491,
+          "y": 1139.2993285232803
+        },
+        {
+          "x": 1442.344015290109,
+          "y": 2078.357157008066
+        },
+        {
+          "x": 1456.5652342651895,
+          "y": 2100.943881690578
+        },
+        {
+          "x": 1545.3030372428284,
+          "y": 2238.167417990962
+        },
+        {
+          "x": 1562.7329797669702,
+          "y": 2264.5835331564276
+        },
+        {
+          "x": 1687.7104840046438,
+          "y": 2454.5836400424864
+        },
+        {
+          "x": 1811.5294633098115,
+          "y": 2645.006760993758
+        },
+        {
+          "x": 2058.8875535375664,
+          "y": 3024.9401830706197
+        },
+        {
+          "x": 2163.2329002690776,
+          "y": 3184.9174232900746
+        },
+        {
+          "x": 2276.163046921922,
+          "y": 3358.564696978125
+        },
+        {
+          "x": 2306.0634038882763,
+          "y": 3405.073980231669
+        }
+      ],
+      "ids": [
+        3114677902,
+        3114677898,
+        3114677895,
+        3114677891,
+        3114677888,
+        3114677885,
+        7450414129,
+        3114677881,
+        3114677878,
+        3114677875,
+        3114677872,
+        3114677869,
+        3114677866,
+        3114677863,
+        13081660842,
+        5528279991,
+        7450414133,
+        3114677860,
+        5528245128,
+        3114677857,
+        3105675082,
+        3105675081,
+        3105675080,
+        4265842660,
+        9236648056,
+        3105675079,
+        3105675077,
+        5528245131,
+        3105675074,
+        7450414137,
+        3105675071,
+        7450414141,
+        3105675067,
+        3105675064,
+        7449992624,
+        3105675061,
+        3105675058,
+        3105675054,
+        3105675050,
+        3105675046,
+        3777767344,
+        7449992628,
+        3105675041
+      ],
+      "length": 8469.791271940881,
+      "members": [
+        {
+          "id": 305875584,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525352,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 576374824,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525344,
+          "tags": {
+            "bridge": "viaduct",
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "layer": "1",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525348,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525340,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "layer": "1",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525342,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525339,
+          "tags": {
+            "bridge": "viaduct",
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "layer": "1",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525354,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 576366466,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 305875622,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 305875607,
+          "tags": {
+            "bridge": "viaduct",
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "layer": "1",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 305875597,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "note": "down fast",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        }
+      ]
+    },
+    {
+      "id": "thirsk-mainline-2",
+      "points": [
+        {
+          "x": 2309.851389903605,
+          "y": 3402.602687536444
+        },
+        {
+          "x": 2166.0641269300245,
+          "y": 3182.791221015596
+        },
+        {
+          "x": 2061.9140372095967,
+          "y": 3023.125675370841
+        },
+        {
+          "x": 1814.7316782918467,
+          "y": 2643.4594200710503
+        },
+        {
+          "x": 1770.8509193307646,
+          "y": 2576.144523988727
+        },
+        {
+          "x": 1690.6393391711395,
+          "y": 2452.958375476895
+        },
+        {
+          "x": 1566.0393318215804,
+          "y": 2262.4128030859024
+        },
+        {
+          "x": 1548.4141322863409,
+          "y": 2236.130271309368
+        },
+        {
+          "x": 1445.1882590851221,
+          "y": 2076.3311422756815
+        },
+        {
+          "x": 1004.5257278689722,
+          "y": 1400.0318398594047
+        },
+        {
+          "x": 834.2551056232777,
+          "y": 1137.7408556521543
+        },
+        {
+          "x": 252.74718373409456,
+          "y": 245.48174109719295
+        },
+        {
+          "x": 205.48847848100044,
+          "y": 173.0127525910238
+        },
+        {
+          "x": -269.42213248197817,
+          "y": -555.3506756694354
+        },
+        {
+          "x": -281.91207262531145,
+          "y": -574.5978156278802
+        },
+        {
+          "x": -354.8340577038999,
+          "y": -686.5072997218747
+        },
+        {
+          "x": -482.53214296289036,
+          "y": -882.3405479256443
+        },
+        {
+          "x": -503.67847726495944,
+          "y": -914.2558459364931
+        },
+        {
+          "x": -541.3956232423228,
+          "y": -972.620654958854
+        },
+        {
+          "x": -689.1661292423447,
+          "y": -1198.5546934729027
+        },
+        {
+          "x": -725.6531560497862,
+          "y": -1254.3480222587364
+        },
+        {
+          "x": -804.3156972546957,
+          "y": -1375.0517461261343
+        },
+        {
+          "x": -1171.5225408952585,
+          "y": -1937.9387513217557
+        },
+        {
+          "x": -1173.7810136569783,
+          "y": -1941.2115443513574
+        },
+        {
+          "x": -1179.1050214929421,
+          "y": -1949.2710754848492
+        },
+        {
+          "x": -1252.1571779122673,
+          "y": -2061.225087375681
+        },
+        {
+          "x": -1260.5597379565845,
+          "y": -2074.0379607662258
+        },
+        {
+          "x": -1264.2045354970958,
+          "y": -2079.6039353052834
+        },
+        {
+          "x": -1449.8939530526193,
+          "y": -2364.11428987509
+        },
+        {
+          "x": -1456.7865255444347,
+          "y": -2374.6562456530155
+        },
+        {
+          "x": -1603.261826704159,
+          "y": -2599.2433183285443
+        },
+        {
+          "x": -1758.308910651151,
+          "y": -2836.7211880375016
+        },
+        {
+          "x": -2003.6233108293914,
+          "y": -3212.4801292106636
+        },
+        {
+          "x": -2072.1064531889965,
+          "y": -3319.3023125760687
+        },
+        {
+          "x": -2142.4250114529236,
+          "y": -3434.863075968039
+        },
+        {
+          "x": -2209.339589156677,
+          "y": -3553.3070141720277
+        },
+        {
+          "x": -2249.243613658359,
+          "y": -3630.4291573939468
+        },
+        {
+          "x": -2287.10394811054,
+          "y": -3708.697891370989
+        }
+      ],
+      "ids": [
+        3105675042,
+        3777767341,
+        3105675047,
+        3105675051,
+        7449992626,
+        3105675055,
+        2639183838,
+        2639183825,
+        20913345,
+        7450414143,
+        3105675068,
+        7450414139,
+        9350661,
+        1457541060,
+        5528245130,
+        3105675078,
+        9236648057,
+        4269507804,
+        29931406,
+        674133244,
+        5528245129,
+        20913346,
+        13081660841,
+        2639183817,
+        2639183855,
+        2639183781,
+        2639183797,
+        7450414132,
+        2639183818,
+        2639183822,
+        3114677882,
+        20913347,
+        7450414127,
+        9350647,
+        3114677892,
+        2095989512,
+        3114677899,
+        101477793
+      ],
+      "length": 8469.165981010723,
+      "members": [
+        {
+          "id": 3998242,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 258585592,
+          "tags": {
+            "bridge": "viaduct",
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "layer": "1",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 258585626,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "note": "up fast",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 132512183,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 576366469,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 132512182,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 258585597,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 258585596,
+          "tags": {
+            "bridge": "viaduct",
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "layer": "1",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 258585621,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 258585587,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "layer": "1",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 258585602,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 258585618,
+          "tags": {
+            "bridge": "viaduct",
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "layer": "1",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 53198651,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "125 mph",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        }
+      ]
+    },
+    {
+      "id": "thirsk-mainline-3",
+      "points": [
+        {
+          "x": 2313.183776226377,
+          "y": 3400.4319574659194
+        },
+        {
+          "x": 2170.5159867830885,
+          "y": 3179.963705949625
+        },
+        {
+          "x": 2066.437491300077,
+          "y": 3020.220236661195
+        },
+        {
+          "x": 1819.0989267734285,
+          "y": 2640.442661870892
+        },
+        {
+          "x": 1775.6802760719581,
+          "y": 2573.394932566431
+        },
+        {
+          "x": 1695.1888275297524,
+          "y": 2450.386895239577
+        },
+        {
+          "x": 1570.43912313835,
+          "y": 2259.5296282746754
+        },
+        {
+          "x": 1552.4364267149956,
+          "y": 2233.491999377584
+        },
+        {
+          "x": 1449.763781711897,
+          "y": 2073.726266191526
+        },
+        {
+          "x": 1009.0556905264783,
+          "y": 1397.2488525894805
+        },
+        {
+          "x": 838.7199826104082,
+          "y": 1135.5144658363731
+        },
+        {
+          "x": 257.1014150816098,
+          "y": 242.33139950810383
+        },
+        {
+          "x": 210.10956107701503,
+          "y": 170.38561260844946
+        },
+        {
+          "x": -265.21759817630647,
+          "y": -557.9110239575442
+        },
+        {
+          "x": -351.3454657722437,
+          "y": -689.6799052101736
+        },
+        {
+          "x": -426.7276891906903,
+          "y": -806.4985788485707
+        },
+        {
+          "x": -441.5151534979571,
+          "y": -833.192992740317
+        },
+        {
+          "x": -469.5866031270004,
+          "y": -889.7989538089463
+        },
+        {
+          "x": -472.58705253089767,
+          "y": -895.7768104647973
+        },
+        {
+          "x": -489.1773899073132,
+          "y": -924.3859195984161
+        },
+        {
+          "x": -516.3246230171623,
+          "y": -965.3180963629018
+        },
+        {
+          "x": -539.5992587402146,
+          "y": -997.3892416603095
+        },
+        {
+          "x": -582.7315324920645,
+          "y": -1053.5721886637268
+        },
+        {
+          "x": -611.3366846181353,
+          "y": -1090.8308222326086
+        },
+        {
+          "x": -638.6856833061227,
+          "y": -1130.1933941767588
+        },
+        {
+          "x": -685.3390918248022,
+          "y": -1201.070513964965
+        },
+        {
+          "x": -800.2478428567866,
+          "y": -1377.3337956871715
+        },
+        {
+          "x": -1166.491418575927,
+          "y": -1938.6400641140392
+        },
+        {
+          "x": -1168.7563999046874,
+          "y": -1942.1132322270375
+        },
+        {
+          "x": -1174.0218306373304,
+          "y": -1950.1059716660636
+        },
+        {
+          "x": -1248.4668204024872,
+          "y": -2063.9635468487677
+        },
+        {
+          "x": -1256.7196834049612,
+          "y": -2076.4647256654034
+        },
+        {
+          "x": -1260.253835305857,
+          "y": -2081.975040459205
+        },
+        {
+          "x": -1445.5267045710375,
+          "y": -2366.0289851169623
+        },
+        {
+          "x": -1452.4453113309858,
+          "y": -2376.582072844097
+        },
+        {
+          "x": -1599.7537090714104,
+          "y": -2601.670083227722
+        },
+        {
+          "x": -1754.475364666568,
+          "y": -2839.348328020867
+        },
+        {
+          "x": -1999.7832562777678,
+          "y": -3215.2074567353316
+        },
+        {
+          "x": -2067.6611019029583,
+          "y": -3321.717945526037
+        },
+        {
+          "x": -2138.6174997364737,
+          "y": -3437.5124798490324
+        },
+        {
+          "x": -2205.1936319543406,
+          "y": -3555.622459580693
+        },
+        {
+          "x": -2245.0976564560224,
+          "y": -3632.4329082279123
+        },
+        {
+          "x": -2282.2615742352655,
+          "y": -3709.5995792458784
+        }
+      ],
+      "ids": [
+        3105675043,
+        3777767343,
+        3105675048,
+        3105675052,
+        7449992627,
+        3105675056,
+        3105675059,
+        3105675062,
+        3105675065,
+        7450414144,
+        3105675069,
+        7450414140,
+        3105675072,
+        3105675075,
+        29931526,
+        5528072880,
+        674133253,
+        9236648058,
+        674133252,
+        7450414136,
+        5528072886,
+        674133251,
+        674133247,
+        674133246,
+        674133245,
+        3114677858,
+        3114677861,
+        13081660840,
+        3114677864,
+        3114677867,
+        3114677870,
+        3114677873,
+        7450414131,
+        3114677876,
+        3114677879,
+        3114677883,
+        3114677886,
+        7450414128,
+        3114677889,
+        3114677893,
+        3114677896,
+        3114677900,
+        3114677903
+      ],
+      "length": 8468.303933285932,
+      "members": [
+        {
+          "id": 53278822,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 305875634,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 305875623,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 305875624,
+          "tags": {
+            "bridge": "viaduct",
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "layer": "1",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 305875599,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "maxspeed": "65 mph",
+            "name": "East Coast Main Line",
+            "note": "up slow",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger": "yes",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525349,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525336,
+          "tags": {
+            "bridge": "viaduct",
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "layer": "1",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525338,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525347,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "layer": "1",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525334,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525341,
+          "tags": {
+            "bridge": "viaduct",
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "layer": "1",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        },
+        {
+          "id": 306525353,
+          "tags": {
+            "electrified": "contact_line",
+            "frequency": "50",
+            "gauge": "1435",
+            "highspeed": "yes",
+            "loading_gauge": "W6A, W7, W8, W9, W10, W12",
+            "name": "East Coast Main Line",
+            "operator": "Network Rail",
+            "operator:wikidata": "Q1501071",
+            "passenger_lines": "4",
+            "railway": "rail",
+            "ref": "ECM5",
+            "ref:lor": "LN600",
+            "usage": "main",
+            "voltage": "25000"
+          }
+        }
+      ]
+    }
+  ]
+}

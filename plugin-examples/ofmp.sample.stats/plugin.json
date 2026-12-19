@@ -1,0 +1,12 @@
+{
+  "id": "ofmp.sample.stats",
+  "name": "项目统计 Project Stats",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "main": "index.js",
+  "styles": [
+    "style.css"
+  ],
+  "description": "示例插件：统计所选对象与项目对象类别，并可将项目摘要复制到剪贴板。",
+  "author": "OFMP"
+}

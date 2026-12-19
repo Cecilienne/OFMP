@@ -1,0 +1,13 @@
+import { applyAffineSelection } from '../../src/editor/geometry/affine-selection.js';
+import { referenceLocal, referencePoint } from '../../src/editor/geometry/reference-transform.js';
+const count=100000,points=Array.from({length:count},(_,i)=>({target:{},x:i%1000,y:Math.floor(i/1000)}));
+const prepared={points,project:{},work:{objects:[],dependentRoads:[]}};
+const before={x:0,y:0,width:1000,height:100,rotation:12,shearX:5,flipY:true};
+const after={x:15,y:20,width:1300,height:130,rotation:47,shearX:-4,flipX:true};
+const original=()=>{for(const {target,x,y} of points){const q=referenceLocal(before,{x,y});Object.assign(target,referencePoint(after,q.x*after.width/before.width,q.y*after.height/before.height));}};
+original();const expected=points.map(p=>({...p.target}));applyAffineSelection(prepared,before,after);
+const error=points.reduce((m,p,i)=>Math.max(m,Math.hypot(p.target.x-expected[i].x,p.target.y-expected[i].y)),0);
+if(error>1e-7)throw Error('Affine coordinate mismatch: '+error);
+const measure=f=>{const times=[];for(let i=0;i<15;i++){const t=performance.now();f();if(i>=3)times.push(performance.now()-t);}times.sort((a,b)=>a-b);return times[Math.floor(times.length/2)];};
+const originalMs=measure(original),optimizedMs=measure(()=>applyAffineSelection(prepared,before,after));
+console.log(JSON.stringify({points:count,originalMs,optimizedMs,speedup:originalMs/optimizedMs,maximumCoordinateError:error}));

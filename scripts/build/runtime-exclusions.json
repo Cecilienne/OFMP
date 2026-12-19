@@ -1,0 +1,28 @@
+{
+  "directories": [
+    "src/building/data",
+    "src/building/examples",
+    "src/building/output",
+    "src/.idea",
+    "src/.npm-cache"
+  ],
+  "files": [
+    "src/building/.gitignore",
+    "src/building/package.json",
+    "src/building/README.md",
+    "src/building/USAGE.md",
+    "src/editor/geometry/junction-points.js",
+    "src/editor/geometry/road-overlap-regions.js",
+    "src/editor/input/wheel.js",
+    "src/editor/model/crossing-location.js",
+    "src/editor/model/facility-line-paint.js",
+    "src/editor/model/line-overlaps.js",
+    "src/editor/model/smart-overlaps.js",
+    "src/editor/render/paint-plan.js",
+    "src/editor/render/structured-road-occlusion.js",
+    "src/editor/scatter/coherent-plan.js",
+    "src/planet/graticule.js",
+    "src/planet/overview-features.js",
+    "src/smart-roads/geometry/rounded-route.js"
+  ]
+}

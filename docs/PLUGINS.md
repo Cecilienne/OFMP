@@ -1,0 +1,252 @@
+# OFMP 插件制作规范
+
+OFMP 的桌面版（Electron）提供**插件市场**：顶栏“帮助”右侧的“插件市场”菜单可以打开本地插件管理器与插件商店。本地管理器自动扫描程序根目录下的 Local-plugin 文件夹，商店可以从内置离线示例源或自定义的 HTTP(S) 目录源安装插件。
+
+插件运行在编辑器的渲染进程中，与编辑器具有相同的信任级别：可以注册命令、调用宿主 API、直接操作 DOM/CSS。本文档说明插件如何制作、校验、安装和运行。
+
+> Android 版和普通浏览器页面没有桌面的插件桥接（window.desktop），插件市场会显示不可用提示，插件无法运行。
+
+## 快速开始
+
+仓库预装了一个 Hello 示例插件：Local-plugin/ofmp.sample.hello/。通过 OFMP-Launcher.cmd 或 npm start 启动桌面版后，打开“插件市场”，应能在“本地插件”标签看到 **Hello OFMP**，状态为“可运行”或“已启用”。它的命令会出现在两处：
+
+- “插件市场”菜单底部，以插件名为子菜单；
+- 插件卡片中的命令按钮。
+
+“插件商店”标签默认使用内置示例源，可以安装第二个示例 **项目统计 Project Stats**，它演示了两个命令、清单中声明的样式表以及剪贴板 API。
+
+修改插件目录后，在“本地插件”标签点击“重新扫描”。“打开 Local-plugin 文件夹”按钮会直接在资源管理器中打开扫描目录。
+
+## 插件放在哪里
+
+Local-plugin 的位置：
+
+- 开发模式（npm start、OFMP-Launcher.cmd 回退到 Electron）：仓库根目录的 Local-plugin/；
+- 打包后的桌面程序：OFMP.exe 所在目录的 Local-plugin/；
+- 环境变量 OFMP_PLUGIN_ROOT 可以覆盖以上位置，指向包含 Local-plugin 子目录的根目录。
+
+OFMP-Launcher.cmd 会在启动前设置 OFMP_PLUGIN_ROOT 为原程序（或开发仓库）根目录；因此即使低完整性会话把运行时暂存到 appdata 后启动，插件目录仍固定在原程序根目录。手动设置该环境变量时启动器不会覆盖它。应用启动器不会随安装包分发 Local-plugin，用户需要自行放入插件或从商店安装。
+
+目录结构：
+
+    Local-plugin/
+      ofmp.example.hello/         插件文件夹，名称任意
+        plugin.json               必需，插件清单
+        index.js                  入口脚本，由 main 指定
+        style.css                 可选，由 styles 指定
+        lib/helper.js             入口可自行加载或引用的其他文件
+
+扫描规则：
+
+- 只扫描 Local-plugin 的直接子文件夹，不递归寻找插件；以点开头的隐藏文件夹会被忽略。
+- 文件夹根目录有 plugin.json 才会被当作插件；没有 plugin.json 的文件夹会被静默忽略，可用于放置临时文件。
+- 扫描根目录为真实目录，符号链接目录不会被跟随；清单、入口脚本和样式必须是普通文件，符号链接会被拒绝。
+- plugin.json 存在但不合法、入口文件缺失、id 重复等情况会让插件显示为“不可用”，卡片中给出具体原因；这类插件不会执行。重复 id 的所有文件夹都不可用，需要删除或修复冲突。
+- 合法插件默认启用。启用/禁用状态按插件 id 持久化在用户数据目录的 plugins/plugins-state.json 中，因此重命名文件夹不会丢失状态。
+- 插件代码的改动不会在“重新扫描”时自动热重载（运行时会比较文件夹名和 version）；提升 plugin.json 的 version 后重新扫描，或先禁用再启用，或重启 OFMP。不要依赖重载页面来更新插件，因为页面重载会丢失未保存的编辑状态。
+
+## plugin.json 清单
+
+UTF-8 JSON 对象，最大 64 KB。未知字段会被忽略。
+
+| 字段 | 必需 | 规则 |
+| --- | --- | --- |
+| id | 是 | 2–64 个字符，小写字母、数字、点、下划线或连字符；首尾必须是字母或数字。正则：^[a-z0-9][a-z0-9._-]{0,62}[a-z0-9]$ |
+| name | 是 | 1–80 个字符，显示名称 |
+| version | 是 | 语义化版本，例如 1.0.0、1.2.3-beta.1 |
+| apiVersion | 是 | 必须为数字 1 |
+| main | 是 | 插件目录内相对路径的 .js 入口脚本 |
+| styles | 否 | 最多 16 个插件目录内相对路径的 .css 文件，不能重复，总大小不超过 1 MB |
+| description | 否 | 最多 500 个字符 |
+| author | 否 | 最多 80 个字符 |
+| homepage | 否 | http 或 https 地址，最多 300 个字符 |
+
+路径规则：main 和 styles 中的路径必须相对插件根目录，使用正斜杠；不允许绝对路径、盘符、反斜杠、空路径段、点段（. 或 ..），长度不超过 240 个字符。入口脚本最大 1 MB，单个样式文件最大 256 KB。所有文件解析后的真实路径必须仍在插件目录内。
+
+示例 plugin.json：
+
+    {
+      "id": "ofmp.example.hello",
+      "name": "Hello OFMP",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "main": "index.js",
+      "styles": ["style.css"],
+      "description": "一个示例插件。",
+      "author": "OFMP",
+      "homepage": "https://example.com/plugins/hello"
+    }
+
+## 入口脚本
+
+入口脚本以**经典脚本**方式在页面主世界中执行，不是 ES 模块：
+
+- 不要在顶层使用 import 或 export；应使用立即执行函数包裹，避免污染全局变量。
+- 宿主传入两个全局参数：ofmp（宿主 API）和 plugin（当前插件的只读元数据，与 ofmp.plugin 相同）。
+- 脚本可以使用浏览器 DOM、CSS、事件、定时器和 Promise；manifest 声明的样式会在脚本执行前注入，禁用或移除插件时移除。
+- 可以使用 async 函数作为命令的 run。顶层初始化中如使用异步操作，应自行捕获异常并等待需要的数据。
+- 每次启用/更新后都会重新执行入口脚本；不要在多次激活之间依赖未清理的全局状态。
+
+最小示例（保存为 index.js）：
+
+    (function () {
+      ofmp.registerCommand({
+        id: 'hello',
+        title: ofmp.locale() === 'en' ? 'Say hello' : '打个招呼',
+        description: '显示一条通知',
+        run: function () {
+          var project = ofmp.project.get();
+          ofmp.notify('Hello from ' + plugin.name + ', ' + project.name);
+        }
+      });
+    })();
+
+关于项目数据：OFMP 在打开、新建或切换项目时会替换当前项目对象，因此每次使用都应该调用 ofmp.project.get() 获取最新对象，不要在插件顶层缓存它。需要修改项目时，在 ofmp.edit(fn) 的回调里修改最新项目对象。
+
+命令标题在注册时确定。若插件希望在运行时切换语言，可以在 run 内调用 ofmp.locale() 组织消息；已在菜单中注册的命令标题不会随界面语言变化自动翻译，提升 version 或切换启用状态可重新注册。
+
+清理责任：禁用、移除或更新插件时，宿主会自动撤销该插件注册的命令并移除 manifest 注入的样式。插件自己添加到 DOM 的元素、事件监听器、定时器和全局对象不会被自动清理，也没有专门的卸载回调，因此请避免在插件生命周期外留下副作用，或为监听器和定时器设计可重复执行且不会累积的创建方式。
+
+## 宿主 API
+
+插件运行时向脚本提供 ofmp 对象。以下方法中，未特别说明的均为同步调用。
+
+| 成员 | 说明 |
+| --- | --- |
+| ofmp.apiVersion | 当前 API 版本，值为 1 |
+| ofmp.plugin / plugin | 只读元数据：id、name、version、apiVersion、description、author |
+| ofmp.registerCommand(def) | 注册命令，返回一个注销函数。见下文 |
+| ofmp.project.get() | 返回当前项目对象（每次调用都取最新项目） |
+| ofmp.selection.get() | 返回已选对象 id 数组的副本 |
+| ofmp.selection.set(ids) | 设置选择，ids 必须是字符串数组；只保留项目中存在的对象 id 并去重，更新选择并重绘，返回实际选中的 id 数组 |
+| ofmp.edit(fn, label?, options?) | 在一次可撤销编辑中执行同步回调 fn，返回布尔值表示是否成功。撤销记录名称为“插件名: label”或“插件名” |
+| ofmp.runCommand(action) | 执行编辑器的内置菜单动作，action 是动作名（如 help） |
+| ofmp.commandEnabled(action) | 返回内置动作当前是否可用 |
+| ofmp.render() | 重绘地图画布 |
+| ofmp.refresh() | 重绘画布并刷新面板 |
+| ofmp.notify(message) | 在编辑器右下角显示一条提示消息（转换为字符串） |
+| ofmp.locale() | 当前界面语言，'zh' 或 'en' |
+| ofmp.clipboard.writeText(text) | 写入系统剪贴板，返回 Promise；text 必须是字符串 |
+| ofmp.clipboard.readText() | 读取系统剪贴板，返回 Promise<string> |
+| ofmp.storage.get(key) | 读取插件私有存储，返回 Promise；不存在时返回 null |
+| ofmp.storage.set(key, value) | 写入插件私有存储，返回 Promise<true>；value 必须是可 JSON 序列化的值 |
+| ofmp.storage.remove(key) | 删除插件私有存储，返回 Promise<boolean>，表示是否存在并删除 |
+
+### registerCommand
+
+    ofmp.registerCommand({
+      id: 'stats',                    // 1–64 位小写字母、数字、点、下划线或连字符
+      title: 'Statistics',            // 1–80 个字符
+      description: 'Optional text',   // 可选，最多 200 个字符
+      run: function () { /* ... */ }  // 函数，可以返回 Promise
+    });
+
+- 每个插件最多注册 32 个命令，同一插件内命令 id 不能重复。
+- 应在插件仍处于激活状态时注册（通常就在入口脚本执行期间）；插件被禁用后再使用旧的 ofmp 对象调用注册、selection 等 API 会抛出“Plugin is not active”等错误。
+- 返回的函数用于注销该命令；注销后菜单和市场卡片会刷新。
+- 命令运行时抛出的错误会被宿主捕获并显示通知；异步命令的拒绝也会被捕获。需要更精细的控制请在命令内部自行 try/catch。
+
+### edit 与撤销
+
+ofmp.edit(fn, label, options) 把 fn 作为一次可撤销操作执行。fn 必须是同步函数并直接修改项目对象；返回 Promise 会报错。fn 抛错时 OFMP 会恢复编辑前的状态并显示错误。只有在 edit 中使用修改才能可靠地进入撤销栈并标记项目为已修改；直接修改 ofmp.project.get() 返回的对象不会被记录。
+
+    ofmp.edit(function () {
+      var project = ofmp.project.get();
+      project.features.push({ /* 新对象 */ });
+    }, '添加示例对象');
+
+### storage 限制
+
+- key 为 1–64 位字母、数字、点、下划线或连字符：^[A-Za-z0-9._-]{1,64}$。
+- 单个值按 JSON 序列化后的字节数最多 16 KB；每个插件所有值合计最多 64 KB；每个插件最多 64 个 key。
+- 数据按插件 id 隔离，保存在用户数据目录的 plugins/plugins-state.json 中，跨重启和升级保留，不随项目保存。函数、undefined、循环引用等不可 JSON 序列化的值会被拒绝。
+
+## 插件商店目录 catalog.json
+
+商店读取一个 catalog.json 并显示其中的插件条目。当前 OFMP 不内置公共在线商店地址；“内置示例源”随程序分发，位于安装包的 assets/plugin-store/，由仓库的 plugin-examples/ 构建生成。
+
+- 内置示例源：插件市场“插件商店”标签中源输入框留空即使用内置源；
+- 自定义源：在输入框填写一个 HTTP(S) 的 catalog.json 地址并点击“使用此源并刷新”；“恢复内置源”清空自定义地址。
+- 源地址保存在插件状态文件中，只接受 http/https URL，最长 2048 个字符。没有内置网页面板、账户或付费功能；自定义源可以是任意静态 HTTP(S) 托管服务，只需能提供 catalog.json 和压缩包。
+
+catalog.json 格式（UTF-8 JSON，最大 1 MB，最多 200 个插件条目）：
+
+    {
+      "schemaVersion": 1,
+      "name": "我的插件源",
+      "plugins": [
+        {
+          "id": "ofmp.example.hello",
+          "name": "Hello OFMP",
+          "version": "1.0.0",
+          "description": "一个示例插件。",
+          "author": "OFMP",
+          "homepage": "https://example.com/plugins/hello",
+          "download": "plugins/ofmp.example.hello-1.0.0.zip",
+          "sha256": "64 位小写十六进制 SHA-256（可选，强烈推荐）"
+        }
+      ]
+    }
+
+- schemaVersion 必须为 1；name 为 1–100 个字符；plugins 必须是数组。
+- 每个条目必须提供 id、name、version、download；可选 description、author、homepage、sha256。id、name、version 的规则与清单相同，download 最长 2048 个字符，sha256 必须是 64 位十六进制字符串。
+- 非法条目会被跳过，并在商店中显示警告；重复的 id 条目全部标记为不可安装。
+- download 可以是相对于 catalog.json 地址的相对路径，也可以是绝对 URL（最终必须为 http/https）。内置示例源中的 download 必须是示例商店目录内的安全相对路径。
+- 条目下载上下载包的最大体积均为 16 MB，请求超时约 20 秒。提供 sha256 时，宿主安装前会核对压缩包的 SHA-256；不匹配会拒绝安装。
+
+## 插件压缩包（ZIP）
+
+商店中的插件包必须是 ZIP，且结构符合以下规则：
+
+- plugin.json 必须位于压缩包**根目录**；不要把整个插件文件夹作为压缩包的顶层目录打进包里。
+- 压缩包内可以包含入口脚本、样式和其他相对路径文件；全部文件会被解压到同一个插件目录。
+- 仅支持不加密的 stored 或 deflate 压缩；不支持 ZIP64 和加密条目。
+- 压缩包（压缩后）与解压后总大小均不得超过 16 MB，文件数不超过 200。
+- 拒绝绝对路径、盘符、反斜杠、空路径段、. 与 .. 段、重复条目，以及任何以点开头的文件或文件夹（例如 .git、.env）。拒绝符号链接类文件。
+- 解压先落在 Local-plugin 内的临时暂存目录，清单校验与 id/version 一致性验证成功后才替换正式插件目录；失败不会留下半安装状态。
+- 入口脚本和样式的存在性及大小限制与本地插件相同；压缩包中清单的 id 和 version 必须分别与商店条目的 id 和 version 完全一致，否则拒绝安装。
+
+在仓库中构建内置示例源：
+
+    npm run build:plugin-store
+
+该命令读取 plugin-examples/ 下的插件文件夹，重新生成 assets/plugin-store/plugins/*.zip 与 assets/plugin-store/catalog.json（包含每个 zip 的 sha256）。assets/ 在打包白名单中，因此内置商店随打包程序分发；Local-plugin、plugin-examples 和 docs 不在桌面打包白名单中，需要随插件包单独分发。
+
+## 安装与更新行为
+
+在“插件商店”点击安装按钮后：
+
+1. 宿主读取当前插件源；内置源从 assets/plugin-store 读取归档，在线源从 catalog.json 解析 download 地址并下载，带有 sha256 的条目会核对摘要。
+2. 解析 ZIP、检查路径安全与大小限制，写入 Local-plugin 下的隐藏暂存目录。
+3. 校验清单、入口、样式以及 id/version 与商店条目一致。
+4. 查找 Local-plugin 中同 id 的合法插件：存在则复用原文件夹名并替换其内容（整体重命名，失败时恢复旧目录）；不存在则为新插件创建文件夹，优先使用 id，重名时使用 id-2、id-3……；Windows 保留设备名会追加 -plugin。
+5. 新安装的插件会被启用；更新已有插件保持原来的启用/禁用状态。安装完成后重新扫描并同步运行状态，已运行的插件会被替换为新版本。
+6. 如果 Local-plugin 中已经存在同 id 的损坏插件目录，或多个合法目录使用同一 id，安装会拒绝并提示先手动修复/删除，不会自动覆盖未知内容。
+
+当前市场界面不提供卸载按钮。要移除插件，可在关闭 OFMP 后删除 Local-plugin 中对应的插件文件夹；插件私有存储数据不会自动清除。
+
+## 信任模型与安全边界
+
+- 插件与编辑器运行在同一渲染进程、同一主世界，**不是沙箱程序**。插件脚本可以读取和修改页面 DOM、样式与页面可见数据，其能力范围与编辑器自身代码相同。请只安装和运行可信来源的插件。
+- 插件代码在 contextIsolation 开启、nodeIntegration 关闭的渲染器环境中执行，只能使用 ofmp 提供的宿主 API 和页面标准浏览能力，没有 Node.js 的 require 或任意文件系统访问接口。文件、剪贴板和持久化都通过受控的 preload/IPC 桥接完成。
+- 宿主会校验清单位置、相对路径、符号链接、ZIP 结构、大小和数量限制；这些校验防止路径逃逸和资源滥用，不等同于代码签名或恶意代码防护。sha256 只能校验压缩包与目录清单的一致性：目录清单本身若来自不受信任的服务器，摘要也由该服务器提供，不能验证发布者身份。
+- 自定义源没有审核机制。页面 CSP 仍适用于渲染页面，插件不应依赖外部脚本加载；资源应随插件目录一起分发。
+- 插件加载失败或命令出错不会让市场界面失去响应：错误会显示在市场卡片（状态“加载失败”）或通知中，并写入开发者工具控制台。禁用插件会撤销命令和 manifest 样式，但不会撤销插件已经造成的 DOM 改动。
+
+## 常见问题
+
+**插件没有被检测到。** 确认目录是 Local-plugin 的直接子文件夹且根目录有 plugin.json；文件夹名不要以点开头；检查市场卡片中的“不可用”原因，修正后点“重新扫描”。
+
+**显示“不可用”。** 根据卡片里的错误信息修复 plugin.json：常见原因是 id 格式不符合（必须以小写字母或数字开头和结尾、至少 2 个字符）、version 不是 x.y.z、apiVersion 不是 1、main 路径不存在或不是 .js、样式文件缺失、文件超过大小上限。
+
+**显示“加载失败”。** 入口脚本执行时抛出了错误。常见原因是顶层使用了 import/export、语法错误、访问了不存在的 DOM 元素或 ofmp 方法。查看开发者工具控制台中的 “OFMP plugin "<id>" failed to load” 日志，修正后提升 version 或取消/重新启用插件。
+
+**修改代码后没有变化。** 再次扫描不会重新运行目录名和 version 都没变的活跃插件。提升 manifest 中的 version，或者在插件卡片中先关闭再打开启用开关，或者重启应用。
+
+**插件重复。** Local-plugin 中多个文件夹的 id 相同。所有同 id 插件都会显示为不可用；删除多余文件夹后重新扫描。
+
+**插件商店无法加载。** 检查自定义源的 URL 是否为有效的 http/https 地址、服务器是否返回 catalog.json；检查错误提示是网络超时、HTTP 状态错误、catalog.json 格式问题还是摘要/压缩包校验失败。留空源输入框并点击“恢复内置源”可回到随程序分发的示例源。
+
+**在 Android 或浏览器中看不到可用插件。** 插件运行依赖桌面版 Electron 的受控桥接；Android 和普通网页环境不支持运行插件。
+
+**需要示例代码。** 参考 plugin-examples/ofmp.sample.hello/index.js（最小命令插件）与 plugin-examples/ofmp.sample.stats/index.js（多命令、样式、项目读取、剪贴板和异步命令）。

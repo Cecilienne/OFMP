@@ -1,0 +1,3737 @@
+{
+  "point": {
+    "x": 14820,
+    "y": 9050
+  },
+  "rings": [
+    [
+      {
+        "x": 14792.186500258349,
+        "y": 8851.880547171251
+      },
+      {
+        "x": 14808.644500258348,
+        "y": 8855.12854717125
+      },
+      {
+        "x": 14844.014500258349,
+        "y": 8865.92854717125
+      },
+      {
+        "x": 14859.501500258348,
+        "y": 8872.44054717125
+      },
+      {
+        "x": 14887.393500258348,
+        "y": 8887.24754717125
+      },
+      {
+        "x": 14878.53550025835,
+        "y": 8902.61654717125
+      },
+      {
+        "x": 14878.39250025835,
+        "y": 8902.942547171251
+      },
+      {
+        "x": 14878.324500258348,
+        "y": 8903.06054717125
+      },
+      {
+        "x": 14871.541500258349,
+        "y": 8921.14154717125
+      },
+      {
+        "x": 14778.135500258348,
+        "y": 9195.92954717125
+      },
+      {
+        "x": 14764.578500258349,
+        "y": 9235.81154717125
+      },
+      {
+        "x": 14729.177500258349,
+        "y": 9223.32154717125
+      },
+      {
+        "x": 14701.048500258348,
+        "y": 9213.397547171251
+      },
+      {
+        "x": 14701.029500258348,
+        "y": 9213.39354717125
+      },
+      {
+        "x": 14700.931500258348,
+        "y": 9213.35854717125
+      },
+      {
+        "x": 14677.046500258348,
+        "y": 9206.01654717125
+      },
+      {
+        "x": 14676.946500258347,
+        "y": 9205.99754717125
+      },
+      {
+        "x": 14676.905500258348,
+        "y": 9205.978547171251
+      },
+      {
+        "x": 14652.686500258349,
+        "y": 9199.81154717125
+      },
+      {
+        "x": 14652.585500258348,
+        "y": 9199.79254717125
+      },
+      {
+        "x": 14652.561500258349,
+        "y": 9199.782547171251
+      },
+      {
+        "x": 14634.196500258347,
+        "y": 9195.93654717125
+      },
+      {
+        "x": 14634.128500258348,
+        "y": 9195.92954717125
+      },
+      {
+        "x": 14634.089500258347,
+        "y": 9195.915547171251
+      },
+      {
+        "x": 14615.60650025835,
+        "y": 9192.74854717125
+      },
+      {
+        "x": 14615.511500258348,
+        "y": 9192.737547171251
+      },
+      {
+        "x": 14615.496500258349,
+        "y": 9192.73254717125
+      },
+      {
+        "x": 14596.921500258348,
+        "y": 9190.245547171251
+      },
+      {
+        "x": 14596.867500258348,
+        "y": 9190.24454717125
+      },
+      {
+        "x": 14596.831500258348,
+        "y": 9190.23354717125
+      },
+      {
+        "x": 14577.861500258348,
+        "y": 9188.27854717125
+      },
+      {
+        "x": 14580.227500258348,
+        "y": 9167.531547171251
+      },
+      {
+        "x": 14580.226500258348,
+        "y": 9167.496547171251
+      },
+      {
+        "x": 14580.234500258348,
+        "y": 9167.46254717125
+      },
+      {
+        "x": 14609.704500258349,
+        "y": 8872.43854717125
+      },
+      {
+        "x": 14613.055500258348,
+        "y": 8847.04854717125
+      },
+      {
+        "x": 14618.144500258348,
+        "y": 8841.058547171251
+      },
+      {
+        "x": 14625.643500258348,
+        "y": 8835.74854717125
+      },
+      {
+        "x": 14631.398500258349,
+        "y": 8833.38554717125
+      },
+      {
+        "x": 14792.186500258349,
+        "y": 8851.880547171251
+      }
+    ]
+  ],
+  "roads": [
+    {
+      "id": "57234fba-2737-4b0b-bd89-cb683666b5ce:part:0:segment:1437",
+      "sourceId": "57234fba-2737-4b0b-bd89-cb683666b5ce",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14914.666792661304,
+          "y": 8896.846504752604
+        },
+        {
+          "x": 14958.49050509621,
+          "y": 8922.354270486332
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "a52646d6-5934-47db-9c99-27f9952d7e26:part:0:segment:1697",
+      "sourceId": "a52646d6-5934-47db-9c99-27f9952d7e26",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14914.666792661304,
+          "y": 8896.846504752604
+        },
+        {
+          "x": 14958.49050509621,
+          "y": 8922.354270486332
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0:part:0:segment:729",
+      "sourceId": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14920.142864151683,
+          "y": 8887.306218750302
+        },
+        {
+          "x": 14964.081653491308,
+          "y": 8912.880965453096
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c:part:0:segment:1403",
+      "sourceId": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14920.142864151683,
+          "y": 8887.306218750302
+        },
+        {
+          "x": 14964.081653491308,
+          "y": 8912.880965453096
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "22759cf3-1cd4-42de-92a6-6a153f4e2831:part:0:segment:1288",
+      "sourceId": "22759cf3-1cd4-42de-92a6-6a153f4e2831",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14831.562500732185,
+          "y": 9263.621228980783
+        },
+        {
+          "x": 14873.953772949972,
+          "y": 9280.243408543167
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "bd7982d9-6875-4a80-97e5-88f11291e06f:part:0:segment:1758",
+      "sourceId": "bd7982d9-6875-4a80-97e5-88f11291e06f",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14831.562500732185,
+          "y": 9263.621228980783
+        },
+        {
+          "x": 14873.953772949972,
+          "y": 9280.243408543167
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae:part:0:segment:1345",
+      "sourceId": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14800.71232167184,
+          "y": 9259.496251949025
+        },
+        {
+          "x": 14829.052510562427,
+          "y": 9270.155930574894
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "22759cf3-1cd4-42de-92a6-6a153f4e2831:part:0:segment:1287",
+      "sourceId": "22759cf3-1cd4-42de-92a6-6a153f4e2831",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14803.138314096672,
+          "y": 9252.92995603599
+        },
+        {
+          "x": 14831.562500732185,
+          "y": 9263.621228980783
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "bd7982d9-6875-4a80-97e5-88f11291e06f:part:0:segment:1757",
+      "sourceId": "bd7982d9-6875-4a80-97e5-88f11291e06f",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14803.138314096672,
+          "y": 9252.92995603599
+        },
+        {
+          "x": 14831.562500732185,
+          "y": 9263.621228980783
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0:part:0:segment:151",
+      "sourceId": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14829.052510562427,
+          "y": 9270.155930574894
+        },
+        {
+          "x": 14871.353030382834,
+          "y": 9286.742524919708
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae:part:0:segment:1346",
+      "sourceId": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14829.052510562427,
+          "y": 9270.155930574894
+        },
+        {
+          "x": 14871.353030382834,
+          "y": 9286.742524919708
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0:part:0:segment:149",
+      "sourceId": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14767.490025471929,
+          "y": 9247.442587163227
+        },
+        {
+          "x": 14800.71232167184,
+          "y": 9259.496251949025
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae:part:0:segment:1344",
+      "sourceId": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14770.803811889908,
+          "y": 9248.56900598189
+        },
+        {
+          "x": 14800.71232167184,
+          "y": 9259.496251949025
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "22759cf3-1cd4-42de-92a6-6a153f4e2831:part:0:segment:1286",
+      "sourceId": "22759cf3-1cd4-42de-92a6-6a153f4e2831",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14773.974390493806,
+          "y": 9242.348744044131
+        },
+        {
+          "x": 14803.138314096672,
+          "y": 9252.92995603599
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "bd7982d9-6875-4a80-97e5-88f11291e06f:part:0:segment:1756",
+      "sourceId": "bd7982d9-6875-4a80-97e5-88f11291e06f",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14773.974390493806,
+          "y": 9242.348744044131
+        },
+        {
+          "x": 14803.138314096672,
+          "y": 9252.92995603599
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0:part:0:segment:150",
+      "sourceId": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14800.71232167184,
+          "y": 9259.496251949025
+        },
+        {
+          "x": 14829.052510562427,
+          "y": 9270.155930574894
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "22759cf3-1cd4-42de-92a6-6a153f4e2831:part:0:segment:1284",
+      "sourceId": "22759cf3-1cd4-42de-92a6-6a153f4e2831",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14765.499092745282,
+          "y": 9239.317302195692
+        },
+        {
+          "x": 14769.848264740864,
+          "y": 9240.85170914953
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "bd7982d9-6875-4a80-97e5-88f11291e06f:part:0:segment:1754",
+      "sourceId": "bd7982d9-6875-4a80-97e5-88f11291e06f",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14765.499092745282,
+          "y": 9239.317302195692
+        },
+        {
+          "x": 14769.848264740864,
+          "y": 9240.85170914953
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae:part:0:segment:1343",
+      "sourceId": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14767.490025471929,
+          "y": 9247.442587163227
+        },
+        {
+          "x": 14770.803811889908,
+          "y": 9248.56900598189
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "22759cf3-1cd4-42de-92a6-6a153f4e2831:part:0:segment:1285",
+      "sourceId": "22759cf3-1cd4-42de-92a6-6a153f4e2831",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14769.848264740864,
+          "y": 9240.85170914953
+        },
+        {
+          "x": 14773.974390493806,
+          "y": 9242.348744044131
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "bd7982d9-6875-4a80-97e5-88f11291e06f:part:0:segment:1755",
+      "sourceId": "bd7982d9-6875-4a80-97e5-88f11291e06f",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14769.848264740864,
+          "y": 9240.85170914953
+        },
+        {
+          "x": 14773.974390493806,
+          "y": 9242.348744044131
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "bd719b80-d891-4e4e-b45a-10443b031d3b:part:0:segment:2030",
+      "sourceId": "bd719b80-d891-4e4e-b45a-10443b031d3b",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14757.075934053919,
+          "y": 9271.74632242976
+        },
+        {
+          "x": 14764.176239030214,
+          "y": 9246.316168316302
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "3bd7d4a1-9b60-41cb-be4c-0be1c73be11e:part:0:segment:2016",
+      "sourceId": "3bd7d4a1-9b60-41cb-be4c-0be1c73be11e",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14763.976103839377,
+          "y": 9273.061860059184
+        },
+        {
+          "x": 14770.803811889908,
+          "y": 9248.56900598189
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "2bd0eeab-32ce-4d99-815d-733f3e21aafc:part:0:segment:2047",
+      "sourceId": "2bd0eeab-32ce-4d99-815d-733f3e21aafc",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14693.153801585753,
+          "y": 9291.973289525477
+        },
+        {
+          "x": 14724.846019687306,
+          "y": 9232.414971819153
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "bd719b80-d891-4e4e-b45a-10443b031d3b:part:0:segment:2029",
+      "sourceId": "bd719b80-d891-4e4e-b45a-10443b031d3b",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14756.285665118205,
+          "y": 9279.25058597791
+        },
+        {
+          "x": 14757.075934053919,
+          "y": 9271.74632242976
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0:part:0:segment:148",
+      "sourceId": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14697.856798158155,
+          "y": 9222.875679182347
+        },
+        {
+          "x": 14767.490025471929,
+          "y": 9247.442587163227
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae:part:0:segment:1341",
+      "sourceId": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14724.846019687306,
+          "y": 9232.414971819153
+        },
+        {
+          "x": 14764.176239030214,
+          "y": 9246.316168316302
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "22759cf3-1cd4-42de-92a6-6a153f4e2831:part:0:segment:1283",
+      "sourceId": "22759cf3-1cd4-42de-92a6-6a153f4e2831",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14728.179350962371,
+          "y": 9226.150733624634
+        },
+        {
+          "x": 14765.499092745282,
+          "y": 9239.317302195692
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "bd7982d9-6875-4a80-97e5-88f11291e06f:part:0:segment:1753",
+      "sourceId": "bd7982d9-6875-4a80-97e5-88f11291e06f",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14728.179350962371,
+          "y": 9226.150733624634
+        },
+        {
+          "x": 14765.499092745282,
+          "y": 9239.317302195692
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae:part:0:segment:1342",
+      "sourceId": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14764.176239030214,
+          "y": 9246.316168316302
+        },
+        {
+          "x": 14767.490025471929,
+          "y": 9247.442587163227
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "bd7982d9-6875-4a80-97e5-88f11291e06f:part:0:segment:1751",
+      "sourceId": "bd7982d9-6875-4a80-97e5-88f11291e06f",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14676.165430212328,
+          "y": 9208.88480122598
+        },
+        {
+          "x": 14700.0505531329,
+          "y": 9216.226770388297
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae:part:0:segment:1340",
+      "sourceId": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14697.856798158155,
+          "y": 9222.875679182347
+        },
+        {
+          "x": 14724.846019687306,
+          "y": 9232.414971819153
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "22759cf3-1cd4-42de-92a6-6a153f4e2831:part:0:segment:1282",
+      "sourceId": "22759cf3-1cd4-42de-92a6-6a153f4e2831",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14700.0505531329,
+          "y": 9216.226770388297
+        },
+        {
+          "x": 14728.179350962371,
+          "y": 9226.150733624634
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "bd7982d9-6875-4a80-97e5-88f11291e06f:part:0:segment:1752",
+      "sourceId": "bd7982d9-6875-4a80-97e5-88f11291e06f",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14700.0505531329,
+          "y": 9216.226770388297
+        },
+        {
+          "x": 14728.179350962371,
+          "y": 9226.150733624634
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "2bd0eeab-32ce-4d99-815d-733f3e21aafc:part:0:segment:2048",
+      "sourceId": "2bd0eeab-32ce-4d99-815d-733f3e21aafc",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14724.846019687306,
+          "y": 9232.414971819153
+        },
+        {
+          "x": 14728.179350962371,
+          "y": 9226.150733624634
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0:part:0:segment:147",
+      "sourceId": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14674.272316661263,
+          "y": 9215.626123195754
+        },
+        {
+          "x": 14697.856798158155,
+          "y": 9222.875679182347
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae:part:0:segment:1339",
+      "sourceId": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14674.272316661263,
+          "y": 9215.626123195754
+        },
+        {
+          "x": 14697.856798158155,
+          "y": 9222.875679182347
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0:part:0:segment:145",
+      "sourceId": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14632.272991603817,
+          "y": 9205.749794706031
+        },
+        {
+          "x": 14650.364996345159,
+          "y": 9209.538835234363
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae:part:0:segment:1337",
+      "sourceId": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14632.272991603817,
+          "y": 9205.749794706031
+        },
+        {
+          "x": 14650.364996345159,
+          "y": 9209.538835234363
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "22759cf3-1cd4-42de-92a6-6a153f4e2831:part:0:segment:1281",
+      "sourceId": "22759cf3-1cd4-42de-92a6-6a153f4e2831",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14676.165430212328,
+          "y": 9208.88480122598
+        },
+        {
+          "x": 14700.0505531329,
+          "y": 9216.226770388297
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0:part:0:segment:146",
+      "sourceId": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14650.364996345159,
+          "y": 9209.538835234363
+        },
+        {
+          "x": 14674.272316661263,
+          "y": 9215.626123195754
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae:part:0:segment:1338",
+      "sourceId": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14650.364996345159,
+          "y": 9209.538835234363
+        },
+        {
+          "x": 14674.272316661263,
+          "y": 9215.626123195754
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "bd7982d9-6875-4a80-97e5-88f11291e06f:part:0:segment:1748",
+      "sourceId": "bd7982d9-6875-4a80-97e5-88f11291e06f",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14615.099059185772,
+          "y": 9195.7050900566
+        },
+        {
+          "x": 14633.581976962205,
+          "y": 9198.872069424282
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "22759cf3-1cd4-42de-92a6-6a153f4e2831:part:0:segment:1279",
+      "sourceId": "22759cf3-1cd4-42de-92a6-6a153f4e2831",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14633.581976962205,
+          "y": 9198.872069424282
+        },
+        {
+          "x": 14651.946784746999,
+          "y": 9202.718243576148
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "bd7982d9-6875-4a80-97e5-88f11291e06f:part:0:segment:1749",
+      "sourceId": "bd7982d9-6875-4a80-97e5-88f11291e06f",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14633.581976962205,
+          "y": 9198.872069424282
+        },
+        {
+          "x": 14651.946784746999,
+          "y": 9202.718243576148
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "22759cf3-1cd4-42de-92a6-6a153f4e2831:part:0:segment:1280",
+      "sourceId": "22759cf3-1cd4-42de-92a6-6a153f4e2831",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14651.946784746999,
+          "y": 9202.718243576148
+        },
+        {
+          "x": 14676.165430212328,
+          "y": 9208.88480122598
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "bd7982d9-6875-4a80-97e5-88f11291e06f:part:0:segment:1750",
+      "sourceId": "bd7982d9-6875-4a80-97e5-88f11291e06f",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14651.946784746999,
+          "y": 9202.718243576148
+        },
+        {
+          "x": 14676.165430212328,
+          "y": 9208.88480122598
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "22759cf3-1cd4-42de-92a6-6a153f4e2831:part:0:segment:1277",
+      "sourceId": "22759cf3-1cd4-42de-92a6-6a153f4e2831",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14596.523661856021,
+          "y": 9193.218286423311
+        },
+        {
+          "x": 14615.099059185772,
+          "y": 9195.7050900566
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "bd7982d9-6875-4a80-97e5-88f11291e06f:part:0:segment:1747",
+      "sourceId": "bd7982d9-6875-4a80-97e5-88f11291e06f",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14596.523661856021,
+          "y": 9193.218286423311
+        },
+        {
+          "x": 14615.099059185772,
+          "y": 9195.7050900566
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0:part:0:segment:144",
+      "sourceId": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14614.04318446489,
+          "y": 9202.626184906749
+        },
+        {
+          "x": 14632.272991603817,
+          "y": 9205.749794706031
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae:part:0:segment:1336",
+      "sourceId": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14614.04318446489,
+          "y": 9202.626184906749
+        },
+        {
+          "x": 14632.272991603817,
+          "y": 9205.749794706031
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "22759cf3-1cd4-42de-92a6-6a153f4e2831:part:0:segment:1278",
+      "sourceId": "22759cf3-1cd4-42de-92a6-6a153f4e2831",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14615.099059185772,
+          "y": 9195.7050900566
+        },
+        {
+          "x": 14633.581976962205,
+          "y": 9198.872069424282
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "05bb3964-2074-4502-bf0e-e32384593af5:part:0:segment:907",
+      "sourceId": "05bb3964-2074-4502-bf0e-e32384593af5",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14543.361358126427,
+          "y": 9258.016780191172
+        },
+        {
+          "x": 14549.92225878007,
+          "y": 9240.126768346858
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76:part:0:segment:847",
+      "sourceId": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14551.658038140993,
+          "y": 9266.720596682773
+        },
+        {
+          "x": 14558.78504555617,
+          "y": 9248.25341164809
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "05bb3964-2074-4502-bf0e-e32384593af5:part:0:segment:906",
+      "sourceId": "05bb3964-2074-4502-bf0e-e32384593af5",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14535.61315498267,
+          "y": 9275.425493216928
+        },
+        {
+          "x": 14543.361358126427,
+          "y": 9258.016780191172
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76:part:0:segment:846",
+      "sourceId": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14543.306224201622,
+          "y": 9284.667138458757
+        },
+        {
+          "x": 14551.658038140993,
+          "y": 9266.720596682773
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76:part:0:segment:850",
+      "sourceId": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14567.11012071703,
+          "y": 9219.759587943545
+        },
+        {
+          "x": 14570.184948510841,
+          "y": 9205.234203164347
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "05bb3964-2074-4502-bf0e-e32384593af5:part:0:segment:909",
+      "sourceId": "05bb3964-2074-4502-bf0e-e32384593af5",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14554.045720352196,
+          "y": 9226.441983575904
+        },
+        {
+          "x": 14557.474042477235,
+          "y": 9212.566722246163
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76:part:0:segment:849",
+      "sourceId": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14563.306929067721,
+          "y": 9234.11149033393
+        },
+        {
+          "x": 14567.11012071703,
+          "y": 9219.759587943545
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "05bb3964-2074-4502-bf0e-e32384593af5:part:0:segment:908",
+      "sourceId": "05bb3964-2074-4502-bf0e-e32384593af5",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14549.92225878007,
+          "y": 9240.126768346858
+        },
+        {
+          "x": 14554.045720352196,
+          "y": 9226.441983575904
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76:part:0:segment:848",
+      "sourceId": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14558.78504555617,
+          "y": 9248.25341164809
+        },
+        {
+          "x": 14563.306929067721,
+          "y": 9234.11149033393
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76:part:0:segment:852",
+      "sourceId": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14571.383922676547,
+          "y": 9197.663597058265
+        },
+        {
+          "x": 14572.480500258349,
+          "y": 9190.73954717125
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0:part:0:segment:142",
+      "sourceId": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14571.091343857543,
+          "y": 9197.633433529229
+        },
+        {
+          "x": 14595.700117452385,
+          "y": 9200.170484773793
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae:part:0:segment:1334",
+      "sourceId": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14571.383922676547,
+          "y": 9197.663597058265
+        },
+        {
+          "x": 14595.700117452385,
+          "y": 9200.170484773793
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0:part:0:segment:143",
+      "sourceId": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14595.700117452385,
+          "y": 9200.170484773793
+        },
+        {
+          "x": 14614.04318446489,
+          "y": 9202.626184906749
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae:part:0:segment:1335",
+      "sourceId": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14595.700117452385,
+          "y": 9200.170484773793
+        },
+        {
+          "x": 14614.04318446489,
+          "y": 9202.626184906749
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "05bb3964-2074-4502-bf0e-e32384593af5:part:0:segment:910",
+      "sourceId": "05bb3964-2074-4502-bf0e-e32384593af5",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14557.474042477235,
+          "y": 9212.566722246163
+        },
+        {
+          "x": 14560.476202156397,
+          "y": 9196.786693907357
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "05bb3964-2074-4502-bf0e-e32384593af5:part:0:segment:911",
+      "sourceId": "05bb3964-2074-4502-bf0e-e32384593af5",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14560.476202156397,
+          "y": 9196.786693907357
+        },
+        {
+          "x": 14561.522101021828,
+          "y": 9189.847887798564
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae:part:0:segment:1332",
+      "sourceId": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14560.476202156397,
+          "y": 9196.786693907357
+        },
+        {
+          "x": 14571.091343857543,
+          "y": 9197.633433529229
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76:part:0:segment:851",
+      "sourceId": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14570.184948510841,
+          "y": 9205.234203164347
+        },
+        {
+          "x": 14571.383922676547,
+          "y": 9197.663597058265
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae:part:0:segment:1333",
+      "sourceId": "248dfd3d-6b44-42ef-902e-e8e35e3f45ae",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14571.091343857543,
+          "y": 9197.633433529229
+        },
+        {
+          "x": 14571.383922676547,
+          "y": 9197.663597058265
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76:part:0:segment:854",
+      "sourceId": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14572.72346996487,
+          "y": 9189.205379049532
+        },
+        {
+          "x": 14575.259527728454,
+          "y": 9166.965293218362
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76:part:0:segment:853",
+      "sourceId": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14572.480500258349,
+          "y": 9190.73954717125
+        },
+        {
+          "x": 14572.72346996487,
+          "y": 9189.205379049532
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "22759cf3-1cd4-42de-92a6-6a153f4e2831:part:0:segment:1274",
+      "sourceId": "22759cf3-1cd4-42de-92a6-6a153f4e2831",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14561.522101021828,
+          "y": 9189.847887798564
+        },
+        {
+          "x": 14571.728661617492,
+          "y": 9190.662036069278
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "22759cf3-1cd4-42de-92a6-6a153f4e2831:part:0:segment:1275",
+      "sourceId": "22759cf3-1cd4-42de-92a6-6a153f4e2831",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14571.728661617492,
+          "y": 9190.662036069278
+        },
+        {
+          "x": 14572.480500258349,
+          "y": 9190.73954717125
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "bd7982d9-6875-4a80-97e5-88f11291e06f:part:0:segment:1746",
+      "sourceId": "bd7982d9-6875-4a80-97e5-88f11291e06f",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14571.728661617492,
+          "y": 9190.662036069278
+        },
+        {
+          "x": 14596.523661856021,
+          "y": 9193.218286423311
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "22759cf3-1cd4-42de-92a6-6a153f4e2831:part:0:segment:1276",
+      "sourceId": "22759cf3-1cd4-42de-92a6-6a153f4e2831",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14572.480500258349,
+          "y": 9190.73954717125
+        },
+        {
+          "x": 14596.523661856021,
+          "y": 9193.218286423311
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76:part:0:segment:855",
+      "sourceId": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14575.259527728454,
+          "y": 9166.965293218362
+        },
+        {
+          "x": 14604.73590380941,
+          "y": 8871.879430632154
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "05bb3964-2074-4502-bf0e-e32384593af5:part:0:segment:913",
+      "sourceId": "05bb3964-2074-4502-bf0e-e32384593af5",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14564.31575443817,
+          "y": 9165.85441335811
+        },
+        {
+          "x": 14592.459665119675,
+          "y": 8883.504101690267
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "eb6027b2-bc48-4a70-b652-7281a0ffb956:part:0:segment:1938",
+      "sourceId": "eb6027b2-bc48-4a70-b652-7281a0ffb956",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14764.176239030214,
+          "y": 9246.316168316302
+        },
+        {
+          "x": 14874.35083096429,
+          "y": 8922.195997591738
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "2f4a5fb7-9ff6-45a4-bb86-de830e182b51:part:0:segment:1933",
+      "sourceId": "2f4a5fb7-9ff6-45a4-bb86-de830e182b51",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14770.803811889908,
+          "y": 9248.56900598189
+        },
+        {
+          "x": 14880.943204651438,
+          "y": 8924.55238701478
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "05bb3964-2074-4502-bf0e-e32384593af5:part:0:segment:912",
+      "sourceId": "05bb3964-2074-4502-bf0e-e32384593af5",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14561.522101021828,
+          "y": 9189.847887798564
+        },
+        {
+          "x": 14564.31575443817,
+          "y": 9165.85441335811
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "a52646d6-5934-47db-9c99-27f9952d7e26:part:0:segment:1695",
+      "sourceId": "a52646d6-5934-47db-9c99-27f9952d7e26",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14895.587176469942,
+          "y": 8886.047619622539
+        },
+        {
+          "x": 14898.717915878118,
+          "y": 8887.710996955904
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "2f4a5fb7-9ff6-45a4-bb86-de830e182b51:part:0:segment:1936",
+      "sourceId": "2f4a5fb7-9ff6-45a4-bb86-de830e182b51",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14899.344932580952,
+          "y": 8888.539411277477
+        },
+        {
+          "x": 14898.717915878118,
+          "y": 8887.710996955904
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "2f4a5fb7-9ff6-45a4-bb86-de830e182b51:part:0:segment:1937",
+      "sourceId": "2f4a5fb7-9ff6-45a4-bb86-de830e182b51",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14898.717915878118,
+          "y": 8887.710996955904
+        },
+        {
+          "x": 14899.612412851884,
+          "y": 8888.18624762258
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "57234fba-2737-4b0b-bd89-cb683666b5ce:part:0:segment:1436",
+      "sourceId": "57234fba-2737-4b0b-bd89-cb683666b5ce",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14898.717915878118,
+          "y": 8887.710996955904
+        },
+        {
+          "x": 14914.666792661304,
+          "y": 8896.846504752604
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "a52646d6-5934-47db-9c99-27f9952d7e26:part:0:segment:1696",
+      "sourceId": "a52646d6-5934-47db-9c99-27f9952d7e26",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14898.717915878118,
+          "y": 8887.710996955904
+        },
+        {
+          "x": 14914.666792661304,
+          "y": 8896.846504752604
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "eb6027b2-bc48-4a70-b652-7281a0ffb956:part:0:segment:1939",
+      "sourceId": "eb6027b2-bc48-4a70-b652-7281a0ffb956",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14874.35083096429,
+          "y": 8922.195997591738
+        },
+        {
+          "x": 14881.134176398902,
+          "y": 8904.114854217953
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "2f4a5fb7-9ff6-45a4-bb86-de830e182b51:part:0:segment:1934",
+      "sourceId": "2f4a5fb7-9ff6-45a4-bb86-de830e182b51",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14880.943204651438,
+          "y": 8924.55238701478
+        },
+        {
+          "x": 14887.48612645743,
+          "y": 8907.112097647541
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "eb6027b2-bc48-4a70-b652-7281a0ffb956:part:0:segment:1940",
+      "sourceId": "eb6027b2-bc48-4a70-b652-7281a0ffb956",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14881.134176398902,
+          "y": 8904.114854217953
+        },
+        {
+          "x": 14892.49241138367,
+          "y": 8884.408097087748
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "2f4a5fb7-9ff6-45a4-bb86-de830e182b51:part:0:segment:1935",
+      "sourceId": "2f4a5fb7-9ff6-45a4-bb86-de830e182b51",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14887.48612645743,
+          "y": 8907.112097647541
+        },
+        {
+          "x": 14899.344932580952,
+          "y": 8888.539411277477
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "57234fba-2737-4b0b-bd89-cb683666b5ce:part:0:segment:1435",
+      "sourceId": "57234fba-2737-4b0b-bd89-cb683666b5ce",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14892.49241138367,
+          "y": 8884.408097087748
+        },
+        {
+          "x": 14898.717915878118,
+          "y": 8887.710996955904
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "99314e9f-82fc-490e-9831-1a4ce9da2d92:part:0:segment:1922",
+      "sourceId": "99314e9f-82fc-490e-9831-1a4ce9da2d92",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14892.49241138367,
+          "y": 8884.408097087748
+        },
+        {
+          "x": 14892.664477272485,
+          "y": 8884.109559446484
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "a52646d6-5934-47db-9c99-27f9952d7e26:part:0:segment:1694",
+      "sourceId": "a52646d6-5934-47db-9c99-27f9952d7e26",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14892.49241138367,
+          "y": 8884.408097087748
+        },
+        {
+          "x": 14895.587176469942,
+          "y": 8886.047619622539
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0:part:0:segment:728",
+      "sourceId": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14882.97710241414,
+          "y": 8866.270743625973
+        },
+        {
+          "x": 14920.142864151683,
+          "y": 8887.306218750302
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c:part:0:segment:1401",
+      "sourceId": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14898.33664901221,
+          "y": 8874.964104000672
+        },
+        {
+          "x": 14906.239089766546,
+          "y": 8879.436811894653
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c:part:0:segment:1402",
+      "sourceId": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14906.239089766546,
+          "y": 8879.436811894653
+        },
+        {
+          "x": 14920.142864151683,
+          "y": 8887.306218750302
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0:part:0:segment:727",
+      "sourceId": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14866.167264147072,
+          "y": 8857.885519805197
+        },
+        {
+          "x": 14882.97710241414,
+          "y": 8866.270743625973
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c:part:0:segment:1399",
+      "sourceId": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14866.167264147072,
+          "y": 8857.885519805197
+        },
+        {
+          "x": 14882.97710241414,
+          "y": 8866.270743625973
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "57234fba-2737-4b0b-bd89-cb683666b5ce:part:0:segment:1434",
+      "sourceId": "57234fba-2737-4b0b-bd89-cb683666b5ce",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14877.809385547642,
+          "y": 8875.985555474563
+        },
+        {
+          "x": 14892.49241138367,
+          "y": 8884.408097087748
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "a52646d6-5934-47db-9c99-27f9952d7e26:part:0:segment:1693",
+      "sourceId": "a52646d6-5934-47db-9c99-27f9952d7e26",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14877.809385547642,
+          "y": 8875.985555474563
+        },
+        {
+          "x": 14892.49241138367,
+          "y": 8884.408097087748
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c:part:0:segment:1400",
+      "sourceId": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14882.97710241414,
+          "y": 8866.270743625973
+        },
+        {
+          "x": 14898.33664901221,
+          "y": 8874.964104000672
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "a52646d6-5934-47db-9c99-27f9952d7e26:part:0:segment:1690",
+      "sourceId": "a52646d6-5934-47db-9c99-27f9952d7e26",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14829.649903087122,
+          "y": 8855.641324512455
+        },
+        {
+          "x": 14845.80062579967,
+          "y": 8861.255126953947
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "57234fba-2737-4b0b-bd89-cb683666b5ce:part:0:segment:1432",
+      "sourceId": "57234fba-2737-4b0b-bd89-cb683666b5ce",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14845.80062579967,
+          "y": 8861.255126953947
+        },
+        {
+          "x": 14861.575688858353,
+          "y": 8867.88772740414
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "a52646d6-5934-47db-9c99-27f9952d7e26:part:0:segment:1691",
+      "sourceId": "a52646d6-5934-47db-9c99-27f9952d7e26",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14845.80062579967,
+          "y": 8861.255126953947
+        },
+        {
+          "x": 14861.575688858353,
+          "y": 8867.88772740414
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "57234fba-2737-4b0b-bd89-cb683666b5ce:part:0:segment:1433",
+      "sourceId": "57234fba-2737-4b0b-bd89-cb683666b5ce",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14861.575688858353,
+          "y": 8867.88772740414
+        },
+        {
+          "x": 14877.809385547642,
+          "y": 8875.985555474563
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "a52646d6-5934-47db-9c99-27f9952d7e26:part:0:segment:1692",
+      "sourceId": "a52646d6-5934-47db-9c99-27f9952d7e26",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14861.575688858353,
+          "y": 8867.88772740414
+        },
+        {
+          "x": 14877.809385547642,
+          "y": 8875.985555474563
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "05bb3964-2074-4502-bf0e-e32384593af5:part:0:segment:914",
+      "sourceId": "05bb3964-2074-4502-bf0e-e32384593af5",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14592.459665119675,
+          "y": 8883.504101690267
+        },
+        {
+          "x": 14594.983259569533,
+          "y": 8860.591654969921
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4:part:0:segment:1623",
+      "sourceId": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14595.24916285587,
+          "y": 8856.679266026635
+        },
+        {
+          "x": 14594.983259569533,
+          "y": 8860.591654969921
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76:part:0:segment:856",
+      "sourceId": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14604.73590380941,
+          "y": 8871.879430632154
+        },
+        {
+          "x": 14605.996378802627,
+          "y": 8861.696131837185
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4:part:0:segment:1632",
+      "sourceId": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14605.996378802627,
+          "y": 8861.696131837185
+        },
+        {
+          "x": 14606.671140523182,
+          "y": 8857.923436048712
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "57234fba-2737-4b0b-bd89-cb683666b5ce:part:0:segment:1431",
+      "sourceId": "57234fba-2737-4b0b-bd89-cb683666b5ce",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14829.649903087122,
+          "y": 8855.641324512455
+        },
+        {
+          "x": 14845.80062579967,
+          "y": 8861.255126953947
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c:part:0:segment:1396",
+      "sourceId": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14812.300664091572,
+          "y": 8839.541864291272
+        },
+        {
+          "x": 14832.898488753634,
+          "y": 8845.12494067068
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0:part:0:segment:725",
+      "sourceId": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14832.898488753634,
+          "y": 8845.12494067068
+        },
+        {
+          "x": 14849.742068335769,
+          "y": 8850.979572061766
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c:part:0:segment:1397",
+      "sourceId": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14832.898488753634,
+          "y": 8845.12494067068
+        },
+        {
+          "x": 14849.742068335769,
+          "y": 8850.979572061766
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0:part:0:segment:726",
+      "sourceId": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14849.742068335769,
+          "y": 8850.979572061766
+        },
+        {
+          "x": 14866.167264147072,
+          "y": 8857.885519805197
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c:part:0:segment:1398",
+      "sourceId": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14849.742068335769,
+          "y": 8850.979572061766
+        },
+        {
+          "x": 14866.167264147072,
+          "y": 8857.885519805197
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0:part:0:segment:723",
+      "sourceId": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14794.8078107385,
+          "y": 8836.089416650642
+        },
+        {
+          "x": 14812.300664091572,
+          "y": 8839.541864291272
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c:part:0:segment:1395",
+      "sourceId": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14794.8078107385,
+          "y": 8836.089416650642
+        },
+        {
+          "x": 14812.300664091572,
+          "y": 8839.541864291272
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "57234fba-2737-4b0b-bd89-cb683666b5ce:part:0:segment:1430",
+      "sourceId": "57234fba-2737-4b0b-bd89-cb683666b5ce",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14809.793788572455,
+          "y": 8850.259289964999
+        },
+        {
+          "x": 14829.649903087122,
+          "y": 8855.641324512455
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "a52646d6-5934-47db-9c99-27f9952d7e26:part:0:segment:1689",
+      "sourceId": "a52646d6-5934-47db-9c99-27f9952d7e26",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14809.793788572455,
+          "y": 8850.259289964999
+        },
+        {
+          "x": 14829.649903087122,
+          "y": 8855.641324512455
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0:part:0:segment:724",
+      "sourceId": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14812.300664091572,
+          "y": 8839.541864291272
+        },
+        {
+          "x": 14832.898488753634,
+          "y": 8845.12494067068
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "a52646d6-5934-47db-9c99-27f9952d7e26:part:0:segment:1687",
+      "sourceId": "a52646d6-5934-47db-9c99-27f9952d7e26",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14769.498136096327,
+          "y": 8843.824994562086
+        },
+        {
+          "x": 14793.01707419294,
+          "y": 8846.948181890863
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0:part:0:segment:722",
+      "sourceId": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14770.835871471007,
+          "y": 8832.906073225064
+        },
+        {
+          "x": 14794.8078107385,
+          "y": 8836.089416650642
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c:part:0:segment:1394",
+      "sourceId": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14770.835871471007,
+          "y": 8832.906073225064
+        },
+        {
+          "x": 14794.8078107385,
+          "y": 8836.089416650642
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "57234fba-2737-4b0b-bd89-cb683666b5ce:part:0:segment:1429",
+      "sourceId": "57234fba-2737-4b0b-bd89-cb683666b5ce",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14793.01707419294,
+          "y": 8846.948181890863
+        },
+        {
+          "x": 14809.793788572455,
+          "y": 8850.259289964999
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "a52646d6-5934-47db-9c99-27f9952d7e26:part:0:segment:1688",
+      "sourceId": "a52646d6-5934-47db-9c99-27f9952d7e26",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14793.01707419294,
+          "y": 8846.948181890863
+        },
+        {
+          "x": 14809.793788572455,
+          "y": 8850.259289964999
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "57234fba-2737-4b0b-bd89-cb683666b5ce:part:0:segment:1426",
+      "sourceId": "57234fba-2737-4b0b-bd89-cb683666b5ce",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14634.788998253098,
+          "y": 8828.702337303825
+        },
+        {
+          "x": 14647.38933618621,
+          "y": 8830.116870831034
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4:part:0:segment:1642",
+      "sourceId": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14639.674250225688,
+          "y": 8830.027917126139
+        },
+        {
+          "x": 14647.38933618621,
+          "y": 8830.116870831034
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "a52646d6-5934-47db-9c99-27f9952d7e26:part:0:segment:1686",
+      "sourceId": "a52646d6-5934-47db-9c99-27f9952d7e26",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14634.788998253098,
+          "y": 8828.702337303825
+        },
+        {
+          "x": 14769.498136096327,
+          "y": 8843.824994562086
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "57234fba-2737-4b0b-bd89-cb683666b5ce:part:0:segment:1427",
+      "sourceId": "57234fba-2737-4b0b-bd89-cb683666b5ce",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14647.38933618621,
+          "y": 8830.116870831034
+        },
+        {
+          "x": 14769.498136096327,
+          "y": 8843.824994562086
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "57234fba-2737-4b0b-bd89-cb683666b5ce:part:0:segment:1428",
+      "sourceId": "57234fba-2737-4b0b-bd89-cb683666b5ce",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14769.498136096327,
+          "y": 8843.824994562086
+        },
+        {
+          "x": 14793.01707419294,
+          "y": 8846.948181890863
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4:part:0:segment:1637",
+      "sourceId": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14614.455859103942,
+          "y": 8842.713229277686
+        },
+        {
+          "x": 14617.121411413393,
+          "y": 8839.959437750089
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4:part:0:segment:1638",
+      "sourceId": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14617.121411413393,
+          "y": 8839.959437750089
+        },
+        {
+          "x": 14620.067433742866,
+          "y": 8837.508011771984
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4:part:0:segment:1639",
+      "sourceId": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14620.067433742866,
+          "y": 8837.508011771984
+        },
+        {
+          "x": 14624.958431801453,
+          "y": 8834.407499272644
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4:part:0:segment:1640",
+      "sourceId": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14624.958431801453,
+          "y": 8834.407499272644
+        },
+        {
+          "x": 14632.0960447454,
+          "y": 8831.477491490701
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4:part:0:segment:1641",
+      "sourceId": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14632.0960447454,
+          "y": 8831.477491490701
+        },
+        {
+          "x": 14639.674250225688,
+          "y": 8830.027917126139
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76:part:0:segment:858",
+      "sourceId": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14607.083160011607,
+          "y": 8852.91609428361
+        },
+        {
+          "x": 14608.909075772814,
+          "y": 8841.164712639255
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4:part:0:segment:1634",
+      "sourceId": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14607.747382914842,
+          "y": 8854.245088701564
+        },
+        {
+          "x": 14610.086024201915,
+          "y": 8848.99722499211
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76:part:0:segment:859",
+      "sourceId": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14608.909075772814,
+          "y": 8841.164712639255
+        },
+        {
+          "x": 14610.924850235362,
+          "y": 8830.257594077022
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4:part:0:segment:1635",
+      "sourceId": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14610.086024201915,
+          "y": 8848.99722499211
+        },
+        {
+          "x": 14612.10164302113,
+          "y": 8845.737498367453
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4:part:0:segment:1636",
+      "sourceId": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14612.10164302113,
+          "y": 8845.737498367453
+        },
+        {
+          "x": 14614.455859103942,
+          "y": 8842.713229277686
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4:part:0:segment:1621",
+      "sourceId": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14594.04890251534,
+          "y": 8846.975185767446
+        },
+        {
+          "x": 14595.087498299255,
+          "y": 8852.761185326552
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "05bb3964-2074-4502-bf0e-e32384593af5:part:0:segment:915",
+      "sourceId": "05bb3964-2074-4502-bf0e-e32384593af5",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14594.983259569533,
+          "y": 8860.591654969921
+        },
+        {
+          "x": 14597.146354122782,
+          "y": 8844.94228749764
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4:part:0:segment:1622",
+      "sourceId": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14595.087498299255,
+          "y": 8852.761185326552
+        },
+        {
+          "x": 14595.24916285587,
+          "y": 8856.679266026635
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4:part:0:segment:1633",
+      "sourceId": "1bbfdc57-8072-4ffc-ae42-37e3e194e2f4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14606.671140523182,
+          "y": 8857.923436048712
+        },
+        {
+          "x": 14607.747382914842,
+          "y": 8854.245088701564
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76:part:0:segment:857",
+      "sourceId": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14605.996378802627,
+          "y": 8861.696131837185
+        },
+        {
+          "x": 14607.083160011607,
+          "y": 8852.91609428361
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4:part:0:segment:1617",
+      "sourceId": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14584.224591643639,
+          "y": 8830.348968189015
+        },
+        {
+          "x": 14588.10792161679,
+          "y": 8834.687549598932
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "05bb3964-2074-4502-bf0e-e32384593af5:part:0:segment:916",
+      "sourceId": "05bb3964-2074-4502-bf0e-e32384593af5",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14597.146354122782,
+          "y": 8844.94228749764
+        },
+        {
+          "x": 14600.724198993037,
+          "y": 8825.262311468323
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4:part:0:segment:1618",
+      "sourceId": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14588.10792161679,
+          "y": 8834.687549598932
+        },
+        {
+          "x": 14591.22775933914,
+          "y": 8839.66982665732
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4:part:0:segment:1619",
+      "sourceId": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14591.22775933914,
+          "y": 8839.66982665732
+        },
+        {
+          "x": 14592.837778519719,
+          "y": 8843.245484644236
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4:part:0:segment:1620",
+      "sourceId": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14592.837778519719,
+          "y": 8843.245484644236
+        },
+        {
+          "x": 14594.04890251534,
+          "y": 8846.975185767446
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "99314e9f-82fc-490e-9831-1a4ce9da2d92:part:0:segment:1923",
+      "sourceId": "99314e9f-82fc-490e-9831-1a4ce9da2d92",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14892.664477272485,
+          "y": 8884.109559446484
+        },
+        {
+          "x": 14992.42383695099,
+          "y": 8752.393751205538
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "b996a8c4-77e7-42b1-8744-fab055cb5900:part:0:segment:1913",
+      "sourceId": "b996a8c4-77e7-42b1-8744-fab055cb5900",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14898.717915878118,
+          "y": 8887.710996955904
+        },
+        {
+          "x": 14997.937612224961,
+          "y": 8756.70772528433
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f:part:0:segment:1602",
+      "sourceId": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14642.403694407616,
+          "y": 8817.566714833785
+        },
+        {
+          "x": 14637.26721295861,
+          "y": 8815.118140551287
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c:part:0:segment:1392",
+      "sourceId": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14635.955224413858,
+          "y": 8817.76416207579
+        },
+        {
+          "x": 14649.777958854304,
+          "y": 8819.315923735478
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f:part:0:segment:1601",
+      "sourceId": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14646.03780162328,
+          "y": 8818.664860582947
+        },
+        {
+          "x": 14642.403694407616,
+          "y": 8817.566714833785
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f:part:0:segment:1600",
+      "sourceId": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14649.777958854304,
+          "y": 8819.315923735478
+        },
+        {
+          "x": 14646.03780162328,
+          "y": 8818.664860582947
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0:part:0:segment:721",
+      "sourceId": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14635.955224413858,
+          "y": 8817.76416207579
+        },
+        {
+          "x": 14770.835871471007,
+          "y": 8832.906073225064
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c:part:0:segment:1393",
+      "sourceId": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14649.777958854304,
+          "y": 8819.315923735478
+        },
+        {
+          "x": 14770.835871471007,
+          "y": 8832.906073225064
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f:part:0:segment:1607",
+      "sourceId": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14624.859305826792,
+          "y": 8801.261839776238
+        },
+        {
+          "x": 14623.611522614294,
+          "y": 8797.742264005396
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f:part:0:segment:1606",
+      "sourceId": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14627.590155352038,
+          "y": 8806.14625654584
+        },
+        {
+          "x": 14624.859305826792,
+          "y": 8801.261839776238
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f:part:0:segment:1605",
+      "sourceId": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14629.953049163452,
+          "y": 8809.117685861394
+        },
+        {
+          "x": 14627.590155352038,
+          "y": 8806.14625654584
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f:part:0:segment:1604",
+      "sourceId": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14632.657616751505,
+          "y": 8811.781888087766
+        },
+        {
+          "x": 14629.953049163452,
+          "y": 8809.117685861394
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f:part:0:segment:1603",
+      "sourceId": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14637.26721295861,
+          "y": 8815.118140551287
+        },
+        {
+          "x": 14632.657616751505,
+          "y": 8811.781888087766
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f:part:0:segment:1608",
+      "sourceId": "f0ce6226-8b37-4c6c-9bb1-b12c93382c9f",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14623.611522614294,
+          "y": 8797.742264005396
+        },
+        {
+          "x": 14622.849807731716,
+          "y": 8794.086560654501
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76:part:0:segment:861",
+      "sourceId": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14614.51509027405,
+          "y": 8814.012527394747
+        },
+        {
+          "x": 14618.779585737493,
+          "y": 8797.931293191778
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c:part:0:segment:1391",
+      "sourceId": "1d0ec64d-0fa8-4bb3-9c56-8d5baafade8c",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14603.111361172736,
+          "y": 8814.447432180374
+        },
+        {
+          "x": 14635.955224413858,
+          "y": 8817.76416207579
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76:part:0:segment:860",
+      "sourceId": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14610.924850235362,
+          "y": 8830.257594077022
+        },
+        {
+          "x": 14614.51509027405,
+          "y": 8814.012527394747
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "57234fba-2737-4b0b-bd89-cb683666b5ce:part:0:segment:1425",
+      "sourceId": "57234fba-2737-4b0b-bd89-cb683666b5ce",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14600.724198993037,
+          "y": 8825.262311468323
+        },
+        {
+          "x": 14634.788998253098,
+          "y": 8828.702337303825
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76:part:0:segment:862",
+      "sourceId": "0d1a92f5-3fd7-475b-8bab-06db6f4e9b76",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14618.779585737493,
+          "y": 8797.931293191778
+        },
+        {
+          "x": 14621.993553833352,
+          "y": 8787.31531508834
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0:part:0:segment:720",
+      "sourceId": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14564.953855734679,
+          "y": 8810.594105362763
+        },
+        {
+          "x": 14635.955224413858,
+          "y": 8817.76416207579
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "05bb3964-2074-4502-bf0e-e32384593af5:part:0:segment:917",
+      "sourceId": "05bb3964-2074-4502-bf0e-e32384593af5",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14600.724198993037,
+          "y": 8825.262311468323
+        },
+        {
+          "x": 14603.111361172736,
+          "y": 8814.447432180374
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "63fd2294-df1d-46a1-b1c7-739a6c8fc37f:part:0:segment:1626",
+      "sourceId": "63fd2294-df1d-46a1-b1c7-739a6c8fc37f",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14606.607171459842,
+          "y": 8792.363734642106
+        },
+        {
+          "x": 14601.498336186865,
+          "y": 8798.424527128516
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "05bb3964-2074-4502-bf0e-e32384593af5:part:0:segment:918",
+      "sourceId": "05bb3964-2074-4502-bf0e-e32384593af5",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14603.111361172736,
+          "y": 8814.447432180374
+        },
+        {
+          "x": 14608.207942336789,
+          "y": 8794.890536168346
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "80552117-49f8-4531-8936-9b53806f42b5:part:0:segment:821",
+      "sourceId": "80552117-49f8-4531-8936-9b53806f42b5",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14567.48907859143,
+          "y": 8810.850124253684
+        },
+        {
+          "x": 14603.111361172736,
+          "y": 8814.447432180374
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "63fd2294-df1d-46a1-b1c7-739a6c8fc37f:part:0:segment:1629",
+      "sourceId": "63fd2294-df1d-46a1-b1c7-739a6c8fc37f",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14590.379204033283,
+          "y": 8806.567186479937
+        },
+        {
+          "x": 14583.069180966886,
+          "y": 8809.44780298056
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "63fd2294-df1d-46a1-b1c7-739a6c8fc37f:part:0:segment:1628",
+      "sourceId": "63fd2294-df1d-46a1-b1c7-739a6c8fc37f",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14595.430857191574,
+          "y": 8803.525419408443
+        },
+        {
+          "x": 14590.379204033283,
+          "y": 8806.567186479937
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "63fd2294-df1d-46a1-b1c7-739a6c8fc37f:part:0:segment:1627",
+      "sourceId": "63fd2294-df1d-46a1-b1c7-739a6c8fc37f",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14601.498336186865,
+          "y": 8798.424527128516
+        },
+        {
+          "x": 14595.430857191574,
+          "y": 8803.525419408443
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "a52646d6-5934-47db-9c99-27f9952d7e26:part:0:segment:1685",
+      "sourceId": "a52646d6-5934-47db-9c99-27f9952d7e26",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14563.925381069785,
+          "y": 8821.546191393592
+        },
+        {
+          "x": 14634.788998253098,
+          "y": 8828.702337303825
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4:part:0:segment:1614",
+      "sourceId": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14574.485924731835,
+          "y": 8824.04771741089
+        },
+        {
+          "x": 14577.973829791881,
+          "y": 8825.757919335327
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "63fd2294-df1d-46a1-b1c7-739a6c8fc37f:part:0:segment:1630",
+      "sourceId": "63fd2294-df1d-46a1-b1c7-739a6c8fc37f",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14583.069180966886,
+          "y": 8809.44780298056
+        },
+        {
+          "x": 14575.346085802354,
+          "y": 8810.892859980986
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4:part:0:segment:1615",
+      "sourceId": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14577.973829791881,
+          "y": 8825.757919335327
+        },
+        {
+          "x": 14581.235277386386,
+          "y": 8827.868187545422
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4:part:0:segment:1616",
+      "sourceId": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14581.235277386386,
+          "y": 8827.868187545422
+        },
+        {
+          "x": 14584.224591643639,
+          "y": 8830.348968189015
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "fdc0790d-d67e-4815-a6d7-96c100696b99:part:0:segment:795",
+      "sourceId": "fdc0790d-d67e-4815-a6d7-96c100696b99",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14565.101916411732,
+          "y": 8821.665003541633
+        },
+        {
+          "x": 14600.724198993037,
+          "y": 8825.262311468323
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "fdc0790d-d67e-4815-a6d7-96c100696b99:part:0:segment:794",
+      "sourceId": "fdc0790d-d67e-4815-a6d7-96c100696b99",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14563.925381069785,
+          "y": 8821.546191393592
+        },
+        {
+          "x": 14565.101916411732,
+          "y": 8821.665003541633
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "80552117-49f8-4531-8936-9b53806f42b5:part:0:segment:820",
+      "sourceId": "80552117-49f8-4531-8936-9b53806f42b5",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14564.953855734679,
+          "y": 8810.594105362763
+        },
+        {
+          "x": 14567.48907859143,
+          "y": 8810.850124253684
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4:part:0:segment:1612",
+      "sourceId": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14565.101916411732,
+          "y": 8821.665003541633
+        },
+        {
+          "x": 14570.820409566031,
+          "y": 8822.761532782033
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "63fd2294-df1d-46a1-b1c7-739a6c8fc37f:part:0:segment:1631",
+      "sourceId": "63fd2294-df1d-46a1-b1c7-739a6c8fc37f",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14575.346085802354,
+          "y": 8810.892859980986
+        },
+        {
+          "x": 14567.48907859143,
+          "y": 8810.850124253684
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4:part:0:segment:1613",
+      "sourceId": "5bc4a8eb-ae06-4cfc-a8a9-c00b22e1ccd4",
+      "category": "primary_link",
+      "points": [
+        {
+          "x": 14570.820409566031,
+          "y": 8822.761532782033
+        },
+        {
+          "x": 14574.485924731835,
+          "y": 8824.04771741089
+        }
+      ],
+      "widthM": 3,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "bd7982d9-6875-4a80-97e5-88f11291e06f:part:0:segment:1745",
+      "sourceId": "bd7982d9-6875-4a80-97e5-88f11291e06f",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14317.55836539163,
+          "y": 9170.387595409296
+        },
+        {
+          "x": 14571.728661617492,
+          "y": 9190.662036069278
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "3394cfe9-2e66-4a7e-a4b8-c7679fb4bee3:part:0:segment:211",
+      "sourceId": "3394cfe9-2e66-4a7e-a4b8-c7679fb4bee3",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14328.547568817772,
+          "y": 9171.264172869653
+        },
+        {
+          "x": 14561.522101021828,
+          "y": 9189.847887798564
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0:part:0:segment:141",
+      "sourceId": "runtime:d234acd0-df3f-4acf-a3b5-e4b10bf3cf33:forward:0-0-0",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14316.972027566924,
+          "y": 9177.363059393492
+        },
+        {
+          "x": 14571.091343857543,
+          "y": 9197.633433529229
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "538361ae-6e14-4e5c-a9ed-e24e0eed9d43:part:0:segment:199",
+      "sourceId": "538361ae-6e14-4e5c-a9ed-e24e0eed9d43",
+      "category": "tertiary",
+      "points": [
+        {
+          "x": 14327.982412650985,
+          "y": 9178.241326454377
+        },
+        {
+          "x": 14560.476202156397,
+          "y": 9196.786693907357
+        }
+      ],
+      "widthM": 6,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "fdc0790d-d67e-4815-a6d7-96c100696b99:part:0:segment:793",
+      "sourceId": "fdc0790d-d67e-4815-a6d7-96c100696b99",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14492.963149712956,
+          "y": 8815.383971622934
+        },
+        {
+          "x": 14563.925381069785,
+          "y": 8821.546191393592
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    },
+    {
+      "id": "a52646d6-5934-47db-9c99-27f9952d7e26:part:0:segment:1684",
+      "sourceId": "a52646d6-5934-47db-9c99-27f9952d7e26",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14492.963149712956,
+          "y": 8815.383971622934
+        },
+        {
+          "x": 14563.925381069785,
+          "y": 8821.546191393592
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0:part:0:segment:719",
+      "sourceId": "runtime:cdd85833-abf3-4512-98ad-a93367c0c18c:backward:0-0-0",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14493.86416160686,
+          "y": 8804.420816977261
+        },
+        {
+          "x": 14564.953855734679,
+          "y": 8810.594105362763
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": true
+    },
+    {
+      "id": "80552117-49f8-4531-8936-9b53806f42b5:part:0:segment:819",
+      "sourceId": "80552117-49f8-4531-8936-9b53806f42b5",
+      "category": "primary",
+      "points": [
+        {
+          "x": 14493.86416160686,
+          "y": 8804.420816977261
+        },
+        {
+          "x": 14564.953855734679,
+          "y": 8810.594105362763
+        }
+      ],
+      "widthM": 10,
+      "role": "road",
+      "deadEnd": false
+    }
+  ],
+  "area": 85990.66792396456
+}

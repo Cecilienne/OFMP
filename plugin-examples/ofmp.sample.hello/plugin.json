@@ -1,0 +1,9 @@
+{
+  "id": "ofmp.sample.hello",
+  "name": "Hello OFMP",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "main": "index.js",
+  "description": "示例插件：注册一个命令，显示当前项目概况。",
+  "author": "OFMP"
+}

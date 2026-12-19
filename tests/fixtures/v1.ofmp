@@ -1,0 +1,26 @@
+{
+  "format": "ofmp",
+  "schemaVersion": 1,
+  "id": "b6a7d071-2ddf-45a1-8bd5-08c657dcb238",
+  "name": "v1 兼容性样本",
+  "coordinateSystem": {"type":"local","unit":"m"},
+  "extent": {"width":12000,"height":8000},
+  "nodes": {
+    "n1":{"x":1000,"y":4000},
+    "n2":{"x":6000,"y":4000},
+    "n3":{"x":10000,"y":4000},
+    "n4":{"x":6000,"y":1000},
+    "n5":{"x":6000,"y":7000},
+    "n6":{"x":2000,"y":2000},
+    "n7":{"x":10000,"y":6000}
+  },
+  "features": [
+    {"id":"road-a","category":"primary","geometry":"line","nodes":["n1","n2","n3"],"name":"东西大道","level":0,"structure":"ground","style":{},"tags":{},"routeMembers":[],"extensions":{}},
+    {"id":"road-b","category":"street","geometry":"line","nodes":["n4","n2","n5"],"name":"南北路","level":0,"structure":"ground","style":{},"tags":{},"routeMembers":[],"extensions":{}},
+    {"id":"metro-a","category":"metro","geometry":"line","nodes":["n6","n7"],"name":"地铁 1 号线","level":-1,"structure":"tunnel","style":{"color":"#8465c1","width":4},"tags":{},"routeMembers":[],"extensions":{"fixtureNote":"preserve me"}}
+  ],
+  "references": [],
+  "relations": [],
+  "styles": {},
+  "extensions": {"fixture":"immutable-v1"}
+}

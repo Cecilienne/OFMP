@@ -1,0 +1,4 @@
+/* Example: this stylesheet is active only while the plugin is enabled. */
+#toast {
+  max-width: min(640px, calc(100vw - 48px));
+}

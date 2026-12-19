@@ -1,0 +1,4 @@
+const {Worker}=require('node:worker_threads'),path=require('node:path');
+const file=path.resolve('.desktop-test/fill-smart-2026-10-29/'+(process.env.OFMP_PROFILE_LABEL||'fill-main')+'.cpuprofile');
+const worker=new Worker(`const alive=setInterval(()=>{},1000);const{parentPort}=require('node:worker_threads'),inspector=require('node:inspector'),fs=require('node:fs');const session=new inspector.Session();session.connectToMainThread();session.post('Profiler.enable',()=>session.post('Profiler.start',()=>{parentPort.postMessage('ready');setTimeout(()=>session.post('Profiler.stop',(e,result)=>{if(e)throw e;fs.writeFileSync(${JSON.stringify(file)},JSON.stringify(result.profile));parentPort.postMessage('saved');session.disconnect();clearInterval(alive)}),45000)}));`,{eval:true});
+worker.on('message',async message=>{if(message==='ready')await import('./fill-current-real-map.mjs');else console.log('PROFILE_SAVED '+file)});

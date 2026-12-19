@@ -1,0 +1,1 @@
+import fs from 'node:fs/promises';import{webcrypto}from'node:crypto';globalThis.crypto??=webcrypto;import{createProject}from'../../src/editor/model/model.js';const dir='.desktop-test/scatter-display-roads-2026-11-01';for(const n of [1,2]){const p=createProject();p.name='文件打开验证 '+n;await fs.writeFile(dir+'/文件 打开验证 '+n+'.ofmp',JSON.stringify(p));}
