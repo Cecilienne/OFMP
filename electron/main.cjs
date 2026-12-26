@@ -45,6 +45,8 @@ ipcMain.handle('plugins:storage-set', (_, id, key, value) => pluginHost.storageS
 ipcMain.handle('plugins:storage-remove', (_, id, key) => pluginHost.storageRemove(id, key));
 ipcMain.handle('plugins:http-request', (_, id, request, requestId) => pluginHost.httpRequest(id, request, requestId));
 ipcMain.handle('plugins:http-abort', (_, id, requestId) => pluginHost.httpAbort(id, requestId));
+ipcMain.handle('plugins:ai-config-get', () => pluginHost.aiConfigGet());
+ipcMain.handle('plugins:ai-config-set', (_, value) => pluginHost.aiConfigSet(value));
 ipcMain.handle('name-library-read', () => config.get('nameLibrary'));
 ipcMain.handle('name-library-write', (_, value) => {
   if (!value || typeof value !== 'object' || Array.isArray(value) ||

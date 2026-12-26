@@ -218,7 +218,8 @@ import { setupShell, showMenu, closeMenu } from './editor/ui/menus.js';
 import { showAbout, showOperationGuide } from './editor/ui/help.js';
 import { showPluginMarket } from './editor/ui/plugin-market.js';
 import { installPluginRuntime } from './editor/plugins/runtime.js';
-import { buildDrawingContext, drawingFeatureExtra, validateDrawFeatures } from './editor/plugins/drawing.js';
+import { createCollabBridge } from './editor/collab/bridge.js';
+import { buildDrawingContext, drawingFeatureExtra, validateDrawBatchFeatures, validateDrawFeatures } from './editor/plugins/drawing.js';
 import { installNameGenerator } from './editor/ui/name-generator.js';
 import { nameGeneratorToggleMarkup } from './editor/ui/name-generator-markup.js';
 import { styleBundle, applyStyleBundle } from './editor/model/style-io.js';
@@ -236,6 +237,7 @@ let projectLoadCount = 0;
 let mobileDrawMode = 'preview', mobileDrawingBar = null, mobileCheckpointTimer;
 let androidToolbar, androidSelectionBar, mobileLeaving = false;
 let pluginRuntime = null;
+let collabBridge = null;
 let androidPropertySheet, mobileLayerTarget = false;
 let androidToolOptions, mobileNodeInsert = false, mobileInsertionMarker;
 let mobileTransformBar, mobileTransform = null;
@@ -811,7 +813,9 @@ function changed(label, options) {
     // base scene in place; the next normal render uses the new revision and
     // updates boundary-name labels, including when leaving this tool.
     $('undo').disabled=!history.length;$('redo').disabled=!future.length;
-    panels();return;
+    panels();
+    if (!options?.collabRemote) collabBridge?.notifyProjectChanged?.();
+    return;
   }
   if (nameOnly || referenceOnly || rasterOnly) {
     if (nameOnly) document.title = displayedProjectName() + ' — OFMP 1.0';
@@ -823,6 +827,7 @@ function changed(label, options) {
   stage('render');
   panels();
   stage('panels');
+  if (!options?.collabRemote) collabBridge?.notifyProjectChanged?.();
   if(profile){const records=globalThis.__ofmpEditTimings ||= [];records.push(profile);if(records.length>32)records.shift();}
 }
 // Keep a bounded run of reversible edits so several consecutive point or
@@ -830,7 +835,34 @@ function changed(label, options) {
 // the same snapshots for every edit, including edits outside this journal.
 const localHistoryLimit = 16;
 let localHistory = null;
+function applyCollabEdit(fn, label, options) {
+  const previousProject = project;
+  try {
+    fn();
+    changed(label, { ...options, collabRemote: true });
+  } catch (e) {
+    console.error('OFMP collab apply failed' + (label ? ` (${label})` : '') + '\n' + (e?.stack || e));
+    project = previousProject;
+    invalidateScene();
+    notify(e.message);
+    render();
+    panels();
+    return false;
+  }
+  // Remote data is merged into the map, not into this user's undo stack.
+  history.length = 0;
+  future = [];
+  localHistory = null;
+  historyCodec.reset();
+  clearRecentHistory();
+  snapshotCache = null;
+  persistedSnapshot = null;
+  $('undo').disabled = true;
+  $('redo').disabled = true;
+  return true;
+}
 function edit(fn, label, options) {
+  if (options?.collabRemote) return applyCollabEdit(fn, label, options);
   const sourceSelected = !options?.styleOnly && selectedFeatures().some((feature) => feature.extensions?.svgSource);
   const referencesBefore = project.references;
   const referenceCountBefore = referencesBefore.length;
@@ -7381,7 +7413,7 @@ async function showLoadedEditor() {
   await startScreen.close();
   return nameError;
 }
-async function loadProject(data, { keepPlanetEdit = false, deferWelcome = false, filePath = '' } = {}) {
+async function loadProject(data, { keepPlanetEdit = false, deferWelcome = false, filePath = '', fromCollab = false } = {}) {
   projectLoadCount++;
   if (mobile && projectLoadCount === 1 && !localStorage.getItem('ofmp.android.activeLayer')) {
     const existing = await startScreen?.listProjects?.().catch(() => []);
@@ -7426,7 +7458,9 @@ async function loadProject(data, { keepPlanetEdit = false, deferWelcome = false,
   const openedPlanetCamera=p.extensions?.planet?{longitude:p.extensions.planet.longitude,latitude:p.extensions.planet.latitude,zoom:p.extensions.planet.zoom}:null;
   upgradeSVGText(p);
   await migrateLegacyEmbeddedImages(p,{materialize:(reference,data)=>planetUI.materializeLocalSVG(reference,data)});
+  if (!fromCollab) collabBridge?.closeSession?.('project-changed');
   project = p;
+  if (fromCollab) openedProjectFile = null;
   planetFileName = diskName;
   if (mobile) {
     layerQuery = $('layerSearch').value = '';
@@ -8400,6 +8434,25 @@ const layerPicker = installLayerPicker({
     render();
   },
 });
+function applyCollabIncrementalProject(nextProject) {
+  const normalized = validateProject(nextProject, { tolerant: true });
+  return edit(() => {
+    project = normalized;
+    const ids = new Set(project.features.map((feature) => feature.id));
+    selected = selected.filter((id) => ids.has(id));
+    markNodes(null, []);
+  }, '协作同步', { collabRemote: true });
+}
+async function replaceCollabProject(nextProject) {
+  await loadProject(nextProject, { fromCollab: true });
+  return true;
+}
+collabBridge = createCollabBridge({
+  getProject: () => project,
+  applyIncrementalProject: applyCollabIncrementalProject,
+  replaceProject: replaceCollabProject,
+  canSync: () => !drag && draft.length === 0,
+});
 setupShell(runCommand, commandEnabled, () => settings(project).shortcuts, {
   mobile,
   pluginItems: () => pluginRuntime?.menuItems?.() || [],
@@ -8467,6 +8520,39 @@ pluginRuntime = installPluginRuntime({
         selected = created.map((feature) => feature.id);
         markNodes(null, []);
       }, 'AI 绘制');
+      if (!applied) throw new Error('绘制失败，地图未修改');
+      return { ids: created.map((feature) => feature.id), count: created.length };
+    },
+    collabCreateSession: (options) => {
+      if (!collabBridge) throw new Error('The collaboration bridge is unavailable');
+      return collabBridge.createSession(options);
+    },
+    addManyFeatures: (items) => {
+      const context = buildDrawingContext(project, {
+        hidden: [...hidden],
+        locked: [...locked],
+        viewOnly,
+        viewport: view,
+        activeCategory: editableDrawingCategory(),
+      });
+      const checked = validateDrawBatchFeatures(items, context);
+      if (!checked.ok) throw new Error(checked.errors.join('；'));
+      const created = [];
+      const applied = edit(() => {
+        for (const feature of checked.features) {
+          const extra = drawingFeatureExtra(feature);
+          if (feature.holes?.length) {
+            extra.holes = feature.holes.map((ring) => ring.map((point) => {
+              const id = uid();
+              project.nodes[id] = { x: point.x, y: point.y };
+              return id;
+            }));
+          }
+          created.push(addFeature(project, feature.category, feature.points.map((point) => ({ x: point.x, y: point.y })), extra));
+        }
+        selected = created.map((feature) => feature.id);
+        markNodes(null, []);
+      }, '图像描摹');
       if (!applied) throw new Error('绘制失败，地图未修改');
       return { ids: created.map((feature) => feature.id), count: created.length };
     },

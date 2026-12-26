@@ -31,6 +31,7 @@ const MAX_CATALOG_PLUGINS = 200;
 const MAX_STORAGE_VALUE_BYTES = 16 * 1024;
 const MAX_STORAGE_TOTAL_BYTES = 64 * 1024;
 const MAX_STORAGE_KEYS = 64;
+const MAX_AI_CONFIG_BYTES = 16 * 1024;
 const DOWNLOAD_TIMEOUT_MS = 20000;
 const MAX_HTTP_REQUEST_BYTES = 2 * 1024 * 1024;
 const MAX_HTTP_RESPONSE_BYTES = 8 * 1024 * 1024;
@@ -516,6 +517,23 @@ async function fetchBytes(fetchImpl, url, options = {}) {
   }
 }
 
+function normalizeSharedAiConfig(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('AI config must be a JSON object');
+  }
+  let json;
+  try {
+    json = JSON.stringify(value);
+  } catch {
+    throw new Error('AI config must be JSON-serializable');
+  }
+  if (json === undefined) throw new Error('AI config must be JSON-serializable');
+  if (Buffer.byteLength(json) > MAX_AI_CONFIG_BYTES) {
+    throw new Error('AI config is too large (max 16 KB)');
+  }
+  return JSON.parse(json);
+}
+
 function createPluginHost(options) {
   const {
     root,
@@ -551,8 +569,11 @@ function createPluginHost(options) {
     } catch (error) {
       if (!error || error.code !== 'ENOENT') console.warn('[ofmp plugins] Could not read plugin state:', messageOf(error));
     }
-    const clean = { enabled: {}, storeSource: '', storage: {} };
+    const clean = { enabled: {}, storeSource: '', storage: {}, aiConfig: null };
     if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      if (raw.aiConfig && typeof raw.aiConfig === 'object' && !Array.isArray(raw.aiConfig)) {
+        try { clean.aiConfig = normalizeSharedAiConfig(raw.aiConfig); } catch { /* ignore invalid persisted AI config */ }
+      }
       if (raw.enabled && typeof raw.enabled === 'object' && !Array.isArray(raw.enabled)) {
         for (const [id, value] of Object.entries(raw.enabled)) {
           if (PLUGIN_ID_PATTERN.test(id) && typeof value === 'boolean') clean.enabled[id] = value;
@@ -954,6 +975,23 @@ function createPluginHost(options) {
           if (key) httpControllers.delete(key);
         }
       })();
+    },
+
+    aiConfigGet() {
+      return runExclusive(async () => {
+        await loadState();
+        return state.aiConfig ? JSON.parse(JSON.stringify(state.aiConfig)) : null;
+      });
+    },
+
+    aiConfigSet(value) {
+      return runExclusive(async () => {
+        const config = normalizeSharedAiConfig(value);
+        await loadState();
+        state.aiConfig = config;
+        await saveState();
+        return true;
+      });
     },
 
     httpAbort(id, requestId) {

@@ -437,6 +437,15 @@ export function installPluginRuntime(options = {}) {
       },
     });
 
+    const aiConfig = Object.freeze({
+      async get() {
+        return invokeBridge(desktop, 'pluginAiConfigGet');
+      },
+      async set(value) {
+        return invokeBridge(desktop, 'pluginAiConfigSet', value);
+      },
+    });
+
     activation.context = Object.freeze({
       apiVersion: PLUGIN_API_VERSION,
       plugin: meta,
@@ -444,6 +453,7 @@ export function installPluginRuntime(options = {}) {
       registerContextMenu,
       onCleanup,
       http: Object.freeze({ request: httpRequest }),
+      aiConfig,
       drawing: Object.freeze({
         context() {
           return host('getDrawingContext')();
@@ -451,6 +461,10 @@ export function installPluginRuntime(options = {}) {
         add(features) {
           if (!Array.isArray(features)) throw new TypeError('ofmp.drawing.add expects an array of drawing objects');
           return host('addFeatures')(features.slice());
+        },
+        addMany(features) {
+          if (!Array.isArray(features)) throw new TypeError('ofmp.drawing.addMany expects an array of drawing objects');
+          return host('addManyFeatures')(features.slice());
         },
       }),
       project: Object.freeze({
@@ -501,6 +515,23 @@ export function installPluginRuntime(options = {}) {
         },
       }),
       storage,
+      collab: Object.freeze({
+        createSession(options) {
+          if (!options || typeof options !== 'object' || Array.isArray(options)) {
+            throw new TypeError('ofmp.collab.createSession expects an options object');
+          }
+          if (options.role !== 'host' && options.role !== 'guest') {
+            throw new TypeError('ofmp.collab.createSession role must be "host" or "guest"');
+          }
+          const session = host('collabCreateSession')({ role: options.role });
+          if (!session || typeof session.exportState !== 'function' || typeof session.importState !== 'function' ||
+              typeof session.importUpdate !== 'function' || typeof session.onUpdate !== 'function' ||
+              typeof session.onClose !== 'function' || typeof session.close !== 'function') {
+            throw new Error('The host returned an invalid collaboration session');
+          }
+          return session;
+        },
+      }),
     });
     return activation;
   }

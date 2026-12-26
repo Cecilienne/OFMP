@@ -58,6 +58,8 @@ contextBridge.exposeInMainWorld('desktop', {
   pluginStorageRemove: (id, key) => ipcRenderer.invoke('plugins:storage-remove', id, key),
   pluginHttpRequest: (id, request, requestId) => ipcRenderer.invoke('plugins:http-request', id, request, requestId),
   pluginHttpAbort: (id, requestId) => ipcRenderer.invoke('plugins:http-abort', id, requestId),
+  pluginAiConfigGet: () => ipcRenderer.invoke('plugins:ai-config-get'),
+  pluginAiConfigSet: (value) => ipcRenderer.invoke('plugins:ai-config-set', value),
   pluginExecute: (code) => {
     if (typeof code !== 'string') return Promise.reject(new TypeError('Plugin code must be a string'));
     if (Buffer.byteLength(code, 'utf8') > 2 * 1024 * 1024) return Promise.reject(new RangeError('Plugin bundle is too large'));

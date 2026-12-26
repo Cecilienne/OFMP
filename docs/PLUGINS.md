@@ -8,13 +8,13 @@ OFMP 的桌面版（Electron）提供**插件市场**：顶栏“帮助”右侧
 
 ## 快速开始
 
-仓库预装了两个本地插件：
+OFMP 仓库不包含插件源码或 `Local-plugin` 预装目录；`Local-plugin` 目录由应用在运行时自动创建。以下示例插件可通过内置插件商店安装（安装后位于 `Local-plugin/`）：
 
-- Local-plugin/ofmp.sample.hello/：最小示例 **Hello OFMP**，注册一个命令；
-- Local-plugin/ofmp.ai.chat/：**AI 对话**，在地图右键菜单选择“对话…”，或在地图区域按 Shift+G 在鼠标旁打开输入框；在面板设置中填写 OpenAI 兼容的 Base URL、模型名和 API Key 后即可对话。输入框为空时再次按 Shift+G 关闭面板，正在输入文字时 Shift+G 正常输入大写 G。
+- `ofmp.sample.hello`：最小示例 **Hello OFMP**，注册一个命令；
+- `ofmp.ai.chat`：**AI 对话**，在地图右键菜单选择“对话…”，或在地图区域按 Shift+G 打开与插件市场一致的右侧抽屉；在抽屉设置中填写 OpenAI 兼容的 Base URL、模型名和 API Key 后即可对话。输入框为空时再次按 Shift+G 关闭面板，正在输入文字时 Shift+G 正常输入大写 G；按 Esc 或点击遮罩也可关闭。AI 配置保存在宿主级共享配置中，供本机其他 AI 插件（如道路描摹）复用。
   也可用自然语言要求模型按当前项目图层目录绘制常用的点、线、面和文字标注对象：默认直接绘制到地图并记为一次可撤销的“AI 绘制”操作，在对话设置中可改为先预览再确认。
 
-通过 OFMP-Launcher.cmd 或 npm start 启动桌面版后，打开“插件市场”，应能在“本地插件”标签看到它们，状态为“可运行”或“已启用”。Hello OFMP 的命令会出现在两处：“插件市场”菜单底部以插件名为子菜单，以及插件卡片中的命令按钮。
+通过 OFMP-Launcher.cmd 或 npm start 启动桌面版后，打开“插件市场”的“插件商店”标签安装所需插件；安装后可在“本地插件”标签看到它们，状态为“可运行”或“已启用”。Hello OFMP 的命令会出现在两处：“插件市场”菜单底部以插件名为子菜单，以及插件卡片中的命令按钮。
 
 “插件商店”标签默认使用内置示例源，除上述两个插件外还可以安装 **项目统计 Project Stats**，它演示了两个命令、清单中声明的样式表以及剪贴板 API。
 
@@ -28,7 +28,7 @@ Local-plugin 的位置：
 - 打包后的桌面程序：OFMP.exe 所在目录的 Local-plugin/；
 - 环境变量 OFMP_PLUGIN_ROOT 可以覆盖以上位置，指向包含 Local-plugin 子目录的根目录。
 
-OFMP-Launcher.cmd 会在启动前设置 OFMP_PLUGIN_ROOT 为原程序（或开发仓库）根目录；因此即使低完整性会话把运行时暂存到 appdata 后启动，插件目录仍固定在原程序根目录。手动设置该环境变量时启动器不会覆盖它。应用启动器不会随安装包分发 Local-plugin，用户需要自行放入插件或从商店安装。
+OFMP-Launcher.cmd 会在启动前设置 OFMP_PLUGIN_ROOT 为原程序（或开发仓库）根目录；因此即使低完整性会话把运行时暂存到 appdata 后启动，插件目录仍固定在原程序根目录。手动设置该环境变量时启动器不会覆盖它。OFMP 不会随安装包预装 Local-plugin，用户可从内置商店安装插件，或手动将插件文件夹放入该目录。
 
 目录结构：
 
@@ -128,6 +128,7 @@ UTF-8 JSON 对象，最大 64 KB。未知字段会被忽略。
 | ofmp.edit(fn, label?, options?) | 在一次可撤销编辑中执行同步回调 fn，返回布尔值表示是否成功。撤销记录名称为“插件名: label”或“插件名” |
 | ofmp.drawing.context() | 返回当前项目可绘制图层目录与地图状态快照；当前环境不支持 AI 绘制时 supported 为 false。见下文 |
 | ofmp.drawing.add(features) | 校验并一次绘制矢量对象数组，返回 { ids, count }；任一项无效时抛错且不修改地图。见下文 |
+| ofmp.drawing.addMany(features) | 批量绘制（最多 512 个对象，支持面对象的 holes），返回 { ids, count }；作为一次可撤销的“图像描摹”编辑。见下文 |
 | ofmp.runCommand(action) | 执行编辑器的内置菜单动作，action 是动作名（如 help） |
 | ofmp.commandEnabled(action) | 返回内置动作当前是否可用 |
 | ofmp.render() | 重绘地图画布 |
@@ -139,6 +140,9 @@ UTF-8 JSON 对象，最大 64 KB。未知字段会被忽略。
 | ofmp.storage.get(key) | 读取插件私有存储，返回 Promise；不存在时返回 null |
 | ofmp.storage.set(key, value) | 写入插件私有存储，返回 Promise<true>；value 必须是可 JSON 序列化的值 |
 | ofmp.storage.remove(key) | 删除插件私有存储，返回 Promise<boolean>，表示是否存在并删除 |
+| ofmp.aiConfig.get() | 读取宿主级共享 AI 配置（本机所有插件共享，不随项目保存），返回 Promise；未配置时返回 null |
+| ofmp.aiConfig.set(value) | 写入共享 AI 配置，返回 Promise<true>；value 必须是可 JSON 序列化的普通对象，最大 16 KB |
+| ofmp.collab.createSession({ role }) | 在当前项目上创建 Yjs 协作同步会话，role 为 'host' 或 'guest'。见下文 |
 
 ### registerCommand
 
@@ -286,19 +290,79 @@ ofmp.drawing.add(features) 是同步调用，接受对象数组并返回 { ids, 
 
 如果需要先让用户确认，应在展示预览前调用 context() 读取目录，用户确认后再调用一次 context() 并重新校验，然后才调用 add()；宿主在 add 时仍会做最终校验。
 
+#### ofmp.drawing.addMany(features)
+
+addMany 与 add 使用相同的对象结构和图层规则，但面向批量写入（例如位图描摹）：
+
+- 一次最多 512 个对象，全部对象合计最多 60000 个点；单个对象的外环与所有空洞合计最多 20000 个点；每个环（外环或单个空洞）最多 2000 个点（多边形可额外带一个闭合点）；最多 256 个空洞。
+- 面对象可以带可选的 holes 字段，值为环数组，每个环是至少 3 个不同点的多边形（格式与 points 相同）；非面对象不能带 holes。每个环至少 3 个不同点且面积大于零，坐标同样限制为绝对值不超过 10^9。外环与空洞的点数计入上述限额。
+- 一次调用只产生一条撤销记录，标签为“图像描摹”；新对象会被选中。成功返回 { ids, count }；任一对象、环或限额校验失败时整批不写入地图。
+- 与 add 一样，写入前会按最新项目、图层可用性重新校验。原始 add 的 64 对象 / 每对象 2000 点上限保持不变。
+
 ### storage 限制
 
 - key 为 1–64 位字母、数字、点、下划线或连字符：^[A-Za-z0-9._-]{1,64}$。
 - 单个值按 JSON 序列化后的字节数最多 16 KB；每个插件所有值合计最多 64 KB；每个插件最多 64 个 key。
 - 数据按插件 id 隔离，保存在用户数据目录的 plugins/plugins-state.json 中，跨重启和升级保留，不随项目保存。函数、undefined、循环引用等不可 JSON 序列化的值会被拒绝。
 
+### 共享 AI 配置
+
+- `ofmp.aiConfig.get()` / `ofmp.aiConfig.set(value)` 读写宿主级的 `aiConfig`（保存在 plugins-state.json 中，不按插件 id 隔离），让 AI 对话与道路描摹等插件共用同一份 Base URL、模型名和 API Key。
+- 值是普通 JSON 对象（不能是数组、null 或原始值），序列化后最大 16 KB；读写均为深拷贝，未配置时 `get()` 返回 null。
+- 配置由各插件自行校验；API Key 以明文保存在本机用户数据目录，不会写入地图项目或日志。旧版宿主没有 `ofmp.aiConfig`，插件应做能力检测并回退到自己的存储。
+
+### 协作联机（ofmp.collab）
+
+- \`ofmp.collab.createSession({ role })\` 为当前项目创建一个同步会话，role 必须是 \`'host'\` 或 \`'guest'\`。同一进程同时只保留一个活动会话，创建新会话会以 \`'replaced'\` 关闭旧会话；打开、新建或切换项目、加载工作区时会以 \`'project-changed'\` 关闭当前会话。仅支持本地坐标项目，星球项目（\`coordinateSystem.type === 'planet'\`）会抛错。旧版宿主没有该 API，插件应做能力检测。
+- 会话对象（由宿主实现，插件只负责用 WebRTC DataChannel 等任意通道交换下面的 Yjs 二进制数据）：
+  - \`role\`：\`'host'\` 或 \`'guest'\`；\`ready\`：是否已有可交换的文档；\`initialized\`：房主为 true，加入者在 \`importState\` 成功后为 true。
+  - \`exportState()\`：返回 \`Uint8Array\` 完整 Yjs 状态（未 ready 时抛错）；房主在 DataChannel 打开后先发送它作为首包快照，再发送本机产生的增量更新。
+  - \`importState(state)\`：仅加入者调用，返回 Promise；用对方的完整状态替换当前项目（保留昵称、快捷键、吸附等本机编辑偏好，清空参考图片/底图、隐藏/锁定与视图状态），成功后会话变为 ready。替换前是否提示未保存修改由插件负责。
+  - \`importUpdate(update)\`：应用对端的增量 Yjs 更新（\`Uint8Array\`）。ready 之前到达的更新会先缓冲（最多 8192 条），ready 后按顺序应用；无法应用时会关闭会话并以 \`'error'\` 通知。
+  - \`onUpdate(fn)\`：订阅本机产生的增量 Yjs 更新（回调参数为 \`Uint8Array\`），返回取消订阅函数。仅在会话 ready 且编辑器空闲时产生；插件通过它把更新传给对端。
+  - \`onClose(fn)\`：订阅会话关闭，回调参数为 \`(reason, error)\`，reason 为 \`'closed'\`、\`'project-changed'\`、\`'replaced'\` 或 \`'error'\`；返回取消订阅函数。
+  - \`notifyProjectChanged()\`：宿主在每次项目改动后会自动调用，插件通过 \`ofmp.edit\` 修改项目时无需手动调用；只有直接改动 \`ofmp.project.get()\` 返回的对象（不推荐）时才需要调用以触发同步。
+  - \`close(reason?)\`：关闭会话并释放 Y.Doc，默认 reason 为 \`'closed'\`，会触发 onClose。
+  - \`flush()\`：等待同步泵处理当前积压（最多 8 轮），返回 Promise；主要用于测试或确认远端更新已写回项目。
+- 同步内容：项目 id、名称、坐标系、范围、节点、对象、关系、自定义图层（\`extensions.customLayers\`）、\`styles\`、\`defaults\`、样式策略/主题等地图数据，以及 \`extensions.display\` 中共享的样式设置（\`styleRanges\`、\`minZoom\`、\`maxZoom\`、\`styleLabelOverridesByLayer\`、\`styleRevisionByLayer\`、\`styleRevision\`、\`pointTextStyleVersion\`、\`drivingSide\`）。字段级修改通过 Yjs 合并，双方同时修改同一对象的同一字段时由 Yjs 决定结果，不同字段互不覆盖；对象与关系顺序也作为共享数据同步。
+- 不同步内容：参考图片/底图清单（\`project.references\`）与 feature 上的 \`extensions.svgSource\`/\`svgTextBox\`、隐藏/锁定/仅查看状态（\`extensions.layers\`）、视图与工具偏好（\`gridVisible\`、\`layerOrder\`、\`activeLabelPlace\`、\`smartFill\`、\`railwayTool\`、\`railwayLayout\`、\`platformTool\`、\`fill\`、\`buildingGenerator\`、\`circle\`、\`engineeringSettings\` 等，完整清单见 \`src/editor/collab/project-sync.js\` 的 \`LOCAL_ONLY_EXTENSION_KEYS\`）、星球与地形数据（\`planet*\`、\`terrain*\`）。加入者换用房主项目后参考图片与底图不会随项目带过来，需要自行准备；带 \`svgSource\` 的 SVG 文字对象在加入者以及收到远端更新的对端那里表现为普通几何文字（各端已有的本地 SVG 引用绑定会保留，不会发给对方）。
+- 撤销与空闲：编辑器正在拖拽或存在未提交的绘制草稿时同步泵会暂停，空闲后自动继续。应用远端更新会作为一次内部编辑写回地图并清空本地撤销/重做历史（远端更新不可撤销）；本机正常编辑与撤销在下次远端更新前仍然有效，本机撤销后新状态也会同步给对端。
+- 安全与网络：\`ofmp.collab\` 不发起任何网络连接，不依赖服务器；实际连接由插件使用 WebRTC 原生 \`RTCPeerConnection\`、\`RTCDataChannel\` 完成。WebRTC 传输自带 DTLS 加密，但手动交换的连接码没有身份认证，代码中包含主机/候选地址（host、srflx 等），应与可信对象交换，不要把连接码公开发布。直连需要双方网络允许 NAT 穿透；公共 STUN 只能发现地址，对称 NAT 等场景可能无法连接，本宿主不提供 TURN 中继或 EasyTier 虚拟组网集成。
+
 ## 插件商店目录 catalog.json
 
-商店读取一个 catalog.json 并显示其中的插件条目。当前 OFMP 不内置公共在线商店地址；“内置示例源”随程序分发，位于安装包的 assets/plugin-store/，由仓库的 plugin-examples/ 构建生成。
+商店读取一个 catalog.json 并显示其中的插件条目。当前 OFMP 不内置公共在线商店地址；“内置示例源”随程序分发，位于安装包的 assets/plugin-store/，由同级插件仓库 OFMP-Plugin 的 plugins/ 构建生成（在 OFMP-Plugin 中运行 npm run build:store）。
+
+### 内置示例插件：道路描摹（ofmp.image.trace）
+
+内置示例源提供“道路描摹 Road Trace”插件（id `ofmp.image.trace`，v1.3.0）。它在菜单栏的插件命令中打开右侧抽屉，只接受 PNG 位图（最大 32 MB），提供两种方式：
+
+- **AI 识别道路**：点击“AI 识别道路”，把按最大处理边长缩放后的 PNG（白底、data URL）发送到 OpenAI 兼容的对话补全接口，模型返回 JSON 道路中心线；插件再按 JSON 中每条道路的图层名匹配当前项目可用的道路线图层（`geometry: 'line'` 且属于“路网”组）。面板列出每条 AI 道路，可逐条勾选、修改目标道路图层，预览以不同颜色的线条显示中心线，可设置放置范围后一次应用并一次撤销。
+- **开始描摹（本地颜色描摹）**：在 Blob Worker 中用纯 JavaScript 按颜色聚类，为每种颜色生成二值掩码，再经过细节过滤与清理、Zhang-Suen 骨架化、折线追踪、碎片合并、近邻去重与简化，得到道路中心线。面板列出调色板中每种颜色的道路条数与面积占比；每种颜色都可勾选并分别映射到可用的道路线图层。
+
+AI 识图复用宿主共享的 AI 配置（与 AI 对话插件的设置共用 Base URL、模型名和 API Key，在本机配置一次即可）；尚未配置时点击会提示先到 AI 对话插件的“设置”中填写，不会自动回退。图像坐标统一按 0–1000 归一化解释（也兼容 0–1 与像素坐标）。请求超时 180 秒，发送的图片 data URL 限制在约 150 万字符、请求体不超过 1.9 MB。AI 请求失败（网络错误、HTTP 错误、响应无法解析或没有道路等，且非用户取消）时，插件会自动回退到本地颜色描摹，再用纯文字请求请模型把调色板颜色推荐映射到道路图层；纯文字映射失败时保留本地结果，供手动映射后应用。缺配置、没有可用道路图层等配置类错误会直接报错而不回退。插件只使用 ofmp.http.request 访问已配置的模型服务；API Key 不会写入提示、错误或日志。
+
+- 背景色（图像边缘的多数颜色）默认不勾选，并且始终不会生成中心线（即使手动勾选也没有道路输出）；透明像素不参与描摹；没有可用道路图层时不能应用。
+- 清理与合并：细节过滤大于 0 时，先移除面积小于该数值平方的连通色块，并用形态学开运算去除宽度不超过 `2 × clamp(floor(细节过滤 / 2), 1, 4)` 像素的细条，因此默认 4 像素会去掉抗锯齿杂边、细描边、3 像素及更细的道路等小于等于 4 像素宽的细条（上限 8 像素；极细道路可把细节过滤设为 0 或较小值）。骨架化后，同一交叉口或拐角处的碎线会按方向重新连接为连续中心线，独立的短线头与小于细节过滤长度的小碎片会被丢弃；两条在默认约 6 像素范围内高度重合的中心线会去重，只保留一条，避免一条填充道路在附近出现多条描摹线。
+- 只输出线对象，不生成面、建筑或用地填充，也不识别语义或道路等级；文字和图标会被当作普通颜色区域描成线条。
+- 可调参数：颜色数量上限 2–32（默认 12）、细节过滤 0–16 像素（默认 4）、曲线简化 0–5（默认 0.5）、最大处理边长 512 / 768 / 1024 / 1536（默认 1024）。细节过滤越大，清理越强（同时会去掉更细的道路）；设为 0 只保留连通色块和骨架清理，不去除细边与噪点。
+- 应用通过 `ofmp.drawing.addMany` 写入，受宿主批量限制：一次最多 512 个对象、合计 60000 点、每个对象最多 2000 点；一次调用产生一条撤销记录，标签为“图像描摹”。
+
+插件为纯 JavaScript worker，不包含第三方运行时或 WebAssembly。源码位于同级插件仓库 OFMP-Plugin 的 scripts/build/image-trace-engine/worker.js 与 scripts/build/image-trace-plugin/，由 scripts/build/build-image-trace-plugin.mjs 构建到 plugins/ofmp.image.trace，再由 scripts/build/build-plugin-store.mjs 打包为内置插件商店中的压缩包。插件目录下的 THIRD_PARTY_LICENSES.txt 声明其仅包含 OFMP 自有代码。渲染进程的 CSP 已允许 blob: Worker（`worker-src 'self' blob:`）。
 
 - 内置示例源：插件市场“插件商店”标签中源输入框留空即使用内置源；
 - 自定义源：在输入框填写一个 HTTP(S) 的 catalog.json 地址并点击“使用此源并刷新”；“恢复内置源”清空自定义地址。
 - 源地址保存在插件状态文件中，只接受 http/https URL，最长 2048 个字符。没有内置网页面板、账户或付费功能；自定义源可以是任意静态 HTTP(S) 托管服务，只需能提供 catalog.json 和压缩包。
+
+### 内置示例插件：协作联机（ofmp.collab）
+
+内置示例源还提供“协作联机”插件（id \`ofmp.collab\`，v1.0.0，源码位于同级仓库 OFMP-Plugin 的 \`plugins/ofmp.collab/\`）。它通过“协作联机…”命令打开与插件市场一致的右侧抽屉，使用手动信令的 WebRTC 点对点连接与宿主 \`ofmp.collab\` 的 Yjs 同步层协作编辑，全程不需要服务器、EasyTier 或 Tailscale。
+
+- 流程：房主点击“创建房间”，插件创建 \`RTCPeerConnection\`（默认 STUN \`stun:stun.l.google.com:19302\`，可在设置中修改或留空），创建标签为 \`ofmp-sync\`、可靠有序的 DataChannel，收集 ICE 候选后把 Offer SDP 与候选打包成邀请码；加入者点击“加入房间”，粘贴邀请码并解析，确认“加入后将用对方的项目替换当前项目，未保存的修改会丢失”后生成应答码发回房主；房主粘贴应答码并确认，DataChannel 打开后房主先发送当前项目的完整 Yjs 状态，再加入者开始双向同步。连接码前缀为 \`OFMP-COLLAB-1-G-\`（压缩后）或 \`OFMP-COLLAB-1-J-\`（未压缩），内容是 \`{v, type, sdp, candidates}\` JSON 的 Base64URL 编码；解析只接受合法 Offer/Answer，不会在确认前修改地图。
+- 状态机与超时：\`IDLE → GENERATING_OFFER → WAITING_ANSWER → CONNECTED\`（房主），\`IDLE → WAITING_OFFER → GENERATING_ANSWER → WAITING_CONNECT → CONNECTED\`（加入者）；生成/等待状态可取消，失败或超时回到 IDLE 并可重试。ICE 收集最多等待约 4 秒，取已收集的候选继续生成连接码；应答码生成后或房主接受应答后约 60 秒内未建立连接则超时。连接断开后原连接码失效，需要重新走完整流程生成新的邀请码和应答码。
+- 数据通道：首包发送房主项目的完整 Yjs 状态，之后发送增量更新；较大的快照/更新按约 12 KB 分片（每片以 JSON 文本发送，接收端校验并重组，最多 6000 片；单次快照最大 32 MB、单次更新最大 16 MB，最多同时缓冲 8 个分片传输）。发送队列在通道 \`bufferedAmount\` 超过约 1 MB 时等待降到约 256 KB 以下再继续，避免一次写入过多数据。昵称与选中对象 id 列表作为 presence 消息走同一通道，约每 500 ms 检查一次、变化时节流到 50 ms 一次发送；当前版本不包含光标世界坐标。
+- 同步范围与限制：只同步 \`ofmp.collab\` 支持的地图核心数据；参考图片/底图、隐藏/锁定、视图和工具偏好不同步。仅支持本地坐标项目（星球项目不可用）。切换当前项目会关闭会话并通知对端“对方切换了项目，协作已断开”；关闭抽屉不会断开连接，已连接后可在面板底部点击“断开连接”。加入者最终会使用房主项目覆盖当前项目，房主本地的参考图片不会发送给加入者。
+- 网络失败处理：双方都是对称 NAT 等无法直连时，面板会显示“连接失败，可能双方网络无法直连（例如对称 NAT）。请更换网络后重试，必要时可改用 EasyTier 共享节点方案。”当前版本未集成 EasyTier 共享节点或 TURN 中继，仅提供该提示。昵称与 STUN 服务器设置保存在插件私有存储 \`settings\` 中（本机明文，不随项目保存）。
 
 catalog.json 格式（UTF-8 JSON，最大 1 MB，最多 200 个插件条目）：
 
@@ -337,11 +401,12 @@ catalog.json 格式（UTF-8 JSON，最大 1 MB，最多 200 个插件条目）�
 - 解压先落在 Local-plugin 内的临时暂存目录，清单校验与 id/version 一致性验证成功后才替换正式插件目录；失败不会留下半安装状态。
 - 入口脚本和样式的存在性及大小限制与本地插件相同；压缩包中清单的 id 和 version 必须分别与商店条目的 id 和 version 完全一致，否则拒绝安装。
 
-在仓库中构建内置示例源：
+在插件仓库中构建内置示例源：
 
-    npm run build:plugin-store
+    cd ../OFMP-Plugin
+    npm run build:store
 
-该命令读取 plugin-examples/ 下的插件文件夹，重新生成 assets/plugin-store/plugins/*.zip 与 assets/plugin-store/catalog.json（包含每个 zip 的 sha256）。assets/ 在打包白名单中，因此内置商店随打包程序分发；Local-plugin、plugin-examples 和 docs 不在桌面打包白名单中，需要随插件包单独分发。
+该命令读取 OFMP-Plugin 的 plugins/ 下的插件文件夹，重新生成 ../OFMP/assets/plugin-store/plugins/*.zip 与 ../OFMP/assets/plugin-store/catalog.json（包含每个 zip 的 sha256）；可用 OFMP_PLUGIN_STORE_ROOT 指定其他输出目录。assets/ 在打包白名单中，因此内置商店随打包程序分发；Local-plugin、OFMP-Plugin 源码和 docs 不在桌面打包白名单中，需要单独处理。
 
 ## 安装与更新行为
 
@@ -363,6 +428,7 @@ catalog.json 格式（UTF-8 JSON，最大 1 MB，最多 200 个插件条目）�
 - 宿主会校验清单位置、相对路径、符号链接、ZIP 结构、大小和数量限制；这些校验防止路径逃逸和资源滥用，不等同于代码签名或恶意代码防护。sha256 只能校验压缩包与目录清单的一致性：目录清单本身若来自不受信任的服务器，摘要也由该服务器提供，不能验证发布者身份。
 - 自定义源没有审核机制。页面 CSP 仍适用于渲染页面的普通脚本与资源加载，插件不应依赖外部脚本加载；需要联网时应使用 ofmp.http.request 并在插件中说明数据去向。资源应随插件目录一起分发。
 - 插件私有存储保存在用户数据目录的 plugins/plugins-state.json 中，是本机明文 JSON，不会加密。不要保存不必要的敏感信息，也不要让设置界面回显已保存的 API Key 等凭据。
+- 使用协作联机等点对点插件时，页面或插件可通过 WebRTC 直接向对端发送地图数据；连接码包含网络候选地址，DTLS 加密不验证对端身份，请只与可信对象交换连接码。Yjs 库已随程序分发在 `assets/vendor/yjs/`，许可文件位于同目录。
 - 插件加载失败或命令出错不会让市场界面失去响应：错误会显示在市场卡片（状态“加载失败”）或通知中，并写入开发者工具控制台。禁用插件会撤销命令、右键菜单和 manifest 样式，调用 ofmp.onCleanup 回调并中止其未完成的 HTTP 请求；未登记清理的 DOM 改动或其他外部副作用仍可能残留。
 
 ## 常见问题
@@ -379,8 +445,14 @@ catalog.json 格式（UTF-8 JSON，最大 1 MB，最多 200 个插件条目）�
 
 **插件商店无法加载。** 检查自定义源的 URL 是否为有效的 http/https 地址、服务器是否返回 catalog.json；检查错误提示是网络超时、HTTP 状态错误、catalog.json 格式问题还是摘要/压缩包校验失败。留空源输入框并点击“恢复内置源”可回到随程序分发的示例源。
 
-**AI 对话插件无法回答或无法绘制。** 在对话面板右上角打开设置，确认 Base URL、模型名与该服务的 API Key 填写正确；HTTP 错误、超时或网络错误会显示在对话中。插件只使用 ofmp.http.request 访问你填写的地址，API Key 保存在本机插件私有存储中且不会在设置界面回显。直接绘制失败时，错误会显示在对话中，地图不会只写入一部分对象；预览模式下会在应用前重新检查图层目录、隐藏、锁定、过滤状态以及当前地图是否仍为平面地图。星球地图不支持 AI 直接绘制。
+**AI 对话插件无法回答或无法绘制。** 在对话抽屉右上角打开设置，确认 Base URL、模型名与该服务的 API Key 填写正确；HTTP 错误、超时或网络错误会显示在对话中。插件只使用 ofmp.http.request 访问你填写的地址，API Key 保存在本机共享的 AI 配置（plugins-state.json）中且不会在设置界面回显；旧版宿主回退到插件私有存储并自动迁移。直接绘制失败时，错误会显示在对话中，地图不会只写入一部分对象；预览模式下会在应用前重新检查图层目录、隐藏、锁定、过滤状态以及当前地图是否仍为平面地图。星球地图不支持 AI 直接绘制。
+
+**道路描摹的 AI 识别失败或提示未配置。** 先在 AI 对话插件的“设置”中填写 Base URL、模型名与 API Key（两者共享同一份配置）。AI 识别遇到网络、HTTP、响应解析或空结果等运行期错误会自动回退到本地颜色描摹，并尝试用纯文字请求推荐颜色到道路图层的映射；提示中会说明回退原因与映射状态。未配置或配置无效时不会自动回退，请修正 AI 设置后重试；也可以直接点击“开始描摹”使用本地颜色描摹。
+
+**协作联机一直连不上或提示对称 NAT。** 确认双方都安装了 OFMP 且启用了协作联机插件，连接码完整复制并与角色匹配（邀请码给加入者、应答码给房主），并在约 60 秒窗口内完成交换。若双方处于公司/校园网或对称 NAT 后，ICE 可能无法穿透；可更换网络（例如同一局域网或手机热点）后重试。当前版本不含 TURN 中继或自动重连，断开或切换项目后需要重新生成邀请码/应答码。
+
+**协作联机加入后参考图片、锁定状态或视图变了。** 这是设计限制：只同步地图核心数据；加入者用房主项目替换当前项目时会清空参考图片/底图并保留本机偏好，隐藏/锁定状态按本机状态重新初始化；带 SVG 参考的文字对象在对方那里会变成普通文字；房主本机的 SVG 引用绑定会在收到对方编辑后保留。星球项目不支持协作联机。
 
 **在 Android 或浏览器中看不到可用插件。** 插件运行依赖桌面版 Electron 的受控桥接；Android 和普通网页环境不支持运行插件。
 
-**需要示例代码。** 参考 plugin-examples/ofmp.sample.hello/index.js（最小命令插件）、plugin-examples/ofmp.sample.stats/index.js（多命令、样式、项目读取、剪贴板和异步命令）与 plugin-examples/ofmp.ai.chat/index.js（右键菜单、onCleanup、HTTP 请求、设置存储、面板 UI 与通过 ofmp.drawing 直接绘制矢量对象）。
+**需要示例代码。** 参考同级仓库 OFMP-Plugin 的 plugins/ofmp.sample.hello/index.js（最小命令插件）、plugins/ofmp.sample.stats/index.js（多命令、样式、项目读取、剪贴板和异步命令）与 plugins/ofmp.ai.chat/index.js（右键菜单、onCleanup、HTTP 请求、设置存储、面板 UI 与通过 ofmp.drawing 直接绘制矢量对象）；协作联机示例见 plugins/ofmp.collab/index.js（WebRTC 手动信令、DataChannel 分片/背压、状态机、右侧抽屉与 ofmp.collab 同步）。
