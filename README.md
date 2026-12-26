@@ -1,4 +1,4 @@
-# Open Fictional Map Pointer (OFMP) 1.0
+# Open Fictional Map Pointer (OFMP) 1.0.1
 
 ## 中文
 OFMP 是一个离线运行的架空地图编辑器，提供平面地图、星球模式、铁路与工程绘制、图层样式、建筑生成和设施散布功能。桌面端使用 Electron，Android 端使用本地 WebView。

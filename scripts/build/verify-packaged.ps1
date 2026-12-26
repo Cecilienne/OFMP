@@ -7,7 +7,7 @@ $taskListener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Lo
 $taskListener.Start()
 $taskPort = $taskListener.LocalEndpoint.Port
 $taskListener.Stop()
-$taskExe = if ($ExecutablePath) { [IO.Path]::GetFullPath($ExecutablePath) } else { Join-Path $taskRoot 'release\1.0.0\OFMP-win32-x64\OFMP.exe' }
+$taskExe = if ($ExecutablePath) { [IO.Path]::GetFullPath($ExecutablePath) } else { Join-Path $taskRoot 'release\OFMP_Revision_1.0.1\OFMP.exe' }
 $taskProfile = Join-Path $taskOutput 'profile'
 $env:ELECTRON_RUN_AS_NODE = $null
 $taskArguments = @("--remote-debugging-port=$taskPort", "--user-data-dir=`"$taskProfile`"")
@@ -62,7 +62,7 @@ try {
  const manifest=await (await fetch('./package.json')).json();
  for(let n=0;n<50&&typeof window.__ofmpLoadProjectForTest!=='function';n++)await new Promise(r=>setTimeout(r,100));
  await window.__ofmpLoadProjectForTest(model.createProject());
- if(manifest.version!=='1.0.0'||!document.title.endsWith('OFMP 1.0')||document.getElementById('editJunctions')||document.getElementById('editRamps'))throw Error('Packaged smart-road build is outdated');
+ if(manifest.version!=='1.0.1'||!document.title.endsWith('OFMP 1.0.1')||document.getElementById('editJunctions')||document.getElementById('editRamps'))throw Error('Packaged smart-road build is outdated');
  const {deriveSmartProject}=await import('./src/smart-roads/model/derived-project.js');
  const p=model.createProject();model.addFeature(p,'primary',[{x:0,y:0},{x:100,y:0}],{extensions:{smartRoad:{enabled:true,mode:'divided'}}});
  if(deriveSmartProject(p).features.length<2)throw Error('Packaged smart-road generator failed');

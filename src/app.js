@@ -338,7 +338,7 @@ let planetFileName = '';
 const displayedProjectName = () => planetFileName || t(project.name);
 document.addEventListener('ofmp:localechange', () => {
   $('projectName').value = displayedProjectName();
-  document.title = displayedProjectName() + ' — OFMP 1.0';
+  document.title = displayedProjectName() + ' — OFMP 1.0.1';
 });
 let activeDragPerf = null,
   lastDragPerf = null;
@@ -818,7 +818,7 @@ function changed(label, options) {
     return;
   }
   if (nameOnly || referenceOnly || rasterOnly) {
-    if (nameOnly) document.title = displayedProjectName() + ' — OFMP 1.0';
+    if (nameOnly) document.title = displayedProjectName() + ' — OFMP 1.0.1';
     else if (rasterOnly) paintRasterReferenceDrag();
     else planetUI?.refreshReferences({ namesOnly: options.planetReferenceNamesOnly });
     $('undo').disabled = !history.length;
@@ -1834,7 +1834,7 @@ function renderFrame() {
         ? selected.length + ' 个对象'
         : '未选择';
   if ($('snapToolbar')) $('snapToolbar').classList.toggle('active', $('snap').checked);
-  document.title = displayedProjectName() + ' — OFMP 1.0';
+  document.title = displayedProjectName() + ' — OFMP 1.0.1';
   placeCameraView(view);
   retainedSceneWindow = sceneWindow(view, retainedSceneWindow, sceneBuffer());
   const sceneKey = sceneKeyFor(retainedSceneWindow, view);
@@ -5895,7 +5895,7 @@ async function saveProjectFile(saveAs = false) {
           project.name = planetFileName = projectFileName(saved);
           snapshotCache = persistedSnapshot = null;
           $('projectName').value = $('caption').textContent = project.name;
-          document.title = project.name + ' — OFMP 1.0';
+          document.title = project.name + ' — OFMP 1.0.1';
         }
       }
       await advanced?.flush();
