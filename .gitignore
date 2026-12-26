@@ -1,5 +1,6 @@
 node_modules/
 /tests/
+/Local-plugin/
 /release/
 /test-fixtures/
 *.log
