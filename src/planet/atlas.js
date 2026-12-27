@@ -539,7 +539,11 @@ function queryIds(atlas, planet, box, selectBucket = ids => ids) {
         ? -90
         : Math.min(from.latitude, to.latitude),
     north = box.y <= 1e-6 ? 90 : Math.max(from.latitude, to.latitude);
-  const fine = east - west < 1 && north - south < 1,
+  return geographicIds(atlas, { west, east, south, north }, selectBucket);
+}
+
+function geographicIds(atlas, { west, east, south, north }, selectBucket, useFine) {
+  const fine = useFine ?? (east - west < 1 && north - south < 1),
     side = fine ? 2 ** FINE_LEVEL : SIDE,
     index = fine ? atlas.fineTiles : atlas.tiles,
     ids = new Set(selectBucket(fine ? atlas.wideFine : atlas.wide));
@@ -955,7 +959,17 @@ export function planetWindow(
   window.relations=(project.relations||[]).filter(r=>r.type===ADMIN_RELATION && available.has(r.a)&&available.has(r.b)).map(r=>detached?structuredClone(r):r);
   if (local || detached || includeReferences) window.extensions.lineOverlaps = (project.extensions.lineOverlaps || [])
     .filter(r => available.has(r.above) && available.has(r.below)).map(r => ({ ...r }));
-  if(local)window.extensions.administrativeOrigin={featureIds:[...available],relationIds:window.relations.map(r=>r.id)};
+  if (local) {
+    // A boundary included as context for one place can also belong to a
+    // second place outside the window. Keep that membership out of the UI
+    // but do not let local topology maintenance discard it.
+    const external = (project.relations || []).filter(r =>
+      r.type === ADMIN_RELATION && available.has(r.b) && !available.has(r.a));
+    window.extensions.administrativeOrigin = {
+      featureIds: [...available], relationIds: window.relations.map(r => r.id),
+      external: structuredClone(external),
+    };
+  }
   if(local||detached)copyEngineering(project,window,local?{x:-box.x*scale,y:-box.y*scale,scale,projection:planet}:{projection:planet});
   else if(project.extensions.engineeringGuides){
     // Disposable display windows only read these records; copying every
@@ -978,9 +992,49 @@ export function planetWindow(
   return window;
 }
 
+// A rectangle away from the pole subtends one continuous angle interval.
+// Unwrap around its centre, not the map seam. Radial extrema can occur on
+// edges, so corner latitudes alone are insufficient.
+function polarRenderWindow(planet, box) {
+  const center = planetExtent(planet).width / 2;
+  const x = box.x - center, y = box.y - center;
+  const near = Math.hypot(Math.max(0, x, -x - box.w), Math.max(0, y, -y - box.h));
+  const far = Math.hypot(Math.max(Math.abs(x), Math.abs(x + box.w)),
+    Math.max(Math.abs(y), Math.abs(y + box.h)));
+  const degrees = 180 / (Math.PI * planet.radius);
+  const mid = geographicCoordinate({ x: box.x + box.w / 2, y: box.y + box.h / 2 }, planet).longitude;
+  const unwrap = lon => lon + 360 * Math.round((mid - lon) / 360);
+  const angles = [box.x, box.x + box.w].flatMap(x =>
+    [box.y, box.y + box.h].map(y => unwrap(geographicCoordinate({ x, y }, planet).longitude)));
+  const west = near < 0.01 ? -180 : Math.min(...angles) - 1e-7;
+  const east = near < 0.01 ? 180 : Math.max(...angles) + 1e-7;
+  const northPole = planet.editorProjection === 'north';
+  const maxRadius = far * degrees + 1e-7;
+  // Straight chords can run closer to the pole than either endpoint.
+  // Every non-wide fine-grid record spans at most 256 longitude cells.
+  const fine = east - west < 2 && (far - near) * degrees < 2;
+  const upper = fine ? Math.min(180, maxRadius / Math.cos(256 * Math.PI / 2 ** FINE_LEVEL)) : 180;
+  const lower = Math.max(0, near * degrees - 1e-7);
+  const bounds = { west: fine ? west : -180, east: fine ? east : 180,
+    south: northPole ? 90 - upper : lower - 90,
+    north: northPole ? 90 - lower : upper - 90 };
+  return { fine, bounds, intersects(rect) {
+    const span = rect.east - rect.west;
+    if (span < 0 || span >= 180) return true;
+    const nearest = northPole ? 90 - rect.north : 90 + rect.south;
+    const farthest = northPole ? 90 - rect.south : 90 + rect.north;
+    if (farthest < near * degrees - 1e-7 ||
+        nearest * Math.cos(span * Math.PI / 360) > maxRadius) return false;
+    if (east - west >= 360) return true;
+    const middle = (west + east) / 2;
+    const shift = 360 * Math.round((middle - (rect.west + rect.east) / 2) / 360);
+    return rect.east + shift >= west && rect.west + shift <= east;
+  }};
+}
+
 // Build the render request from the index on the UI side. The worker projects
 // and renders this batch; it never needs a second in-memory copy of the atlas.
-export function planetVectorData(project, box, { projection, layoutScale, labels }) {
+export function planetVectorData(project, box, { projection, layoutScale, labels, residentFeatures }) {
   return withProjectCatalog(project, () => withStyleResolutionCache(() => {
     const atlas = planetAtlas(project);
     const polar = polarMode(projection), side = planetExtent(projection).width;
@@ -1033,13 +1087,17 @@ export function planetVectorData(project, box, { projection, layoutScale, labels
       allowed.sort((a, b) => a - b);
       for (const index of allowed) yield ids[index];
     }
-    const ids = polar && Math.min(box.w, box.h) >= side * 0.5
-      ? visibleBucket(Object.keys(atlas.features)) : queryIds(atlas, projection, box, visibleBucket);
+    const overview = polar && Math.min(box.w, box.h) >= side * 0.5;
+    const sector = polar && !overview ? polarRenderWindow(projection, box) : null;
+    const ids = overview ? visibleBucket(Object.keys(atlas.features))
+      : sector ? geographicIds(atlas, sector.bounds, visibleBucket, sector.fine)
+      : queryIds(atlas, projection, box, visibleBucket);
     const corners = polar ? null : [
       geographicCoordinate({ x: box.x, y: box.y + box.h }, projection),
       geographicCoordinate({ x: box.x + box.w, y: box.y }, projection),
     ];
     const intersects = (rect) => {
+      if (sector) return sector.intersects(rect);
       if (!corners || box.w >= side) return true;
       const [sw, ne] = corners;
       if (rect.north < sw.latitude - 1e-7 || rect.south > ne.latitude + 1e-7) return false;
@@ -1080,6 +1138,9 @@ export function planetVectorData(project, box, { projection, layoutScale, labels
     };
     for (const id of candidates) {
       const feature = features[id] = atlas.features[id];
+      // A render worker with this exact feature in the same atlas revision
+      // already owns its outer ring, holes and native coordinate records.
+      if (residentFeatures?.get(id) === feature) continue;
       for (const node of feature.nodes) includeNode(node);
       for (const hole of feature.holes || []) for (const node of hole) includeNode(node);
     }

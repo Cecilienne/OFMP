@@ -3,7 +3,7 @@ import { refreshAndroidLayerColumns } from '../editor/ui/android-layer-columns.j
 import { matchesKey } from '../editor/input/bindings.js';
 import { t } from '../editor/ui/i18n.js';
 import { eyeIcon, lockIcon } from '../editor/ui/icons.js';
-import { ProgressiveVectorTiles } from './progressive-tiles.js';
+import { ProgressiveVectorTiles, obsoleteTile } from './progressive-tiles.js';
 import { canvasColor } from "../editor/model/style-theme.js";
 
 import { planetVectorSVG, circleClipPath } from "./vector-preview.js";
@@ -680,7 +680,7 @@ export function installPlanet({
     if(overviewTimer)return;
     overviewTimer = setTimeout(()=>{overviewTimer=null;++overviewToken;overview();},80);
   }
-  async function loadVectorTile(tile) {
+  async function loadVectorTile(tile, useful) {
     const pad=128/tile.scale, queryBox={x:tile.box.x-pad,y:tile.box.y-pad,w:tile.box.w+2*pad,h:tile.box.h+2*pad};
     const extent=planetExtent(tile.projection), pixels=Math.round(tile.pixels * Math.min(devicePixelRatio || 1,1.5) * renderQualityScale(settings(tile.project)));
     const bytes = await vectorBytes('tile:'+tile.key,tile.project,{
@@ -689,6 +689,7 @@ export function installPlanet({
         viewBox:{x:pad,y:pad,w:tile.box.w,h:tile.box.h},background:false,labels:true,compactTile:true,
         clipCircle:polarMode(tile.projection)?{x:extent.width/2-queryBox.x,y:extent.height/2-queryBox.y,r:extent.width/2}:null},
     });
+    if (!useful()) return obsoleteTile;
     const started = performance.now();
     const image = await vectorImage(bytes,()=>tile.project===getProject());
     const metrics = vectorClient.renderMetrics.findLast(sample => sample.channel === 'tile:' + tile.key);

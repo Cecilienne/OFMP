@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ProgressiveVectorTiles } from '../../src/planet/progressive-tiles.js';
+import { ProgressiveVectorTiles, obsoleteTile } from '../../src/planet/progressive-tiles.js';
 import { createProject,addFeature } from '../../src/editor/model/model.js';
 import { createPlanet } from '../../src/planet/project.js';
 import { importMap,cropMap } from '../../src/planet/transfer.js';
@@ -9,6 +9,36 @@ import { referencePoint } from '../../src/editor/geometry/reference-transform.js
 import { referenceRasterFrame,imageUV } from '../../src/planet/raster-geography.js';
 globalThis.crypto ??= webcrypto;
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
+
+test('skip obsolete decodes without retry delays or losing demand on exact tile edges', async () => {
+  const pending = [];
+  const tiles = new ProgressiveVectorTiles({
+    load: (tile, useful) => new Promise(resolve => pending.push({tile, useful, resolve})),
+    show() {}, remove() {}, concurrency: 1,
+  });
+  const move = x => tiles.update({sourceKey:'map', box:{x, y:0, w:512, h:256}, scale:1});
+  move(0);
+  await flush();
+  const old = pending.shift();
+  move(2048);
+  assert.equal(old.useful(), false);
+  old.resolve(obsoleteTile);
+  await flush();
+  assert.ok(!tiles.entries.has(old.tile.key));
+  for (let i = 0; i < 2; i++) {
+    const current = pending.shift();
+    assert.ok(current.useful());
+    current.resolve({});
+    await flush();
+  }
+  assert.equal(tiles.running, 0);
+  move(0);
+  await flush();
+  assert.equal(pending[0].tile.key, old.tile.key);
+  tiles.clear();
+  assert.equal(pending[0].useful(), false);
+  pending[0].resolve(obsoleteTile);
+});
 
 test('a half-rendered zoom level cannot double-paint translucent land over the fallback tiles', async () => {
   const pending = [], visible = new Set();

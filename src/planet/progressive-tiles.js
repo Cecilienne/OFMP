@@ -1,4 +1,5 @@
 const intersects=(a,b)=>a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y;
+export const obsoleteTile = Symbol('obsolete tile');
 
 // Camera updates only change demand. Work already in flight may finish and be
 // displayed during the gesture; moving again never invalidates a usable tile.
@@ -65,7 +66,17 @@ export class ProgressiveVectorTiles {
       const prior=this.entries.get(tile.key),failures=prior?.failures||0;
       const epoch=this.epoch;delete tile.error;tile.retryReady=false;tile.loading=true;this.entries.set(tile.key,tile);this.running++;
       const failed=error=>{tile.error=error;tile.failures=failures+1;tile.retryAt=this.now()+Math.min(30000,1000*2**Math.min(tile.failures-1,5));};
-      Promise.resolve().then(()=>this.load(tile)).then(image=>{
+      // Keep useful work during a gesture, including the previous zoom
+      // level while it still supplies fallback coverage. Skip decoding a
+      // superseded intermediate level or an entirely offscreen tile.
+      const useful = () => epoch === this.epoch &&
+        (this.wanted.some(item => item.key === tile.key) ||
+          (tile.scale === this.displayScale && this.viewBox && intersects(tile.box, this.viewBox)));
+      Promise.resolve().then(()=>useful() ? this.load(tile, useful) : obsoleteTile).then(image=>{
+        if (image === obsoleteTile) {
+          if (this.entries.get(tile.key) === tile) this.entries.delete(tile.key);
+          return;
+        }
         if(epoch!==this.epoch){image?.close?.();return;}
         if(!image){failed(Error('Tile was unavailable'));return;}
         tile.image=image;this.entries.delete(tile.key);this.entries.set(tile.key,tile);

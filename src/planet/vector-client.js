@@ -2,6 +2,12 @@ import {styleContext} from '../editor/model/style-context.js';
 import { planetVectorData } from './atlas.js';
 const transparentTile = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>').buffer;
 const windowFeatureLimit = 16000, windowNodeLimit = 160000;
+// A pooled subset must not keep the whole previous atlas alive when a new
+// project opens on an empty tile (which does not publish a new pool).
+function sameWindowSource(pool, key, source) {
+  return pool && pool.key === key && pool.revision === source?.geometryRevision &&
+    (source ? pool.owner?.has(source) : !pool.owner);
+}
 export class PlanetVectorClient {
   constructor() {
     this.worker = new Worker(new URL("./vector-worker.js", import.meta.url), {
@@ -144,11 +150,16 @@ export class PlanetVectorClient {
     if (args.visible === false) return transparentTile;
     await this.boot;
     const started = performance.now();
-    const window = planetVectorData(project, args.queryBox || args.box, {
+    const source = project.extensions.planetAtlas;
+    const pool = this.windowPool;
+    const resident = source && sameWindowSource(pool, contextKey, source);
+    const collect = residentFeatures => planetVectorData(project, args.queryBox || args.box, {
       projection: args.projection,
       layoutScale: args.options.layoutScale ?? args.options.scale,
       labels: args.options.labels,
+      residentFeatures,
     });
+    const window = collect(resident ? pool.features : undefined);
     if (args.options.background === false && Object.keys(window.extensions.planetAtlas.features).length === 0)
       return transparentTile;
     if (this.renderContextKey !== contextKey) {
@@ -160,23 +171,31 @@ export class PlanetVectorClient {
     delete window.styles;
     const { planet, planetAtlas, planetPlacements } = window.extensions;
     window.extensions = { planet, planetAtlas, planetPlacements };
-    const packet = this.windowPacket(window, contextKey);
+    const packet = this.windowPacket(window, contextKey, source, resident ? collect : null);
     return this.call({ type: 'render', channel, args, ...packet, contextKey }, channel, performance.now() - started);
   }
-  windowPacket(window, contextKey) {
+  windowPacket(window, contextKey, source, refill) {
     const atlas = window.extensions.planetAtlas;
     const candidateIds = Object.keys(atlas.features), nodeIds = Object.keys(atlas.nodes);
-    if (candidateIds.length > windowFeatureLimit || nodeIds.length > windowNodeLimit) return { window };
+    const oversized = candidateIds.length > windowFeatureLimit || nodeIds.length > windowNodeLimit;
     const pool = this.windowPool;
-    let reuse = pool?.key === contextKey, features = [], nodes = [];
-    if (reuse) {
+    let reuse = sameWindowSource(pool, contextKey, source), features = [], nodes = [];
+    if (reuse && !oversized) {
       features = candidateIds.filter(id => pool.features.get(id) !== atlas.features[id]);
       nodes = nodeIds.filter(id => pool.nodes.get(id) !== atlas.nodes[id]);
       reuse = pool.features.size + features.length <= windowFeatureLimit &&
         pool.nodes.size + nodes.length <= windowNodeLimit;
     }
+    // A reset discards all resident nodes, including those skipped above.
+    // Recollect only on rollover, before changing the worker's pool version.
+    if (refill && (!reuse || oversized)) {
+      window.extensions.planetAtlas = refill().extensions.planetAtlas;
+      return this.windowPacket(window, contextKey, source);
+    }
+    if (oversized) return { window };
     if (!reuse) {
-      this.windowPool = { key: contextKey, version: (pool?.version || 0) + 1, features: new Map(), nodes: new Map() };
+      this.windowPool = { key: contextKey, owner: source && new WeakSet([source]), revision: source?.geometryRevision,
+        version: (pool?.version || 0) + 1, features: new Map(), nodes: new Map() };
       features = candidateIds;
       nodes = nodeIds;
     }
