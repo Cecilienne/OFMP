@@ -137,10 +137,10 @@ test('representative OSM text branches resolve to their source zoom rules', () =
   const point = (category, name = '测试地点') => addFeature(p, category, [{ x: 0, y: 0 }], { name });
   const primary = resolvedTextStyle(p, line('primary'), 13);
   assert.deepEqual({ sizePx: primary.sizePx, color: primary.color, spacingPx: primary.spacingPx, position: primary.position },
-    { sizePx: 10, color: '#000000', spacingPx: 300, position: 'line' });
+    { sizePx: 8, color: '#000000', spacingPx: 300, position: 'line' });
   const rail = resolvedTextStyle(p, line('rail'), 19);
   assert.deepEqual({ sizePx: rail.sizePx, spacingPx: rail.spacingPx, dy: rail.dy, haloColor: rail.haloColor },
-    { sizePx: 13, spacingPx: 900, dy: undefined, haloColor: 'rgba(255,255,255,0.6)' });
+    { sizePx: 12, spacingPx: 600, dy: undefined, haloColor: 'rgba(255,255,255,0.6)' });
   const river = resolvedTextStyle(p, line('river'), 14);
   assert.deepEqual({ sizePx: river.sizePx, color: river.color, fontStyle: river.fontStyle, haloColor: river.haloColor },
     { sizePx: 12, color: '#4d80b3', fontStyle: 'italic', haloColor: 'rgba(255,255,255,0.6)' });
@@ -148,7 +148,7 @@ test('representative OSM text branches resolve to their source zoom rules', () =
   assert.equal(state.fontStyle, 'italic');
   const footbridge = resolvedTextStyle(p, line('footbridge'), 17);
   assert.deepEqual({ sizePx: footbridge.sizePx, offsetPx: footbridge.offsetPx, haloColor: footbridge.haloColor },
-    { sizePx: 13, offsetPx: 9, haloColor: 'rgba(255,255,255,0.6)' });
+    { sizePx: 11, offsetPx: 9, haloColor: 'rgba(255,255,255,0.6)' });
 });
 
 test('dense z16 road networks retain a useful number of distinct road labels', () => {
@@ -209,3 +209,49 @@ test('line-label collision boxes use the source text margin instead of an editor
   const distinct = new Set(marks.map(mark => mark.id));
   assert.ok(distinct.size >= 20, `tight z16 tertiary network retained only ${distinct.size}/${roads.length} road labels`);
 });
+
+// OSM Carto 104dc51f roads.mss #railways-text-name and #roads-text-name.
+for (const preset of [...styleBundles, JSON.parse(fs.readFileSync('assets/style-presets/bright.style', 'utf8'))]) {
+  test(preset.name + ' names have stable zoom thresholds and never shrink while zooming in', () => {
+    const p=createProject();
+    applyStyleBundle(p,preset,{replace:true});
+    for (const c of categories) {
+      const f={category:c.id,geometry:c.geometry,style:{},nodes:[]};
+      let last=0;
+      for (let z=0;z<=24;z++) {
+        const s=resolvedTextStyle(p,f,z);
+        if (s.opacity===0 || z<s.minZoom || z>s.maxZoom) continue;
+        assert.notEqual(s.minZoom,24,c.id);
+        if (s.sizePx==null) continue;
+        assert.ok(s.sizePx>=last,c.id+' shrank at '+z);
+        last=s.sizePx;
+      }
+    }
+  });
+}
+for(const preset of styleBundles) {
+  test(preset.name+' real line labels at zoom transitions',()=>{
+    const p=createProject();
+    applyStyleBundle(p,preset,{replace:true});
+    for (const [id,start,sizes] of [
+      ['rail',14,[10,10,10,11,11,12]],['rail_highspeed',11,[10,10,10,10,10,10,11,11,12]],
+      ['rail_preserved',17,[10,10,11]],['primary',13,[8,9,10,10,11,11,12]],
+      ['bridleway',16,[9,11,11,11]],
+    ]) {
+      const f=addFeature(p,id,[{x:0,y:100},{x:50000,y:100}],{name:'Test',extensions:{smartRoad:{enabled:false}}});
+      const marks=z=>labelLayout(p,[f],2**z/156543.033928).filter(m=>m.id===f.id);
+      assert.equal(marks(start-0.25).length,0,id);
+      sizes.forEach((size,i)=>assert.equal(marks(start+i)[0]?.size,size,id+' z'+(start+i)));
+    }
+    for(const [id,start] of Object.entries({natural_cape:14,natural_peninsula:16,historic_city_gate:17,
+      man_made_ceremonial_gate:17,vehicle_inspection:17,public_bookcase:19,parcel_locker:19,information:19})){
+      const f=addFeature(p,id,[{x:100,y:100}],{name:'Test'});
+      assert.equal(labelLayout(p,[f],2**(start-1)/156543.033928).length,0,id);
+      assert.equal(labelLayout(p,[f],2**start/156543.033928)[0]?.size,10,id);
+    }
+    for(const id of ['bench','traffic_signals','crossing']){
+      const f=addFeature(p,id,[{x:100,y:100}],{name:'Hidden'});
+      assert.equal(labelLayout(p,[f],2**24/156543.033928).length,0,id);
+    }
+  });
+}

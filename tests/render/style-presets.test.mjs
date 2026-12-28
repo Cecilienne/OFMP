@@ -338,7 +338,7 @@ test('OSM road labels remain visible at their official starting zooms', () => {
   assert.equal(bundle.styles.tertiary.label.minZoom, 14);
   assert.equal(bundle.styles.street.label.minZoom, 15);
   assert.equal(bundle.styles.service.label.minZoom, 16);
-  assert.equal(bundle.styles.rail.label.minZoom, 17);
+  assert.equal(bundle.styles.rail.label.minZoom, 14);
   assert.equal(bundle.styles.rail_highspeed.label.minZoom, 11);
 });
 
@@ -346,11 +346,11 @@ test('OSM road label sizes follow the authored Carto zoom bands', () => {
   const p=createProject();
   applyStyleBundle(p,JSON.parse(fs.readFileSync('assets/style-presets/osm-carto.style','utf8')),{replace:true});
   const expected={
-    motorway:[[13,10],[14,11],[15,12],[17,13],[19,12]],
-    secondary:[[13,10],[14,11],[15,12],[17,13],[19,12]],
-    tertiary:[[14,11],[17,13],[19,12]],
-    street:[[15,10],[16,11],[17,13],[19,12]],
-    service:[[16,11],[17,13]],
+    motorway:[[13,8],[14,9],[15,10],[17,11],[19,12]],
+    secondary:[[13,8],[14,9],[15,10],[17,11],[19,12]],
+    tertiary:[[14,9],[17,11],[19,12]],
+    street:[[15,8],[16,9],[17,11],[19,12]],
+    service:[[16,9],[17,11]],
   };
   for(const [category,bands] of Object.entries(expected)){
     const f=addFeature(p,category,[{x:0,y:0},{x:5000,y:0}],{name:'道路文字'});
