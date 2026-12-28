@@ -8360,6 +8360,7 @@ $('layerList').addEventListener(
 $('joinPaths').onclick = mergeSelected;
 $('breakPaths').onclick = disconnectSelected;
 roadJunctionUI = installRoadJunctionTools({
+  getSelectedNodes: () => nodeSet,
   preferencesChanged: () => { snapshotCache = null; dirty = true; },
   renderTabs: propertyTabs,
   map,

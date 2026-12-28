@@ -191,6 +191,45 @@ function endpointOn(project, branch, base, tolerance) {
   );
 }
 
+// Intersect the terminal tangent with finite segments of the target. Move
+// only the endpoint in the trial path, never the live project or the base.
+function extendedJoin(project, features, view, options) {
+  const candidates = [];
+  for (const branch of features) {
+    if (branch.nodes[0] === branch.nodes.at(-1)) continue;
+    const base = features.find(f => f !== branch);
+    const target = pointsOf(project, base);
+    for (const atStart of [false, true]) {
+      const id = branch.nodes.at(atStart ? 0 : -1);
+      const p = project.nodes[id], q = project.nodes[branch.nodes.at(atStart ? 1 : -2)];
+      const dx = p.x-q.x, dy = p.y-q.y;
+      const gap = nearestOnPoints(target,p)?.d;
+      if (!Number.isFinite(gap)) continue;
+      for (let i=1; i<target.length; i++) {
+        const a=target[i-1], b=target[i], ux=b.x-a.x, uy=b.y-a.y;
+        const det=dx*uy-dy*ux;
+        if (Math.abs(det)<EPSILON) continue;
+        const t=((a.x-q.x)*uy-(a.y-q.y)*ux)/det;
+        const u=((a.x-q.x)*dy-(a.y-q.y)*dx)/det;
+        if (t<=0 || u<0 || u>1) continue;
+        const crossing={x:q.x+t*dx,y:q.y+t*dy};
+        if (!inView(crossing,view)) continue;
+        const nodes=Object.create(project.nodes);
+        nodes[id]=crossing;
+        const branchFlowsInto=atStart ? flowSign(branch)<0 : flowSign(branch)>0;
+        const item=connectorAt({nodes},branchFlowsInto?branch:base,branchFlowsInto?base:branch,crossing,options);
+        if (!item) continue;
+        const tangent=branchFlowsInto?item.start:item.end;
+        if ((tangent.x-q.x)*dx+(tangent.y-q.y)*dy<=EPSILON) continue;
+        candidates.push({...item, base, branch, branchFlowsInto, endpoint:{atStart,point:crossing},
+          extension:t>1 && distance(q,tangent)>distance(q,p) ? [p,tangent] : null,
+          movedEndpoint:id, gap, shift:distance(p,crossing)});
+      }
+    }
+  }
+  return candidates.sort((a,b)=>a.gap-b.gap || a.shift-b.shift)[0];
+}
+
 export function joinPreview(project, features, cursor, view, options = {}) {
   validateConnectionSelection(features, 'join');
   const tolerance = Math.max(0.25, Number(options.endpointTolerance) || 2);
@@ -203,6 +242,10 @@ export function joinPreview(project, features, cursor, view, options = {}) {
         .filter(entry => entry.endpoint),
     }))
     .filter((entry) => entry.branches.length);
+  if (features.length === 2 && !bases.some(g=>g.branches.some(b=>b.endpoint.hit.d<EPSILON))) {
+    const candidate=extendedJoin(project,features,view,options);
+    if (candidate) return [candidate];
+  }
   if (!bases.length) throw Error('接入要求路径的起点或终点位于目标路径上');
   bases.sort((a, b) => {
     const da = Math.min(...a.branches.map((entry) => distance(entry.endpoint.point, cursor || entry.endpoint.point)));
@@ -235,6 +278,7 @@ export function joinPreview(project, features, cursor, view, options = {}) {
 
 function replaceNodes(project, feature, points) {
   const old = new Set(feature.nodes);
+  const first=feature.nodes[0], last=feature.nodes.at(-1);
   feature.nodes = points.map((point) => {
     const id = point.id && project.nodes[point.id] ? point.id : uid();
     project.nodes[id] ??= { x: point.x, y: point.y };
@@ -243,7 +287,15 @@ function replaceNodes(project, feature, points) {
   });
   for (const id of old)
     if (!project.features.some((other) => other !== feature && other.nodes.includes(id))) delete project.nodes[id];
-  feature.spans = [];
+  // Retain structure boundaries on the unchanged part of a joined road.
+  const retained=new Set(feature.nodes);
+  feature.spans = (feature.spans || []).filter(span=>{
+    for (const key of ['from','to']) {
+      if (span[key]===first) span[key]=feature.nodes[0];
+      if (span[key]===last) span[key]=feature.nodes.at(-1);
+    }
+    return retained.has(span.from) && retained.has(span.to);
+  });
   feature.style = { ...feature.style, startCap: 'round', endCap: 'round' };
 }
 
@@ -269,7 +321,8 @@ export function applyJoin(project, preview, options = {}) {
   const changed = [];
   for (const item of preview) {
     const branch = item.branch,
-      path = measure(branch.nodes.map(id => ({ ...project.nodes[id], id }))),
+      path = measure(branch.nodes.map(id => id === item.movedEndpoint
+        ? item.crossing : { ...project.nodes[id], id })),
       branchStation = item.branchFlowsInto ? item.aStation : item.bStation,
       retained = item.endpoint.atStart
         ? sliceLine(path, branchStation, path.length)
@@ -305,6 +358,73 @@ export function applyJoin(project, preview, options = {}) {
     changed.push(branch);
   }
   return changed;
+}
+
+// Plan each ring before changing any vertices. Adjacent fillets share
+// their edge budget, including the last-to-first edge of a polygon.
+export function cornerPreview(project, selected, nodeIds, options={}) {
+  const result=[];
+  const owners=new Set(selected);
+  for (const feature of project.features) {
+    if (!owners.has(feature.id) || !['line','polygon'].includes(feature.geometry)) continue;
+    for (const ring of [feature.nodes,...(feature.holes || [])]) {
+      const repeated=ring[0]===ring.at(-1);
+      const closed=repeated || feature.geometry==='polygon';
+      const ids=repeated?ring.slice(0,-1):ring;
+      const n=ids.length;
+      const cuts=ids.map((id,i)=>{
+        if (!nodeIds.has(id) || (!closed && (!i || i===n-1))) return null;
+        const a=project.nodes[ids[(i+n-1)%n]], p=project.nodes[id], b=project.nodes[ids[(i+1)%n]];
+        const left=distance(a,p), right=distance(p,b);
+        if (Math.min(left,right)<EPSILON) return null;
+        const ux=(p.x-a.x)/left, uy=(p.y-a.y)/left, vx=(b.x-p.x)/right, vy=(b.y-p.y)/right;
+        const turn=Math.atan2(Math.abs(ux*vy-uy*vx),ux*vx+uy*vy);
+        if (turn<EPSILON || Math.PI-turn<EPSILON) return null;
+        const cut=Math.min((options.radius || 18)*Math.tan(turn/2),left,right);
+        return {p,ux,uy,vx,vy,cut,left,right};
+      });
+      cuts.forEach((c,i)=>{
+        if (!c) return;
+        const {p,ux,uy,vx,vy,cut,left,right}=c;
+        const prev=cuts[(i+n-1)%n]?.cut || 0, next=cuts[(i+1)%n]?.cut || 0;
+        const d=cut*Math.min(1,0.999*left/(cut+prev),0.999*right/(cut+next));
+        if (d<EPSILON) return;
+        const points=circularConnection({x:p.x-d*ux,y:p.y-d*uy,dx:ux,dy:uy},
+          {x:p.x+d*vx,y:p.y+d*vy,dx:vx,dy:vy},options.precision || 2);
+        result.push({feature,ring,i,crossing:p,points});
+      });
+    }
+  }
+  return result;
+}
+
+export function applyCorners(project, preview, options={}) {
+  const changes=new Map(), removed=new Set(), features=new Set();
+  for (const {feature,ring,i,points} of preview) {
+    const simple=options.simplifyGenerated?simplifyPolylinePoints(points,autoSimplifyTolerance(project)):points;
+    const ids=(simple.length<3?points:simple).map(({x,y})=>{
+      const id=uid();
+      project.nodes[id]={x,y};
+      return id;
+    });
+    if (!changes.has(ring)) changes.set(ring,new Map());
+    changes.get(ring).set(i,ids);
+    removed.add(ring[i]);
+    features.add(feature);
+    for (const span of feature.spans || [])
+      for (const key of ['from','to']) if (span[key]===ring[i]) span[key]=ids[Math.floor(ids.length/2)];
+  }
+  for (const [ring,arcs] of changes) {
+    const repeated=ring[0]===ring.at(-1);
+    const old=ring.slice(0,repeated?-1:ring.length);
+    ring.length=0;
+    old.forEach((id,i)=>{for(const node of arcs.get(i) || [id]) ring.push(node);});
+    if (repeated) ring.push(ring[0]);
+  }
+  for (const f of project.features)
+    for (const ring of [f.nodes,...(f.holes || [])]) for (const id of ring) removed.delete(id);
+  for (const id of removed) delete project.nodes[id];
+  return [...features];
 }
 
 export function addConnectors(project, preview, options = {}) {

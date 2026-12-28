@@ -8,6 +8,7 @@ import { propertyTabs } from '../../smart-roads/ui/property-tabs.js';
 import { autoSimplifyControls } from './simplify-controls.js';
 import { connectionSelection, materializeConnectionSelection } from '../geometry/connection-selection.js';
 import {
+  cornerPreview, applyCorners,
   addConnectors,
   addRoundabout,
   applyJoin,
@@ -43,6 +44,7 @@ export function installRoadJunctionTools({
   getProject,
   getActive = () => null,
   getSelected,
+  getSelectedNodes = () => new Set(),
   getScene = () => project(),
   hitRoad,
   getView,
@@ -81,6 +83,7 @@ export function installRoadJunctionTools({
     [...MODES].map((name) => [name, document.querySelector(`[data-road-tool="${name}"]`)]),
   );
   const project = () => getProject();
+  const rounding = () => mode !== 'road-roundabout' && getSelectedNodes().size > 0;
   const selection = () => connectionSelection(project(), getSelected(), getScene());
   const features = () => selection().features;
   const consume = (event) => {
@@ -133,6 +136,10 @@ export function installRoadJunctionTools({
       if (mode === 'road-roundabout') {
         preview = center && radius > 0 ? [{ points: roundaboutPoints(center, radius, settings.precisionDegrees) }] : [];
       } else {
+        if (rounding()) {
+          preview = cornerPreview(project(), getSelected(), getSelectedNodes(), settings);
+          return;
+        }
         const { scene, features: selected } = selection();
         if (selected.length < 2) {
           preview = [];
@@ -155,7 +162,7 @@ export function installRoadJunctionTools({
       return;
     }
     if (next !== 'road-roundabout') {
-      const selected = selection().features;
+      const selected = getSelectedNodes().size ? [] : selection().features;
       const defaults = connectionDefaults(selected);
       const proposed = {
         ...defaults,
@@ -179,7 +186,7 @@ export function installRoadJunctionTools({
     center = null;
     radius = 0;
     radiusLocked = false;
-    setTool(next);
+    setTool(next, false, {preserveSelection: next !== 'road-roundabout'});
     updateButtons();
     calculate();
     redraw();
@@ -216,8 +223,7 @@ export function installRoadJunctionTools({
       return;
     }
     try {
-      const { features: selected } = selection();
-      validateConnectionSelection(selected, mode === 'road-join' ? 'join' : 'connector');
+      if (!rounding()) validateConnectionSelection(selection().features, mode === 'road-join' ? 'join' : 'connector');
     } catch (error) {
       notify(error.message);
       return;
@@ -228,6 +234,13 @@ export function installRoadJunctionTools({
     const label = mode === 'road-join' ? '生成接入道' : '生成渠化道';
     if (
       edit(() => {
+        if (rounding()) {
+          const corners = cornerPreview(project(), getSelected(), getSelectedNodes(), settings);
+          const changed = applyCorners(project(), corners, settings);
+          for (const feature of changed) connectRoad(feature);
+          select(changed.map(f => f.id));
+          return;
+        }
         const paths = materializeConnectionSelection(project(), selection());
         preview =
           mode === 'road-join'
@@ -334,6 +347,7 @@ export function installRoadJunctionTools({
     }
     cursor = point(event);
     if (mode !== 'road-roundabout') {
+      if (rounding()) return commit();
       const target = hitRoad(cursor);
       if (target && !getSelected().includes(target.id)) {
         if (!target.extensions?.smartRoad?.enabled && !['yes', '-1'].includes(target.properties?.oneway))
@@ -447,7 +461,7 @@ export function installRoadJunctionTools({
       section.append(row);
     };
 
-    if (mode === 'road-connector') {
+    if (mode === 'road-connector' && !rounding()) {
       const row = document.createElement('label');
       row.textContent = '生成道路图层';
       const choice = document.createElement('select');
@@ -502,6 +516,7 @@ export function installRoadJunctionTools({
     if (!mode) return '';
     const scale = getScale();
     const paths = preview
+      .flatMap(item=>item.extension ? [item,{points:item.extension}] : [item])
       .map(
         (item) =>
           `<path d="${item.points.map((point, index) => `${index ? 'L' : 'M'}${point.x},${point.y}`).join('')}" fill="none" stroke="#14785f" stroke-width="${2 / scale}" stroke-dasharray="${3 / scale} ${3 / scale}" opacity=".72"/>`,

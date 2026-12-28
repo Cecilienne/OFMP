@@ -6,6 +6,7 @@ globalThis.crypto ??= webcrypto;
 
 import { addFeature, category, createProject, validateProject } from "../../src/editor/model/model.js";
 import {
+  cornerPreview, applyCorners,
   addConnectors,
   addRoundabout,
   applyJoin,
@@ -184,4 +185,41 @@ test('桥梁、地面和隧道区段都保存各自高度层级', () => {
       ['tunnel', -3],
     ],
   );
+});
+
+for (const y of [-60,35]) for (const reverse of [false,true]) {
+  test('join by moving terminal tangent '+y+' reverse '+reverse,()=>{
+    const p=createProject(),base=road(p,[{x:-100,y:0},{x:100,y:0}]);
+    const pts=[{x:0,y:-120},{x:0,y}];
+    const branch=road(p,reverse?pts.reverse():pts,reverse?'-1':'yes');
+    const before=JSON.stringify(p);
+    const plan=joinPreview(p,[branch,base],null,null,{radius:10});
+    assert.equal(JSON.stringify(p),before);
+    assert.equal(plan[0].branch,branch);
+    applyJoin(p,plan);
+    const points=branch.nodes.map(id=>p.nodes[id]);
+    if(reverse)points.reverse();
+    assert.equal(points[0].y,-120);
+    assert.ok(Math.abs(points[1].y+10)<1e-6);
+    assert.ok(Math.abs(points.at(-1).x-10)<1e-6);
+    validateProject(p);
+  });
+}
+test('nearest feasible endpoint wins independent of selection order',()=>{
+  const p=createProject(),a=road(p,[{x:-90,y:0},{x:30,y:0}]),b=road(p,[{x:0,y:-10},{x:0,y:100}]);
+  for(const paths of [[a,b],[b,a]]) assert.equal(joinPreview(p,paths,null,null,{radius:5})[0].branch,b);
+});
+test('round selected adjacent vertices across a path and polygon including its seam',()=>{
+  const p=createProject(),a=road(p,[{x:0,y:0},{x:50,y:0},{x:50,y:100}]);
+  const b=addFeature(p,'park',[{x:100,y:100},{x:120,y:100},{x:120,y:120},{x:100,y:120}]);
+  const all=new Set([...a.nodes,...b.nodes]);
+  const before=JSON.stringify(p);
+  const plan=cornerPreview(p,[a.id,b.id],all,{radius:18});
+  assert.equal(plan.length,5);
+  assert.equal(JSON.stringify(p),before);
+  applyCorners(p,plan,{simplifyGenerated:true});
+  assert.ok(a.nodes.length>3 && b.nodes.length>4);
+  assert.ok(all.has(a.nodes[0]) && all.has(a.nodes.at(-1)));
+  assert.ok(b.nodes.every(id=>!all.has(id)));
+  validateProject(p);
 });
