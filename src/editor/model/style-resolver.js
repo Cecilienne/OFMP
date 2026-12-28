@@ -138,6 +138,12 @@ const PAINT_KEYS = Object.freeze([
   'areaStrokeWidthPx',
   'areaStrokeMinAreaPx',
   'areaStrokeOpacity',
+  'areaStrokePosition',
+  'areaInnerWidthPx',
+  'fillOpacity',
+  'areaFillMinAreaPx',
+  'textureOverlay',
+  'lineBlend',
   'roadRef',
 ]);
 const LABEL_STYLE_KEYS = Object.freeze([
@@ -201,7 +207,8 @@ export function initializeObjectPaint(project, features = project.features || []
     let paint = paintByLayer.get(feature.category);
     if (!paint) {
       const defaults = project.styles?.[feature.category] || {};
-      paint = PAINT_KEYS.filter((key) => !['occlusionStructure', 'iconCollision', 'iconCollisionPriority'].includes(key) &&
+      paint = PAINT_KEYS.filter((key) => !['occlusionStructure', 'iconCollision', 'iconCollisionPriority',
+        'lineBlend', 'textureOverlay', 'areaStrokePosition', 'fillOpacity', 'areaFillMinAreaPx', 'areaInnerWidthPx'].includes(key) &&
         defaults[key] !== undefined &&
         !(isTextFeature(feature) && pointIconKeys.has(key)))
         .map((key) => [key, defaults[key]]);

@@ -90,6 +90,7 @@ const files = [
   "tests/model/shared-performance-contract.test.mjs",
   "tests/planet/vector-sync-performance.test.mjs",
   "tests/render/paint-order-totality.test.mjs",
+  "tests/render/paint-stages.test.mjs",
   "tests/planet/history-performance.test.mjs",
   "tests/model/misc-refinements.test.mjs",
   "tests/model/project-layers.test.mjs",

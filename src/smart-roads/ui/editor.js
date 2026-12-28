@@ -57,9 +57,9 @@ export function installSmartRoadEditor({
     const current = scene();
     const paintedId = event.target.closest?.('[data-smart-child]')?.dataset.smartChild;
     const paintedChild = paintedId && current.features.find((feature) => feature.id === paintedId);
-    const target = event.target.closest?.('[data-id],[data-casing]');
+    const target = event.target.closest?.('[data-id],[data-casing],[data-stroke-background]');
     const direct = paintedChild ||
-      project().features.find((feature) => feature.id === (target?.dataset.id || target?.dataset.casing));
+      project().features.find((feature) => feature.id === (target?.dataset.id || target?.dataset.casing || target?.dataset.strokeBackground));
     const child = direct?.extensions?.smartPart?.band ? direct :
       !direct || direct.extensions?.smartRoad?.enabled ? nearestBand(q) : null;
     if (child && !editable(child)) return false;

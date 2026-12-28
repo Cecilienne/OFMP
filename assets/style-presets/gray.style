@@ -1948,7 +1948,6 @@
     },
     "military": {
       "color": "#ff5555",
-      "opacity": 0.08,
       "label": {
         "sizePx": 10,
         "weight": 400,
@@ -1974,7 +1973,8 @@
         "backgroundOpacity": 0.08,
         "minZoom": 13
       },
-      "areaStrokeOpacity": 0.24
+      "areaStrokeOpacity": 0.24,
+      "areaStrokePosition": "inside"
     },
     "religious": {
       "color": "#f3eef3",
@@ -9682,10 +9682,18 @@
       "military": [
         {
           "minZoom": 8,
+          "maxZoom": 12,
+          "style": {
+            "areaStrokeMinAreaPx": 900,
+            "areaFillMinAreaPx": 900,
+            "fillOpacity": 0.08
+          }
+        },
+        {
+          "minZoom": 8,
           "maxZoom": 14,
           "style": {
-            "areaStrokeWidthPx": 1,
-            "areaStrokeMinAreaPx": 900
+            "areaStrokeWidthPx": 1
           }
         },
         {
@@ -9702,13 +9710,6 @@
             "label": {
               "areaMinPx": 0
             }
-          }
-        },
-        {
-          "minZoom": 13,
-          "maxZoom": 24,
-          "style": {
-            "opacity": 1
           }
         }
       ],

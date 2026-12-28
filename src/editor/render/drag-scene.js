@@ -1,10 +1,12 @@
 // Patch moved geometry in its existing painter positions. Appending a small
 // scene on top of the map changes bridge/building/road ordering during a drag.
 export const dragPaintSelector =
-  '[data-id],[data-casing],[data-label],[data-direction],[data-width-transition-features]';
+  '[data-id],[data-casing],[data-stroke-background],[data-texture-owner],[data-label],[data-direction],[data-width-transition-features]';
 const attributes = [
   'data-id',
   'data-casing',
+  'data-stroke-background',
+  'data-texture-owner',
   'data-label',
   'data-direction',
   'data-width-transition-features',

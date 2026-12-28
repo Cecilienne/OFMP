@@ -7,7 +7,7 @@ import {withDisplayZoom}from '../state/display-zoom.js';
 import {sharedOutlinePlan}from'./shared-outline.js';
 import { vectorExclusion } from './vector-exclusion.js';
 import { lineBuffer } from '../../building/src/parcel-geometry.mjs';
-import {areaOutlinePaths}from'./area-outline.js';
+import { areaFillOpacity, areaOutlinePaths } from './area-outline.js';
 import { displayCarriageways } from '../../smart-roads/model/display-carriageways.js';
 import { joinedRoadEnds, RoadTerminalIndex } from './junction-terminals.js';
 import { featureOpacity } from '../model/layer-opacity.js';
@@ -18,17 +18,15 @@ import { referenceVisible, referenceOpacity } from '../model/reference-layer.js'
 import { nodeWindow, viewportBounds } from '../geometry/node-window.js';
 import { mapSymbol } from './map-symbols.js';
 import { linePatternMarkup, visibleLineRange } from './line-pattern.js';
-import { compareGrade, structureRank, paintStructure, paintClass, preparedPaintOrder } from '../geometry/paint-order.js';
+import { structureRank, paintStructure, paintClass, preparedPaintOrder, netArea, sourceArea, trafficArea } from '../geometry/paint-order.js';
 import { rings } from '../geometry/rings.js';
 import { junctions } from './junctions.js';
-import { roadPaintOrder } from '../state/settings.js';
 import { category } from '../model/model.js';
 import { withProjectCatalog } from '../model/project-catalog.js';
 import { isRoad, isRail } from '../model/catalog.js';
 import { settings, osmZoom } from '../state/settings.js';
 import { VectorTileCache, arrowLayout } from './tiles.js';
 import { directionVisible } from './scale.js';
-import { polygonArea } from '../geometry/line-math.js';
 import { oceanSurface, surfacePath, waterSurfaceLayout, isWaterCutout, isWaterSurface } from '../geometry/water-surfaces.js';
 import { resolvedStyle, lineFamily, withStyleResolutionCache } from '../model/style-resolver.js';
 export { arrowLayout };
@@ -403,6 +401,17 @@ function strokeRegion(p, f, width, scale) {
   }
   return region;
 }
+function hasStrokeBackground(s) {
+  return s.casingPattern !== 'none' && Number(s.backgroundWidthPx) > 0 && !!s.backgroundColor;
+}
+function strokeBackground(p, f, scale) {
+  const s = featureStyle(p, f, scale);
+  if (f.extensions?.displaySurfaceOnly || !hasStrokeBackground(s)) return '';
+  const opacity = s.opacity === undefined ? '' : ` opacity="${s.opacity}"`;
+  return `<g data-stroke-background="${esc(renderObjectId(f))}"${opacity}>${strokePath(
+    p, f, Number(s.backgroundWidthPx) / scale, s.backgroundColor, null, 0, scale
+  )}</g>`;
+}
 function casing(p, f, scale, viewport) {
   if (f.extensions?.displaySurfaceOnly) return '';
   const s = featureStyle(p, f, scale);
@@ -447,19 +456,9 @@ function casing(p, f, scale, viewport) {
   ) : '';
   if (s.casingOpacity !== undefined && s.casingOpacity !== 1)
     base = `<g opacity="${s.casingOpacity}">${base}</g>`;
-  if (Number(s.backgroundWidthPx) > 0 && s.backgroundColor)
-    base += `<g data-stroke-background="${esc(renderObjectId(f))}">${strokePath(
-      p,
-      f,
-      Number(s.backgroundWidthPx) / scale,
-      s.backgroundColor,
-      null,
-      0,
-      scale,
-    )}</g>`;
   return `<g data-casing="${esc(renderObjectId(f))}" ${f.spanId ? `data-${tunnel ? 'tunnel' : 'bridge'}="${esc(f.spanId)}"` : ''}${s.opacity !== undefined ? ` opacity="${s.opacity}"` : ''}>${base}</g>`;
 }
-function surface(p, f, scale, lodScale = scale, viewport = null) {
+function surface(p, f, scale, lodScale = scale, viewport = null, separate = false) {
   const s = featureStyle(p, f, scale),
     rail = lineFamily(f, s) === 'rail',
     configuredWidth = lineWidth(p, f, scale),
@@ -511,7 +510,7 @@ function surface(p, f, scale, lodScale = scale, viewport = null) {
   // centre dash). Keep that as a style capability instead of hard-coding it
   // to administrative boundaries, so imported presets can express the same
   // construction without a second feature.
-  result += secondaryStroke(p, f, w, scale, viewport);
+  if (!separate) result += secondaryStroke(p, f, w, scale, viewport);
   if ((rail && s.pattern === undefined && s.renderMode !== 'line') || pattern === 'sleepers' || pattern === 'hollow') {
     // Sleeper marks are part of the rail's visual width. A fixed three-pixel
     // dash becomes a nearly continuous stripe on wide tracks, so grow the
@@ -530,7 +529,8 @@ function surface(p, f, scale, lodScale = scale, viewport = null) {
         phase: dashPhase(p, f, 0, Array.isArray(s.dashArray) ? array : sleeperDash, scale), viewport,
       }, 0, scale);
   }
-  return `<g data-id="${esc(renderObjectId(f))}" ${f.extensions?.displayUnion ? 'pointer-events="none"' : ''}${s.opacity !== undefined ? ` opacity="${s.opacity}"` : ''}>${result}</g>`;
+  const blend = !separate && s.lineBlend === 'darken' ? 'style="mix-blend-mode:darken"' : '';
+  return `<g data-id="${esc(renderObjectId(f))}" ${f.extensions?.displayUnion ? 'pointer-events="none"' : ''}${blend ? ' ' + blend : ''}${!separate && s.opacity !== undefined ? ` opacity="${s.opacity}"` : ''}>${result}</g>`;
 }
 
 function roadStroke(p, f, scale, layoutScale, viewport, renderCasing) {
@@ -807,8 +807,11 @@ function drawProject(
     .filter((f) => !f.extensions?.svgSource)
     .map((f) => {
       if (!viewport || f.nodes.length <= 4096 || f.spans?.length) return f;
-      const [nodes, ...holes] = nodeWindow(p, f).outline(viewportBounds(viewport, 100 / scale), 0.5 / scale);
-      return { ...f, nodes, ...(holes.length ? { holes } : {}) };
+      const window = nodeWindow(p, f);
+      const [nodes, ...holes] = window.outline(viewportBounds(viewport, 100 / scale), 0.5 / scale);
+      const copy = { ...f, nodes, ...(holes.length ? { holes } : {}) };
+      if (f.geometry === 'polygon') copy[sourceArea] = window.netArea ??= netArea(p, f);
+      return copy;
     });
   const byId = new Map(originals.map((f) => [f.id, f]));
   const zoom = framePaths.zoom;
@@ -818,9 +821,7 @@ function drawProject(
     if (!planes.has(feature)) planes.set(feature, paintClass(feature, p, zoom, paintContext));
     return planes.get(feature);
   };
-  const highPlane = originals.some(f => f.geometry === 'point' && planeOf(f) !== 'marker') &&
-    originals.some(f => f.geometry !== 'point' && ['below-icons', 'top'].includes(planeOf(f)));
-  const inlineText=f=>!highPlane&&!!f&&isLabelFeature(f)&&planeOf(f)!=='marker';
+  const inlineText=f=>!!f&&isLabelFeature(f)&&planeOf(f)!=='marker';
   const inlineTextMarks=new Map();
   if(labels)for(const mark of queried.marks){
     const feature=byId.get(mark.id);
@@ -872,12 +873,20 @@ function drawProject(
       addIconCandidate(feature, style, anchor, size, marker.svg);
     }
   }
-  const iconCollisions = rejectedIcons(collisionCandidates, scale);
-  const inlineIconIds = new Set(highPlane ? [] : pointIcons
+  const hiddenLabels = new Set();
+  const activeLabels = labels && settings(p).labelCollision && collisionCandidates.some(c => c.mode === 'cross')
+    ? queried.marks.filter(m => m.kind !== 'arrow' && !waterClipOnly?.has(m.id) &&
+        labelVisible(byId.get(m.id) || m) && paintOpacity(byId.get(m.id) || m) > 0 && (m.opacity ?? 1) > 0) : [];
+  const iconCollisions = rejectedIcons(collisionCandidates, scale, activeLabels, hiddenLabels);
+  for (const mark of hiddenLabels) {
+    const marks = inlineTextMarks.get(mark.id);
+    if (marks) inlineTextMarks.set(mark.id, marks.filter(m => m !== mark));
+  }
+  const inlineIconIds = new Set(pointIcons
     .filter(f => planeOf(f) !== 'marker' && !iconCollisions.has(f.id)).map(f => f.id));
   const smartClips = { ids: new Map(), markup: '' };
-  const paintGeometry = (f, markup) => {
-    if (railwayLockMode === 'platform' && isRail(f.category) && f.geometry === 'line')
+  const paintGeometry = (f, markup, drawLocks = false) => {
+    if (drawLocks && railwayLockMode === 'platform' && isRail(f.category) && f.geometry === 'line')
       markup += `<path data-railway-lock="${esc(renderObjectId(f))}" d="${pathData(p,f)}" fill="none" stroke="${f.extensions?.platformLocked ? '#d45757' : '#269b70'}" stroke-width="${1.2 / scale}" pointer-events="none"/>`;
     if (f.extensions?.smartPart) {
       markup = `<g data-smart-child="${esc(f.id)}" pointer-events="visiblePainted">${markup}</g>`;
@@ -898,7 +907,7 @@ function drawProject(
     referenceVisibleOverride ||
     referenceOpacityOverride
       ? null
-      : JSON.stringify([geometryRevision, sourceTile.bounds, scale, layoutScale, viewport, references, background, railwayEditing, railwayLockMode, [...inlineIconIds]]);
+      : JSON.stringify([geometryRevision, sourceTile.bounds, scale, layoutScale, viewport, references, background, railwayEditing, railwayLockMode, [...inlineIconIds], [...inlineTextMarks]]);
   const savedPaint = paintKey && engine.retainedPaint;
   let retainedGeometryPlan=savedPaint?.plan||null;
   let roadBands = savedPaint?.roadBands;
@@ -906,38 +915,14 @@ function drawProject(
   const comparePaintAtZoom=preparedPaintOrder(p,zoom,paintContext);
   const buildGeometry = () => {
     roadBands = streamSceneParts && partitionRoadBands ? new Map() : null;
-    // Nested water/land surfaces paint from largest to smallest: sea → island → lake.
-    const waterLayers = originals
-      .filter((f) => f.geometry === 'polygon' && planeOf(f) === 'water')
-      .map((f) => ({ id: f.id, category: f.category, area: polygonArea(f.nodes.map((id) => p.nodes[id])) }))
-      .sort((a, b) => b.area - a.area);
-    // Land-use polygons are painted below actual water.  Water surfaces are
-    // already clipped against islands, so putting them above land-use does not
-    // hide land itself; it only keeps a lake/river visible where imported land
-    // geometry overlaps its footprint.
-    const surfaceOrder = new Map(
-      waterLayers.map((f, i) => [
-        f.id,
-        ['sea', 'island'].includes(f.category) ? 4 + i / (waterLayers.length + 1) : 12 + i / (waterLayers.length + 1),
-      ]),
-    );
     const theme = p.extensions?.styleTheme || {};
     const waterLayout = waterSurfaceLayout(p, originals, zoom);
-    const order = (f) =>
-      (f.extensions?.roadSurface || f.extensions?.smartPart?.role) === 'junction-surface'
-        ? -1000
-        : (f.extensions?.roadSurface || f.extensions?.smartPart?.role) === 'junction-island'
-          ? 1000
-          : f.geometry === 'line' && planeOf(f) === 'water'
-            ? 11.5
-            : (surfaceOrder.get(f.id) ?? category(f.category).order);
     let features = originals
       .flatMap(linePieces)
       .sort(
         (a, b) =>
           comparePaintAtZoom(a, b) ||
-          order(a) - order(b) ||
-          (road(a) && road(b) ? roadPaintOrder(a, b) : 0) ||
+          category(a.category).order - category(b.category).order ||
           (entry.paintOrder.get(renderObjectId(a)) ?? 0) - (entry.paintOrder.get(renderObjectId(b)) ?? 0),
       );
     if (roadGeometry && (!roadGeometry.terminals ||
@@ -969,19 +954,39 @@ function drawProject(
     // planes are emitted last. Within bridge/tunnel bands the numeric level is
     // the only ordering rule. Ground levels order fills inside their shared
     // edge plane, so overlapping ground roads never regain a middle border.
+    // Group physical decks by plane and grade. Only road paths participate
+    // in junction generation; bridges can carry tracks and water as well.
+    const family = f => lineFamily(f, featureStyle(p, f, scale));
+    const groupable = f => road(f) || (trafficArea(f) && planeOf(f) === 'entity') ||
+      (f.geometry === 'line' && (['rail', 'water'].includes(family(f)) ||
+        hasStrokeBackground(featureStyle(p, f, scale))));
     const roadGroupKey = (feature) => {
         const rank = structureRank(paintStructure(p, feature, osmZoom(scale)));
+        if (!rank && feature.geometry === 'line' && !road(feature))
+          return planeOf(feature) + ':' + family(feature) + ':' + (feature.level || 0);
         return planeOf(feature) + ':' + (rank ? `${rank}:${Number(feature.level) || 0}` : '0:ground');
       },
       roadGroups = new Map(),
       roadGroupOf = new Map();
+    const boundaries = new Map();
+    let boundaryGroup;
     let previousGroup = null,
       previousBand = null;
     for (const feature of features) {
       // Point icons and label-only entries paint in the decoration pass; they
       // cannot divide a geometry plane or invalidate its retained markup.
-      if ((feature.geometry === 'point' && (planeOf(feature)==='marker' || highPlane)) || (!entry.geometryVisible.has(feature._sourceFeatureId || feature.id)&&!inlineTextMarks.has(feature.id))) continue;
-      if (!road(feature)) {
+      if ((feature.geometry === 'point' && planeOf(feature)==='marker') || (!entry.geometryVisible.has(feature._sourceFeatureId || feature.id)&&!inlineTextMarks.has(feature.id))) continue;
+      if (feature.geometry === 'line' && planeOf(feature) === 'administrative' &&
+          category(feature.category).osm?.admin_level && feature.structure === 'ground' &&
+          !feature.level && family(feature) === 'plain' && featureStyle(p,feature,scale).casingPattern === 'none') {
+        boundaryGroup ??= [];
+        boundaryGroup.push(feature);
+        boundaries.set(feature, boundaryGroup);
+        previousGroup = null;
+        continue;
+      }
+      boundaryGroup = null;
+      if (!groupable(feature)) {
         previousGroup = null;
         continue;
       }
@@ -1066,22 +1071,86 @@ function drawProject(
       parts.push(
         `<path d="${surfacePath(oceanSurface(p, waterLayout))}" fill="${esc(theme.water || '#aad3df')}" fill-rule="evenodd"/>`,
       );
+    // Clip the actual path (including holes), so sharp corners and exported
+    // vectors use the same inside/outside stroke as the editor.
+    const areaBorders = (f, style, d, opacity) => {
+      const id = esc(renderObjectId(f));
+      return areaOutlinePaths(p, f, style, scale, d, outlines.isMasked(f)).map(pass => {
+        let clip = '';
+        if (pass.side) {
+          const clipId = 'area-edge-' + patternDefs.length;
+          let outside = '';
+          if (pass.side === 'outside') {
+            // Edits and cropped exports can extend beyond the canvas origin.
+            const box = nodeWindow(p, f).roots[0];
+            const pad = pass.width;
+            outside = box ? `M${box.x-pad} ${box.y-pad}H${box.x2+pad}V${box.y2+pad}H${box.x-pad}Z` : canvasPath;
+          }
+          patternDefs.push(`<clipPath id="${clipId}"><path clip-rule="evenodd" d="${outside}${d}"/></clipPath>`);
+          clip = ` clip-path="url(#${clipId})"`;
+        }
+        const stroke = `<path fill-rule="evenodd" opacity="${opacity*pass.opacity}" data-id="${id}" data-area-outline-pass="${pass.index}" d="${d}" fill="none" stroke="${esc(pass.color)}" stroke-width="${pass.width}"${clip}/>`;
+        return pass.side ? stroke : outlines.wrap(f, stroke);
+      }).join('');
+    };
+    // Hide subordinate boundaries under the full footprint of the next
+    // jurisdiction, including gaps in its centre dash. Group equal opacity
+    // strokes so a boundary shared by neighbouring districts does not darken.
+    const emitBoundaries = group => {
+      const bands = [];
+      for (const f of group) {
+        const s = featureStyle(p, f, scale);
+        const opacity = paintOpacity(f) * (s.opacity ?? 1);
+        if (!(opacity > 0)) continue;
+        const level = category(f.category).osm.admin_level;
+        const blend = s.lineBlend === 'darken' ? 'darken' : 'normal';
+        const last = bands.at(-1);
+        if (!last || last.level !== level || last.opacity !== opacity || last.blend !== blend)
+          bands.push({level, opacity, blend, lines:[]});
+        bands.at(-1).lines.push(f);
+      }
+      let markup = '';
+      for (const {level, opacity, blend, lines} of bands) {
+        if (markup) {
+          const mask = 'boundary-cut-' + patternDefs.length;
+          const box = paintViewport || viewport || {x:0, y:0, w:p.extent.width, h:p.extent.height};
+          const {x,y} = box, w = box.w ?? box.x2-x, h = box.h ?? box.y2-y;
+          const def = vectorClips
+            ? vectorExclusion(mask, {x,y,w,h}, lines.flatMap(f => strokeRegion(p,f,lineWidth(p,f,scale),scale)))
+            : `<mask id="${mask}" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><path d="M${x} ${y}h${w}v${h}h-${w}Z" fill="white"/>${lines.map(f => strokePath(p,f,lineWidth(p,f,scale),'black',null,0,scale)).join('')}</mask>`;
+          patternDefs.push(def);
+          markup = `<g ${vectorClips ? 'clip-path' : 'mask'}="url(#${mask})">${markup}</g>`;
+        }
+        const bodies = [], centres = [];
+        for (const f of lines) {
+          bodies.push(layerWrap(f, surface(p,f,scale,layoutScale,viewport,true)));
+          const secondary = secondaryStroke(p,f,lineWidth(p,f,scale),scale,viewport);
+          if (secondary) centres.push(layerWrap(f,`<g data-id="${esc(renderObjectId(f))}">${secondary}</g>`));
+        }
+        markup += `<g data-boundary-level="${level}" opacity="${opacity}" style="mix-blend-mode:${blend}">${bodies.join('')}${centres.join('')}</g>`;
+      }
+      return markup;
+    };
     const emittedRoadGroups = new Set();
-    const roadMarkup = (feature, markup) => {
+    const roadMarkup = (feature, markup, drawLocks = false) => {
+      if (!markup) return '';
       const baseOpacity = featureOpacity(p, feature),
         opacity = featureOpacityOverride ? featureOpacityOverride(feature, p, baseOpacity) : baseOpacity;
-      return layerWrap(feature,`<g data-road-level="${feature.level}" opacity="${opacity}">${paintGeometry(feature, markup)}</g>`);
+      return layerWrap(feature,`<g data-road-level="${feature.level}" opacity="${opacity}">${paintGeometry(feature, markup, drawLocks)}</g>`);
     };
     const emitRoadGroup = (key) => {
       if (emittedRoadGroups.has(key)) return;
       emittedRoadGroups.add(key);
-      const group = roadGroups.get(key) || [],
-        rank = structureRank(paintStructure(p, group[0], osmZoom(scale))),
+      const members = roadGroups.get(key);
+      const areas = members.filter(trafficArea);
+      const group = areas.length ? members.filter(f => !trafficArea(f)) : members;
+      const first = members[0];
+      const rank = structureRank(paintStructure(p, first, zoom)),
         ordinary = !rank,
         junctionRoads = ordinary
-          ? group.filter((feature) => !feature.extensions?.smartPart?.junction && !closedRoad(feature))
+          ? group.filter((feature) => road(feature) && !feature.extensions?.smartPart?.junction && !closedRoad(feature))
           : [],
-        round = fastDrag
+        round = fastDrag || !junctionRoads.length
           ? { borders: '', fills: '', byFeature: new Map() }
           : junctions(p, junctionRoads, scale, {
               width: (feature) => lineWidth(p, feature, scale),
@@ -1098,6 +1167,17 @@ function drawProject(
         }
         return caps ? { ...feature, _terminalCaps: caps } : feature;
       });
+      const areaFills = [];
+      for (const area of areas) {
+        const style = featureStyle(p, area, scale);
+        const d = pathData(p, area);
+        const id = esc(area.id);
+        const outline = areaBorders(area, style, d, 1);
+        const opacity = style.opacity ?? 1;
+        parts.push(paint(area, paintGeometry(area, `<g data-traffic-outline="${id}" opacity="${opacity}">${outline}</g>`)));
+        areaFills.push(paint(area, paintGeometry(area,
+          `<path data-traffic-fill="${id}" data-id="${id}" d="${d}" opacity="${opacity * areaFillOpacity(p, area, style, scale)}" fill-rule="evenodd" fill="${polygonFill(style)}"/>`)));
+      }
       const fused = ordinary && fuseGround && group.some(f => groundIds.has(f.id));
       const casingHeader = fused ? `<g data-ground-casings="true" ${vectorClips ? 'clip-path' : 'mask'}="url(#ground-casing-fusion)">` : '';
       if (fused) parts.push(casingHeader);
@@ -1105,19 +1185,33 @@ function drawProject(
       for (const feature of continuousGroup)
         parts.push(roadMarkup(feature, outlines.wrap(feature, roadStroke(p, feature, scale, layoutScale, viewport, true))));
       if (fused) parts.push('</g>');
-      const transitions = ordinary ? layerWrap(group[0], round.borders + round.fills) : '';
+      // Complete every outer stroke before any deck can cover it. Keep
+      // deck backgrounds separate even for paths with a dashed centre.
+      for (const fill of areaFills) parts.push(fill);
+      let deckLength = 0;
+      for (const feature of continuousGroup) {
+        if (!featureStyle(p, feature, scale).backgroundWidthPx) continue;
+        const deck = strokeBackground(p, feature, scale);
+        if (!deck) continue;
+        const markup = roadMarkup(feature, deck);
+        parts.push(markup);
+        deckLength += markup.length;
+      }
+      const transitions = ordinary && group.length ? layerWrap(group[0], round.borders + round.fills) : '';
       if (ordinary) parts.push(transitions);
       const surfaceStart = parts.length;
       for (const feature of continuousGroup)
         parts.push(
-          roadMarkup(feature, roadStroke(p, feature, scale, layoutScale, viewport, false) + (round.byFeature.get(feature) || '')),
+          roadMarkup(feature, roadStroke(p, feature, scale, layoutScale, viewport, false) + (round.byFeature.get(feature) || ''), true),
         );
       parts.push('</g>');
-      if (roadBands) return {
+      // The incremental renderer keeps deck fills with the middle pass.
+      // Traffic polygons have an extra outline before the first casing.
+      if (roadBands && !areas.length) return {
         structure, fused, keys: group.map(f => f.id), casingOffset: header.length + casingHeader.length,
         casingLengths: Uint32Array.from(group, (_, index) => parts[casingStart + index].length),
         surfaceLengths: Uint32Array.from(group, (_, index) => parts[surfaceStart + index].length),
-        transitionLength: transitions.length,
+        transitionLength: deckLength + transitions.length,
       };
     };
     const prefix=parts.join(''),retainedItems=[], bottomParts=[], topParts=[];
@@ -1135,6 +1229,15 @@ function drawProject(
         }
       }
     };
+    const textures = new Map(), overlayPatterns = new WeakMap();
+    const emitTextures = () => {
+      for (const [key, {strength, paths}] of textures) {
+        const start = parts.length;
+        parts.push(`<g data-texture-overlay="" opacity="${strength}" pointer-events="none">${paths.join('')}</g>`);
+        retainItem('texture:' + key, start);
+      }
+      textures.clear();
+    };
     parts.push('<g stroke-linecap="round" stroke-linejoin="round">');
     for (const f of features) {
       if (waterClipOnly?.has(f.id)) continue;
@@ -1146,6 +1249,7 @@ function drawProject(
       // feature.  Consult that source id so a bridge/tunnel fragment is not
       // mistaken for a label-only feature and silently dropped.
       if (entry.geometryVisible && !entry.geometryVisible.has(f._sourceFeatureId || f.id)&&!inlineTextMarks.has(f.id)) continue;
+      if (textures.size && !['land','water'].includes(planeOf(f))) emitTextures();
       const retainedStart=parts.length;
       let band;
       const s = featureStyle(p, f, scale);
@@ -1157,8 +1261,12 @@ function drawProject(
         retainItem(f.id,retainedStart,plane);
         continue;
       }
-      if (f.geometry === 'polygon') {
-        const opacity = featureOpacity(p, f) * (s.opacity === undefined ? 1 : s.opacity);
+      if (boundaries.has(f)) {
+        const group = boundaries.get(f);
+        if (group[0] === f) parts.push(emitBoundaries(group));
+      } else if (roadGroupOf.has(f)) band = emitRoadGroup(roadGroupOf.get(f));
+      else if (f.geometry === 'polygon') {
+        const opacity = paintOpacity(f) * (s.opacity === undefined ? 1 : s.opacity);
         // An editing gap never changes the physical area. Only handles and
         // editable boundary edges consult openPath/boundaryGaps.
         const areaStroke = s.areaStrokeWidthPx ?? (category(f.category).group === '建筑' ? 0.7 : 0);
@@ -1167,19 +1275,38 @@ function drawProject(
         if (paintViewport && !isWaterSurface(f)) {
           const box = nodeWindow(p, f).roots[0];
           const stroke = Math.max(areaStroke, 0);
-          const pad = stroke / (outlines.isMasked(f) ? 1 : 2) / scale;
+          const pad = Math.max(s.areaInnerWidthPx || 0, stroke / (outlines.isMasked(f) || s.areaStrokePosition === 'outside' ? 1 : 2)) / scale;
           if (box && (box.x2 + pad < paintViewport.x || box.x - pad > paintViewport.x + paintViewport.w ||
                       box.y2 + pad < paintViewport.y || box.y - pad > paintViewport.y + paintViewport.h)) continue;
         }
-        const d=isWaterSurface(f)?surfacePath(waterLayout.surfaces.get(f.id)):pathData(p,f),attrs=`fill-rule="evenodd" opacity="${opacity}" data-id="${esc(renderObjectId(f))}" d="${d}"`,
-          borders=areaOutlinePaths(p,f,{...s,areaStrokeWidthPx:areaStroke},scale,d,outlines.isMasked(f)),
-          markup=`<path ${attrs} fill="${polygonFill(s)}"/>`+borders.map(pass=>outlines.wrap(f,`<path fill-rule="evenodd" opacity="${opacity*pass.opacity}" data-id="${esc(renderObjectId(f))}" data-area-outline-pass="${pass.index}" d="${pass.d}" fill="none" stroke="${esc(pass.color)}" stroke-width="${pass.width}"/>`)).join('');
-        parts.push(layerWrap(f,paintGeometry(f, markup)));
+        const d = isWaterSurface(f) ? surfacePath(waterLayout.surfaces.get(f.id)) : pathData(p, f);
+        const overlay = s.textureOverlay && s.fillPattern && typeof s.fillPattern === 'object' && (plane === 'land' || plane === 'water');
+        const fillOpacity = opacity * areaFillOpacity(p, f, s, scale);
+        const base = overlay ? esc(s.fillPattern.background || s.color) : polygonFill(s);
+        const alpha = fillOpacity * (overlay ? s.fillPattern.backgroundOpacity ?? 1 : 1);
+        const fill = `<path fill-rule="evenodd" opacity="${alpha}" data-id="${esc(renderObjectId(f))}" d="${d}" fill="${base}"/>`;
+        const borders = areaBorders(f, { ...s, areaStrokeWidthPx:areaStroke }, d, opacity);
+        parts.push(layerWrap(f, paintGeometry(f, fill + borders)));
+        if (overlay && fillOpacity > 0) {
+          // Apply opacity once to the symbol layer, not once per overlapping
+          // feature. The underlay stays in the land pass, below water.
+          let texture = overlayPatterns.get(s.fillPattern);
+          if (!texture) {
+            texture = { ...s.fillPattern, backgroundOpacity:0, opacity:1 };
+            overlayPatterns.set(s.fillPattern, texture);
+          }
+          const pattern = polygonFill({ ...s, fillPattern:texture });
+          const strength = fillOpacity * (s.fillPattern.opacity ?? 1);
+          const key = pattern + ':' + strength;
+          if (!textures.has(key)) textures.set(key, {strength, paths:[]});
+          textures.get(key).paths.push(layerWrap(f,
+            `<path data-texture-owner="${esc(renderObjectId(f))}" fill-rule="evenodd" d="${d}" fill="${pattern}"/>`));
+        }
       } else if (f.geometry === 'point') {
         if(inlineText(f))for(const[index,mark]of(inlineTextMarks.get(f.id)||[]).entries())parts.push(paint(f,decoration(mark,scale,index)));
         if(inlineIconIds.has(f.id))parts.push(paint(f,icon(p,f,scale)));
       }
-      else if (road(f)) band = emitRoadGroup(roadGroupOf.get(f));
+
       else {
         // Structure casings apply to every line family, including rail and
         // other non-road paths. Tunnel fragments used to skip this branch and
@@ -1187,10 +1314,13 @@ function drawProject(
         if (f.structure === 'bridge' || f.structure === 'tunnel' ||
             (s.casingPattern && s.casingPattern !== 'none') || Number(s.edgeWidthPx)>0 || Number(s.casingWidthPx)>0)
           parts.push(paint(f, paintGeometry(f, casing(p, f, scale, viewport))));
-        parts.push(paint(f, paintGeometry(f, surface(p, f, scale, layoutScale, viewport))));
+        const backgroundStroke = strokeBackground(p, f, scale);
+        if (backgroundStroke) parts.push(paint(f, paintGeometry(f, backgroundStroke)));
+        parts.push(paint(f, paintGeometry(f, surface(p, f, scale, layoutScale, viewport), true)));
       }
       retainItem(f.id,retainedStart,plane,band);
     }
+    if (textures.size) emitTextures();
     if (patternDefs.length) parts.unshift(`<defs>${patternDefs.join('')}</defs>`);
     retainedGeometryPlan={prefix:(patternDefs.length?`<defs>${patternDefs.join('')}</defs>`:'')+prefix,items:retainedItems};
     bottom = bottomParts.some(Boolean) ? `<g stroke-linecap="round" stroke-linejoin="round">${bottomParts.join('')}</g>` : '';
@@ -1213,7 +1343,7 @@ function drawProject(
     return svg ? [paint(f, `<g data-area-icon="${esc(f.id)}" opacity="${Number(marker.opacity ?? 1)}" color="${esc(color)}" transform="translate(${anchor.x} ${anchor.y}) scale(${1 / scale})"><g data-id="${esc(renderObjectId(f))}">${svg}</g></g>`)] : [];
   });
   const points = pointIcons
-    .filter((f) => (highPlane || planeOf(f)==='marker') && !iconCollisions.has(f.id))
+    .filter((f) => planeOf(f)==='marker' && !iconCollisions.has(f.id))
     .sort(
       (a, b) =>
         comparePaintAtZoom(a, b) ||
@@ -1222,7 +1352,7 @@ function drawProject(
     )
     .map((f) => paint(f, icon(p, f, scale)));
   const paintMarks = queried.marks
-    .filter((m) => !waterClipOnly?.has(m.id) && (
+    .filter((m) => !hiddenLabels.has(m) && !waterClipOnly?.has(m.id) && (
       m.kind === 'arrow'
         ? directionVisible(scale, settings(p).arrowMinZoom)
         : labels && !inlineText(byId.get(m.id)) && labelVisible(byId.get(m.id) || m)

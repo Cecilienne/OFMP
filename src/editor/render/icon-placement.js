@@ -1,3 +1,4 @@
+import { footprintBounds, textCollides } from './text-collision.js';
 import { DynamicBoundsIndex } from './bounds-index.js';
 
 const svgBoxes = new Map();
@@ -30,19 +31,40 @@ export function iconBounds(anchor, scale, size, svg, outline = 0, fallbackHeight
   return { x: anchor.x - x, y: anchor.y - y, x2: anchor.x + x, y2: anchor.y + y };
 }
 
-export function rejectedIcons(candidates, scale) {
+// The label pass has already chosen positions. Keep fixed place names, then
+// resolve cross-layer icons against the actual oriented glyph footprints.
+// Same-layer-only icons, manual overlap and a symbol's own caption are exempt.
+export function rejectedIcons(candidates, scale, labels = [], hiddenLabels = new Set()) {
   const rejected = new Set();
-  if (candidates.length < 2) return rejected;
+  if (!candidates.length || (candidates.length < 2 && !labels.length)) return rejected;
+  let text;
+  if (labels.length && candidates.some(c => c.mode === 'cross')) {
+    text = new DynamicBoundsIndex(64 / scale);
+    for (const mark of labels) {
+      if (!mark.footprints?.length || mark.allowOverlap || mark.collisionGroup || mark.kind === 'arrow') continue;
+      text.insert(mark, mark, footprintBounds(mark.footprints));
+    }
+  }
   const acrossLayers = new DynamicBoundsIndex(32 / scale);
   const layers = new Map();
   // Persisted IDs provide a stable tiebreaker across viewports, tiles and export.
   candidates.sort((a, b) => b.priority - a.priority || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  for (const { id, category, mode, box } of candidates) {
+  for (const { id, category, mode, box, priority } of candidates) {
     if (!layers.has(category)) layers.set(category, new DynamicBoundsIndex(32 / scale));
     const layer = layers.get(category);
     if (layer.query(box).length || (mode === 'cross' && acrossLayers.query(box).length)) {
       rejected.add(id);
       continue;
+    }
+    if (mode === 'cross' && text) {
+      const footprint = { footprints:[{ x:(box.x+box.x2)/2, y:(box.y+box.y2)/2,
+        ux:1, uy:0, hx:(box.x2-box.x)/2, hy:(box.y2-box.y)/2 }] };
+      const hits = text.query(box).filter(m => m.id !== id && !hiddenLabels.has(m) && textCollides(m, footprint));
+      if (hits.some(m => m.fixedLabel || m.priority >= priority)) {
+        rejected.add(id);
+        continue;
+      }
+      for (const mark of hits) hiddenLabels.add(mark);
     }
     layer.insert(id, id, box);
     if (mode === 'cross') acrossLayers.insert(id, id, box);

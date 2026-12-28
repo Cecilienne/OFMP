@@ -4094,8 +4094,8 @@ function hitFeature(q, preferSelected, smartCenterMode = 'all', selectedFirst = 
   // The screen-level text pass above is authoritative; rejected labels must not steal clicks.
   for (const element of paintedElements) {
     if (!$('scene').contains(element)) continue;
-    const painted = element.closest('[data-id],[data-casing]');
-    const id = painted?.dataset.id || painted?.dataset.casing;
+    const painted = element.closest('[data-id],[data-casing],[data-stroke-background]');
+    const id = painted?.dataset.id || painted?.dataset.casing || painted?.dataset.strokeBackground;
     let feature = featureById(id);
     // Smart-road carriageways are derived scene features and therefore do not
     // exist in the persisted project. Resolve their parent before falling

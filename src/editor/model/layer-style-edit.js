@@ -234,7 +234,7 @@ import {
 } from './style-resolver.js';
 import { baseMinimumZoom } from '../state/settings.js';
 import { objectType } from './catalog.js';
-import {paintClass}from '../geometry/paint-order.js';
+import { retainPaintClass } from '../geometry/paint-order.js';
 import { mapSymbolAppearance } from '../render/map-symbols.js';
 
 // A detached appearance snapshot, never a reference to a category's paint.
@@ -244,7 +244,7 @@ export function objectAppearanceFromCategory(project, id) {
   if (!c || isCustomObjectCategory(id)) throw Error('请选择已有图层的外观');
   const source = { category: id, geometry: c.geometry, style: {} };
   const style = structuredClone(resolvedStyle(project, source));
-  style.paintClass=paintClass(source,project);
+  retainPaintClass(style, source, project);
   for (const key of Object.keys(c)) delete style[key];
   if (objectType(c) === 'point' && !style.iconSvg) {
     const icon = mapSymbolAppearance(id, style.color);

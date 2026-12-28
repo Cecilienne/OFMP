@@ -2,7 +2,7 @@ import { categories, category, uid } from './model.js';
 import { COMMON_TYPES, objectType } from './catalog.js';
 import { isCustomObjectCategory, projectLayerDefinitions, withProjectCatalog } from './project-catalog.js';
 import {resolvedStyle,resolvedTextStyle} from './style-resolver.js';
-import {paintClass} from '../geometry/paint-order.js';
+import { retainPaintClass } from '../geometry/paint-order.js';
 
 const clone = (value) => structuredClone(value);
 function canonical(value) {
@@ -157,11 +157,11 @@ export function deleteProjectLayer(project,id){
     const appearance=projectLayerAppearance(project,id),converted=[];
     const objects=[...project.features,...Object.values(project.extensions.planetAtlas?.features||{})];
     for(const f of objects)if(f.category===id){
-      const plane=paintClass(f,project);
       const effective=resolvedStyle(project,f),keys=new Set([...Object.keys(appearance.style),...Object.keys(f.style||{}),'widthM','widthPx']);
-      f.style=clone(Object.fromEntries([...keys].filter(k=>effective[k]!==undefined).map(k=>[k,effective[k]])));
-      f.style.label=clone(resolvedTextStyle(project,f));
-      f.style.paintClass=plane;
+      const detached=clone(Object.fromEntries([...keys].filter(k=>effective[k]!==undefined).map(k=>[k,effective[k]])));
+      detached.label=clone(resolvedTextStyle(project,f));
+      retainPaintClass(detached, f, project);
+      f.style = detached;
       f.styleRanges=clone(f.styleRanges||appearance.styleRanges);
       const maxZoom = f.display?.maxZoom ?? appearance.maxZoom;
       f.display = { ...f.display, minZoom: f.display?.minZoom ?? appearance.minZoom };

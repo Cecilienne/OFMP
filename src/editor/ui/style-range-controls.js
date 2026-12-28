@@ -13,6 +13,7 @@ const merge = (a, b) => {
 const opacityLabels = {
   opacity: '整体不透明度 / %',
   casingOpacity: '描边不透明度 / %',
+  fillOpacity: '填充不透明度 / %',
   areaStrokeOpacity: '边线不透明度 / %',
   'areaIcon.opacity': '图标不透明度 / %',
   'label.opacity': '文字不透明度 / %',

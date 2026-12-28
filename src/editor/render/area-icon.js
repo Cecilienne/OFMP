@@ -1,9 +1,9 @@
 import { rings, containsPoint } from '../geometry/rings.js';
-import { bounds, nearestOnPoints, polygonArea } from '../geometry/line-math.js';
+import { netArea } from '../geometry/paint-order.js';
+import { bounds, nearestOnPoints } from '../geometry/line-math.js';
 const cache = new WeakMap();
 export function areaIconArea(project, feature) {
-  const paths = rings(feature).map(ring => ring.map(id => project.nodes[id]).filter(Boolean));
-  return Math.max(0, polygonArea(paths[0]) - paths.slice(1).reduce((sum, ring) => sum + polygonArea(ring), 0));
+  return netArea(project, feature);
 }
 export function areaIconVisible(project, feature, marker, zoom) {
   if (!marker?.enabled || !marker.svg || Number(marker.opacity ?? 1) <= 0 || zoom > Number(marker.maxZoom ?? Infinity)) return false;

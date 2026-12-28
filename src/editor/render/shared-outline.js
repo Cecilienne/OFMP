@@ -3,7 +3,7 @@ import { roadWidth, casingEdgeWidthPx } from "./road-width.js";
 import { featureOpacity } from "../model/layer-opacity.js";
 import { paintClass, paintStructure, structureRank } from "../geometry/paint-order.js";
 import { osmZoom } from "../state/settings.js";
-import {areaOutlineVisible}from './area-outline.js';
+import { areaFillOpacity, areaOutlineVisible } from './area-outline.js';
 import { BoundsIndex } from './bounds-index.js';
 import { vectorExclusion } from './vector-exclusion.js';
 
@@ -24,6 +24,8 @@ export function outlinePaint(project, feature, scale, width = null, paintContext
           ? "band"
           : null;
   if (!kind) return null;
+  if (kind === 'area' && (style.areaStrokePosition && style.areaStrokePosition !== 'center' ||
+    areaFillOpacity(project, feature, style, scale) === 0)) return null;
   if(kind==='area'&&!areaOutlineVisible(project,feature,style,scale))return null;
   if (
     kind === "band" &&

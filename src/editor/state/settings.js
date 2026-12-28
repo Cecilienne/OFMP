@@ -245,22 +245,17 @@ export const ROAD_MIN_ZOOM = Object.freeze({
   cycleway: 13,
 });
 const ROAD_RANK = {
-  motorway: 100,
-  motorway_link: 99,
-  trunk: 90,
-  trunk_link: 89,
-  primary: 80,
-  primary_link: 79,
-  secondary: 70,
-  secondary_link: 69,
-  tertiary: 60,
-  tertiary_link: 59,
-  unclassified: 50,
-  street: 45,
-  living_street: 40,
-  service: 30,
+  motorway: 380, trunk: 370, primary: 360, secondary: 350, tertiary: 340,
+  unclassified: 330, street: 330, road: 330, living_street: 320, pedestrian: 310, raceway: 300,
+  motorway_link: 240, trunk_link: 230, primary_link: 220, secondary_link: 210, tertiary_link: 200,
+  bus_guideway: 180, service: 150, track: 110, footway: 100, footbridge: 100,
+  cycleway: 100, path: 100, bridleway: 100, steps: 90, construction: 33,
+  rail: 440, rail_highspeed: 440, rail_branch: 439, rail_industrial: 439,
+  narrow_gauge: 420, metro: 420, light_rail: 420, funicular: 420, rail_preserved: 420,
+  monorail: 420, tram: 410, rail_disused: 400, rail_construction: 400,
 };
-export const roadPaintOrder = (a, b) => (ROAD_RANK[a.category] ?? 10) - (ROAD_RANK[b.category] ?? 10);
+export const transportRank = id => ROAD_RANK[id] ?? 0;
+export const roadPaintOrder = (a, b) => transportRank(a.category) - transportRank(b.category);
 export const TRANSPORT_MIN_ZOOM = {
   rail_highspeed: 6,
   rail: 7,

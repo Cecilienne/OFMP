@@ -106,6 +106,7 @@ class NodeWindow {
     }
   }
   update(ids) {
+    this.netArea = undefined;
     this.disposeNativeIndexes();
     for (const id of ids) {
       let positions = this.positions.get(id);

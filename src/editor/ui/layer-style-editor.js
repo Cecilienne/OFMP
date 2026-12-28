@@ -236,6 +236,9 @@ export function layerStyleDialog(project, id, apply, options = {}) {
           number('screenFloorPx', '保底宽度 / px', metricWidthFloor(style, 24), ['screenFloorPx']),
           {heading:'主线'},
           color('color','颜色',style.color||'#000000',['color']),
+          bind('lineBlend', '主线混合模式', style.lineBlend || 'normal', ['lineBlend'], {
+            options: [['normal','正常'], ['darken','变暗']],
+          }),
           bind('lineFamily', '线条行为', lineFamily({ category: targetId }, style), ['lineFamily'], {
             options: [
               ['plain', '普通线'],
@@ -290,6 +293,8 @@ export function layerStyleDialog(project, id, apply, options = {}) {
         ]
       : c.geometry === 'polygon'
         ? [
+            opacity('fillOpacity', style.fillOpacity ?? 1, ['fillOpacity']),
+            number('areaFillMinAreaPx', '显示填充的最小面积 / px²', style.areaFillMinAreaPx ?? 0, ['areaFillMinAreaPx']),
             field('texture', '纹理', style.fillPattern?.type || 'solid', {
               options: [
                 ['solid', '纯色'],
@@ -319,8 +324,13 @@ export function layerStyleDialog(project, id, apply, options = {}) {
             field('textureSvg', 'SVG 纹理（导入后内嵌）', style.fillPattern?.svg || '', { type: 'textarea' }),
             field('textureLowSvg', '低缩放 SVG 图案', style.fillPattern?.lowZoomSvg || '', { type: 'textarea' }),
             number('textureLowUntil', '切换至主图案的缩放级别', style.fillPattern?.lowZoomUntil ?? '', ['fillPattern', 'lowZoomUntil'], { max: 24 }),
+            bind('textureOverlay', '纹理叠加在水面上', style.textureOverlay === true, ['textureOverlay'], { type: 'checkbox' }),
             color('areaEdgeColor', '边线颜色', style.edgeColor || '#808080', ['edgeColor']),
             number('areaStrokeWidthPx', '描边宽度 / px', style.areaStrokeWidthPx ?? 0, ['areaStrokeWidthPx']),
+            bind('areaStrokePosition', '边线位置', style.areaStrokePosition || 'center', ['areaStrokePosition'], {
+              options: [['center', '居中'], ['inside', '内侧'], ['outside', '外侧']],
+            }),
+            number('areaInnerWidthPx', '内侧晕边宽度 / px', style.areaInnerWidthPx ?? 0, ['areaInnerWidthPx']),
             number('areaStrokeMinAreaPx', '显示边线的最小面积 / px²', style.areaStrokeMinAreaPx ?? 0, [
               'areaStrokeMinAreaPx',
             ]),
@@ -843,6 +853,7 @@ export function layerStyleDialog(project, id, apply, options = {}) {
       for (const key of ['textureColor', 'textureSize', 'textureWidth', 'textureHeight', 'textureOpacity',
         'textureBackground', 'textureBackgroundOpacity', 'textureMinZoom', 'textureMaxZoom'])
         input(key).closest('label').hidden = !patterned;
+      input('textureOverlay').closest('label').hidden = !patterned;
       input('textureStrokeWidth').closest('label').hidden = !patterned || svg;
       for (const key of ['textureName', 'textureSvg', 'textureLowSvg', 'textureLowUntil'])
         input(key).closest('label').hidden = !svg;

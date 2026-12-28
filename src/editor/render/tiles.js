@@ -4,7 +4,7 @@ import { roadWidth } from './road-width.js';
 import { drivingSide } from '../model/driving-side.js';
 import {featureOpacity}from'../model/layer-opacity.js';
 import { nodeWindow } from '../geometry/node-window.js';
-import { compareGrade } from '../geometry/paint-order.js';
+import { compareGrade, netArea } from '../geometry/paint-order.js';
 import { allNodes, containsPoint } from '../geometry/rings.js';
 import { gradeLookup } from '../geometry/structure-grade.js';
 import { roadPaintOrder } from '../state/settings.js';
@@ -29,7 +29,6 @@ import {
   bounds,
   overlaps,
   pointInPolygon,
-  polygonArea,
 } from '../geometry/line-math.js';
 
 // Keep the public name for existing consumers; storage is now a packed tree.
@@ -104,9 +103,7 @@ export const labelVisibleAtZoom = (p, feature, zoom, scale = 2 ** zoom / 156543.
   // authored threshold to every building category prevents a small named
   // commercial building from appearing at the same zoom as a city block.
   if (feature.geometry === 'polygon' && options.areaMinPx > 0) {
-    const points = feature.nodes.map((id) => p.nodes[id]).filter(Boolean),
-      holes=(feature.holes||[]).reduce((sum,ids)=>sum+polygonArea(ids.map(id=>p.nodes[id]).filter(Boolean)),0);
-    if ((polygonArea(points)-holes) * scale * scale < Number(options.areaMinPx)) return false;
+    if (netArea(p, feature) * scale * scale < Number(options.areaMinPx)) return false;
   }
   return true;
 };
@@ -413,8 +410,7 @@ export function labelLayout(p, features, scale, viewport = null, revision = null
     if (options.opacity != null && Number(options.opacity) === 0) continue;
     if (config.lodEnabled && (zoom < minZoom || zoom > maxZoom)) continue;
     if (f.geometry === 'polygon' && options.areaMinPx > 0) {
-      const polygon = f.nodes.map((id) => p.nodes[id]).filter(Boolean);
-      if (polygonArea(polygon) * scale * scale < Number(options.areaMinPx)) continue;
+      if (netArea(p, f) * scale * scale < Number(options.areaMinPx)) continue;
     }
     const metrics = labelMetrics({ ...f, name: item.textName }, scale, options),
       size = metrics.sizePx,
@@ -507,6 +503,8 @@ export function labelLayout(p, features, scale, viewport = null, revision = null
           opacity: options.opacity,
           halo: options.haloPx ?? (isLabelFeature(f) ? 1.5 : 1),
           collisionGroup: lineGroup || undefined,
+          fixedLabel: isLabelFeature(f),
+          allowOverlap: options.allowOverlap === true,
           lineHeightPx: metrics.lineHeightPx,
           ...(item.ref ? { roadRef: item.ref } : {}),
           ...(item.administrativeSide ? {administrativeSide:item.administrativeSide} : {}),

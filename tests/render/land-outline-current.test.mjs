@@ -70,7 +70,7 @@ test('protected areas keep the editable boundary and its area-size threshold', (
   const scale = 2 ** 16 / 156543.033928,
     svg = drawing(p, { scale, labels: false });
   assert.match(svg, /data-area-outline-pass="1"/);
-  assert.doesNotMatch(svg, /data-area-outline-pass="2"/);
+  assert.match(svg, /data-area-outline-pass="2"[^>]+clip-path=/);
   const low = drawing(p, { scale: 2 ** 8 / 156543.033928, labels: false });
   assert.doesNotMatch(low, /data-area-outline-pass/);
 });

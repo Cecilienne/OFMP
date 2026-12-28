@@ -147,6 +147,18 @@ function validateStyleObject(style, id = '') {
   if (style.iconCollisionPriority !== undefined &&
     (!numeric(style.iconCollisionPriority) || Number(style.iconCollisionPriority) < 0 || Number(style.iconCollisionPriority) > 100))
     throw Error('图标避让优先级应为 0–100：' + id);
+  if (style.lineBlend !== undefined && !['normal','darken'].includes(style.lineBlend))
+    throw Error('混合模式无效：' + id);
+  if (style.textureOverlay !== undefined && typeof style.textureOverlay !== 'boolean')
+    throw Error('纹理叠加设置无效：' + id);
+  if (style.areaStrokePosition !== undefined && !['center','inside','outside'].includes(style.areaStrokePosition))
+    throw Error('面边线位置无效：' + id);
+  if (style.areaInnerWidthPx !== undefined && (!numeric(style.areaInnerWidthPx) || style.areaInnerWidthPx < 0))
+    throw Error('面边线宽度无效：' + id);
+  if (style.areaFillMinAreaPx !== undefined && (!numeric(style.areaFillMinAreaPx) || style.areaFillMinAreaPx < 0))
+    throw Error('面填充显示面积无效：' + id);
+  if (style.fillOpacity !== undefined && (!numeric(style.fillOpacity) || style.fillOpacity < 0 || style.fillOpacity > 1))
+    throw Error('面填充不透明度无效：' + id);
   if (
     style.areaStrokeWidthPx !== undefined &&
     (!Number.isFinite(Number(style.areaStrokeWidthPx)) || Number(style.areaStrokeWidthPx) < 0)
