@@ -887,7 +887,7 @@ function recordHistoryDelta(journal, delta) {
   localHistory = journal;
 }
 function edit(fn, label, options) {
-  const sourceSelected = !options?.styleOnly && selectedFeatures().some((feature) => feature.extensions?.svgSource);
+  const sourceSelected = !options?.styleOnly && !options?.svgSourceUnchanged && selectedFeatures().some((feature) => feature.extensions?.svgSource);
   const referencesBefore = project.references;
   const referenceCountBefore = referencesBefore.length;
   const featureCountBefore=project.features.length;
@@ -6988,6 +6988,12 @@ window.addEventListener('keydown', (e) => {
     if (!engineeringUI?.isActive()) engineeringUI?.begin();
     return;
   }
+  if (key('engineeringGrades') && !engineeringUI?.isActive() && tool === 'select' && !drag &&
+      (!isPlanet(project) || planetUI?.isEditing?.())) {
+    e.preventDefault();
+    if (!e.repeat) engineeringUI?.arrangeGrades();
+    return;
+  }
   if (key('engineeringQuick') && !['draw', 'continue', 'finish', 'cancel'].some((name) => key(name))) {
     e.preventDefault();
     if (!e.repeat && (!isPlanet(project) || planetUI?.isEditing?.())) engineeringUI?.startQuick();
@@ -8467,6 +8473,9 @@ sketchUI = installSketchTool({
 });
 engineeringUI = installEngineeringTool({
   map, mobile,
+  selectedRoadIds: () => selected,
+  canGradeRoad: editable,
+  clearSelectedSpan: () => { selectedSpan = null; },
   additiveSelection: event => additiveSelectionActive(event) || touchTools.add ||
     !mobile && !!settings(project).autoMultiSelectEngineering,
   keepDrawnSelection: () => mobile ? touchTools.add : settings(project).autoMultiSelectEngineering,

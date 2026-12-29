@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 // Keep the selected regression suite out of the Windows cmd.exe 8 KB limit.
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const files = [
+  "tests/engineering/interchange-grades.test.mjs",
   "tests/engineering/radius-step-current.test.mjs",
   "tests/model/history-node-blocks-current.test.mjs",
   "tests/ui/name-library.test.mjs",
@@ -209,3 +210,4 @@ const run = args => {
 run(["--preserve-symlinks", "--preserve-symlinks-main", "--test", "--test-concurrency=4", ...files]);
 run(["node_modules/electron/cli.js", "scripts/desktop/desktop-hit-priority.cjs"]);
 run(["node_modules/electron/cli.js", "scripts/desktop/desktop-engineering-defaults-current.cjs"]);
+run(["node_modules/electron/cli.js", "scripts/desktop/desktop-interchange-grades.cjs"]);

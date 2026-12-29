@@ -55,6 +55,7 @@ export const CONTEXT_SHORTCUTS = Object.freeze({
   railwayLock: ['bracketleft','锁定所选轨道或站台'],
   railwayUnlock: ['bracketright','解锁所选轨道或站台'],
   engineeringPath: ['e','生成工程路径'],
+  engineeringGrades: ['slash','自动布置桥隧与层级'],
   sketchPencil: ['f1', '铅笔'],
   sketchEraser: ['f2', '橡皮'],
   sketchFill: ['f3', '草图填充'],

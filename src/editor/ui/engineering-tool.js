@@ -1,3 +1,4 @@
+import { planInterchangeGrades, applyInterchangeGrades, gradePresets } from '../geometry/interchange-grades.js';
 import { transitionControlOptions } from '../geometry/alignment/transition-length.js';
 import { radiusStep } from '../geometry/alignment/radius-step.js';
 import {engineeringRadiusLabels} from './engineering-annotations.js';
@@ -338,6 +339,7 @@ export function installEngineeringTool({
   map, point, getProject, getView, getScale, getActiveCategory, snapPoint,
   getContentRevision = () => 0,
   clearSnap, redrawOverlay = () => {}, findPathGuideAt = () => null,
+  selectedRoadIds = () => [], canGradeRoad = () => true, clearSelectedSpan = () => {},
   selectedPathGuides = () => [], pathGuideAlternatives = () => [],
   getFeatureById = () => null,
   deferSelectedGesture = () => false,
@@ -586,8 +588,11 @@ export function installEngineeringTool({
     if (active) { close(); return; }
     const currentCategory = getActiveCategory();
     if (!outputLocked) selectedCategory = currentCategory;
-    if (category(selectedCategory)?.geometry !== 'line')
-      return notify('请先选择道路或铁路图层');
+    if (category(selectedCategory)?.geometry !== 'line') {
+      const road = selectedRoadIds().map(id => getFeatureById(id)).find(f => f && isRoad(f.category));
+      if (!road) return notify('请先选择道路或铁路图层');
+      selectedCategory = road.category;
+    }
     scope = isRail(selectedCategory) ? 'rail' : 'road';
     loadConstraints();
     ignoreDesignWarnings = !!getProject().extensions?.display?.engineeringIgnoreWarnings;
@@ -2034,6 +2039,11 @@ export function installEngineeringTool({
     // Candidate numbers belong to the engineering solver while its choices
     // are visible.  Consume them before the global layer picker sees them.
     if (handleCandidateKey(event)) return true;
+    if (matchesKey(event, shortcuts.engineeringGrades)) {
+      consume(event);
+      if (!event.repeat) arrangeGrades();
+      return true;
+    }
     for (const [name,next] of Object.entries({engineeringLine:'line',
       engineeringCircle:'circle',engineeringArc:'arc',engineeringTrim:'trim',
       engineeringBox:'box',engineeringQuick:'quick',engineeringSpiral:'spiral'})) {
@@ -2133,6 +2143,94 @@ export function installEngineeringTool({
     curve.setAttribute('stroke-linecap', 'round');
     svg.append(curve);
     return svg;
+  }
+  function gradeOptions() {
+    const stored = getProject().extensions.display?.interchangeGrades;
+    return {
+      slope: stored?.slope > 0 && stored.slope <= 100 ? stored.slope : gradePresets[0].slope,
+      clearance: stored?.clearance > 0 && stored.clearance <= 100 ? stored.clearance : gradePresets[0].clearance,
+    };
+  }
+  function arrangeGrades() {
+    const project = getProject();
+    const result = planInterchangeGrades(project, selectedRoadIds(), gradeOptions(), canGradeRoad);
+    if (!result.targets) return notify('请选择匝道或相交的主路');
+    const warning = result.fixedConflict ? '已有桥隧存在同层交叉，已保留原区段，请手动核对' : result.ambiguous
+      ? (result.shortfall ? '请核对多路重合处的接入方向和短坡段净空' : '请核对多路重合处的接入方向')
+      : result.shortfall ? '部分区段的坡长不足，请核对净空' : '';
+    if (!result.plans.length) return notify(warning || '所选道路无需调整');
+    if (active) record();
+    const applied = edit(() => {
+      applyInterchangeGrades(project,result);
+      clearSelectedSpan();
+    }, '自动布置桥隧与层级', { railwaysUnchanged:true, administrativeUnchanged:true, svgSourceUnchanged:true });
+    if (active) {
+      if (!applied) undoStack.pop();
+      else {
+        undoStack.at(-1).project = true;
+        undoStack.at(-1).afterRevision = getContentRevision();
+      }
+    }
+    if (applied) notify(warning || '已布置桥隧与层级');
+  }
+  function addGradeControls(section) {
+    const options = gradeOptions();
+    const preset = document.createElement('select');
+    preset.id = 'engineeringGradePreset';
+    gradePresets.forEach((entry,i) => preset.add(new Option(entry.name, String(i))));
+    preset.add(new Option('自定义','custom'));
+    const row = (text,control) => {
+      const label = document.createElement('label');
+      label.append(text,control);
+      section.append(label);
+    };
+    const fields = {};
+    const save = () => {
+      (getProject().extensions.display ??= {}).interchangeGrades = {...options};
+      preferencesChanged();
+    };
+    const updatePreset = () => {
+      const index = gradePresets.findIndex(p => p.slope === options.slope && p.clearance === options.clearance);
+      preset.value = index < 0 ? 'custom' : String(index);
+    };
+    updatePreset();
+    preset.onchange = () => {
+      const choice = gradePresets[preset.value];
+      if (!choice) return;
+      for (const key of Object.keys(fields)) {
+        options[key] = choice[key];
+        fields[key].value = String(choice[key]);
+      }
+      save();
+    };
+    const divider = document.createElement('hr');
+    divider.className = 'auto-simplify-divider';
+    section.append(divider);
+    row('立交预设',preset);
+    for (const [key,text] of [['slope','最大纵坡 / %'],['clearance','最小净空 / m']]) {
+      const field = fields[key] = document.createElement('input');
+      field.type = 'number';
+      field.id = key === 'slope' ? 'engineeringMaxSlope' : 'engineeringClearance';
+      field.min = '0.01'; field.max = '100'; field.step = 'any';
+      field.value = String(options[key]);
+      field.onchange = () => {
+        if (!field.value || !field.validity.valid) { field.value = String(options[key]); return; }
+        options[key] = field.valueAsNumber;
+        updatePreset();
+        save();
+      };
+      row(text,field);
+    }
+    const button = document.createElement('button');
+    button.id = 'engineeringGrades';
+    button.type = 'button';
+    button.textContent = '自动布置桥隧与层级';
+    button.onclick = arrangeGrades;
+    const actions = document.createElement('div');
+    actions.className = 'button-row';
+    button.style.gridColumn = '1 / -1';
+    actions.append(button);
+    section.append(actions);
   }
   function renderPanel(container) {
     if (!active) return false;
@@ -2368,6 +2466,7 @@ export function installEngineeringTool({
       changed: preferencesChanged,
     });
     section.append(...rows);
+    if (scope === 'road' || selectedRoadIds().some(id => isRoad(getFeatureById(id)?.category))) addGradeControls(section);
     const row = document.createElement('div');
     row.className = 'button-row';
     for (const [label, act, disabled] of [
@@ -2540,7 +2639,7 @@ export function installEngineeringTool({
       map.style.cursor = action === 'select' ? 'default' : 'crosshair';
       updateChrome();
     },
-    syncFromProject, handleKey,
+    syncFromProject, handleKey, arrangeGrades,
     refreshQuickSnap: () => {
       if (action === 'quick' && quickCursor) {
         previewQuick(quickCursor); updateStatus(); updateRadiusPrompt(); redraw();

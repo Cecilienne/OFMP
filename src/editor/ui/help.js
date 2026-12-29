@@ -67,6 +67,7 @@ const contextNames = {
   continue: ['继续绘制 · 指向路径端点', 'Continue drawing · point at a path endpoint'],
   cancel: ['取消当前操作 · 部分绘制模式会保留已确认节点', 'Cancel the current operation · some drawing modes keep confirmed nodes'],
   engineeringPath: ['工程模式 · 生成路径', 'Engineering · create a path'],
+  engineeringGrades: ['工程模式 · 自动布置桥隧与层级', 'Engineering · assign structures and levels'],
   searchLayer: ['搜索图层', 'Search layers'],
   confirmLayer: ['图层选择 · 确认', 'Layer picker · confirm'],
   finish: ['完成绘制或确认当前操作', 'Finish drawing or confirm the active operation'],
