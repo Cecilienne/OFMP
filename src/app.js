@@ -6988,7 +6988,7 @@ window.addEventListener('keydown', (e) => {
     if (!engineeringUI?.isActive()) engineeringUI?.begin();
     return;
   }
-  if (key('engineeringGrades') && !engineeringUI?.isActive() && tool === 'select' && !drag &&
+  if (key('engineeringGrades') && !engineeringUI?.isActive() && !drag &&
       (!isPlanet(project) || planetUI?.isEditing?.())) {
     e.preventDefault();
     if (!e.repeat) engineeringUI?.arrangeGrades();
