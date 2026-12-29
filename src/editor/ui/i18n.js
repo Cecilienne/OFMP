@@ -453,7 +453,7 @@ const translations = new Map(Object.entries({
   '没有新增设施：现有数量已充足，或范围内没有合适的步道位置': 'No amenities added: enough already exist or no suitable paths were found in the area',
   '生成结果包含已锁定的图层：': 'The result uses locked layers: ', '智能填充用地': 'Smart land fill', '重新生成建筑': 'Regenerate buildings',
   '生成结果未写入，请重试': 'The result was not added. Try again.', ' · 当前样式需放大后显示设施图标': ' · Zoom in to show amenity icons in the current style',
-  '已散布 ': 'Scattered ', ' 个设施': ' amenities', '已填充用地': 'Land filled', '已重新生成': 'Regenerated', '已生成': 'Generated', ' 栋建筑': ' buildings',
+  '已散布 ': 'Scattered ', ' 个设施': ' amenities', '已填充用地': 'Land filled', '填充的用地与既有用地完全相同': 'The fill exactly matches existing land use', '已重新生成': 'Regenerated', '已生成': 'Generated', ' 栋建筑': ' buildings',
   '绘制沿线生成建筑的引导线': 'Draw a guide line for buildings along a road', '绘制生成范围': 'Draw a generation boundary',
   '房屋间距 / m': 'House spacing / m', '平均占地 / m²': 'Average footprint / m²',
   '房屋形状相似度': 'Footprint shape similarity', '房屋大小相似度': 'Footprint size similarity',

@@ -1,3 +1,4 @@
+import { matchingLandIds } from '../fill/matching-land.js';
 import { polygonCentroid } from '../../building/src/geometry.mjs';
 import { FillClient } from '../fill/client.js';
 import {
@@ -563,9 +564,11 @@ export function installFillTool(api) {
           throw Error('生成结果包含已锁定的图层：' + locked.map((id) => category(id)?.name || id).join('、'));
       }
       const created = [];
+      const duplicates = type === 'land' ? matchingLandIds(project, result.rings) : [];
+      const appendOnly = !regenerate && !duplicates.length;
       const applied = api.edit(
         () => {
-          if (regenerate) removeFeatures(project, regenerate.ids);
+          if (!appendOnly) removeFeatures(project, [...(regenerate?.ids || []), ...duplicates]);
           if (type === 'scatter') {
             for (const [pointIndex, point] of result.scatter.entries()) {
               const feature = addFeature(
@@ -647,10 +650,10 @@ export function installFillTool(api) {
           api.select([]);
         },
         type === 'scatter' ? '散布设施' : type === 'land' ? '智能填充用地' : regenerate ? '重新生成建筑' : '生成建筑',
-        { appendOnly: !regenerate },
+        { appendOnly },
       );
       if (applied === false) throw Error('生成结果未写入，请重试');
-      if (!regenerate) client.reuseAfterAppend(project, rev, api.getRevision(), mapScale, created);
+      if (appendOnly) client.reuseAfterAppend(project, rev, api.getRevision(), mapScale, created);
       if (type === 'scatter' && !scatterAll() && !['bank', 'crossing', 'mall', 'department_store'].includes(id))
         client.reuseAfterPointEdit(project, api.getRevision());
       lastBatch = {
@@ -688,7 +691,7 @@ export function installFillTool(api) {
         type === 'scatter'
           ? `已散布 ${created.length} 个设施${zoomNote}`
           : type === 'land'
-            ? '已填充用地'
+            ? (duplicates.length ? '填充的用地与既有用地完全相同' : '已填充用地')
             : `${regenerate ? '已重新生成' : '已生成'} ${created.length} 栋建筑`;
       status(message);
       api.notify(message);
