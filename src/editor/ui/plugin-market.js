@@ -3,7 +3,41 @@ import { locale } from './i18n.js';
 import { friendlyError } from '../plugins/runtime.js';
 
 const L = (zh, en) => (locale() === 'en' ? en : zh);
+const AGREEMENT_TITLE = 'OFMP 插件市场协议';
+const AGREEMENT_PARAGRAPHS = [
+  '1.当您安装、启用、加载插件，或点击同意、实际使用插件功能时，即视为您同意本协议。',
+  '2.OFMP 插件框架及官方插件不会设计恶意损害用户财产或信息的逻辑；框架会在安装/启用时提示插件声明的权限与能力。第三方插件的安全性、功能与行为需用户自行确认。',
+  '3.本协议仅规范插件框架的加载、运行接口和责任边界，不替代具体插件的使用协议。插件具体功能、联网行为、数据处理和联机方式，请以插件自身说明为准，由用户自行确认。',
+  '4.第三方插件通常由开发者发布在 GitHub 等平台，OFMP 不托管、不审核、不背书。用户安装前应自行查看来源、权限声明、许可证和仓库信息。',
+  '5.插件框架及插件功能可能为测试性质，按现状提供。非官方第三方插件造成的任何损失，OFMP 不承担责任；官方插件造成的问题，OFMP 尽合理努力协助恢复，但不承诺无限责任。',
+  '6.使用插件前请自行备份本地 .ofmp 项目文件。禁止利用插件框架 API 恶意破坏文件、窃取信息、绕过权限或攻击网络，违者框架可限制加载或禁用。',
+  '7.协议更新将在软件内公示，继续使用视为接受；停用或卸载插件即终止对应使用关系。',
+  '8.本协议目前没有完善的内容由 OFMP 创作者自行解释，若有争议请联系创作者或在 GitHub 提交 issue。',
+  '9.本协议最终解释权归 OFMP 创作者所有。',
+  '协议更新日期：2027-01-01',
+
+];
 let activeMarket = null;
+
+function versionParts(value) {
+  const text = String(value ?? '').trim();
+  const core = text.split(/[-+]/)[0];
+  if (!/^\d+(\.\d+)*$/.test(core)) return null;
+  return core.split('.').map(part => Number(part));
+}
+
+function compareVersions(left, right) {
+  const a = versionParts(left);
+  const b = versionParts(right);
+  if (!a || !b) return 0;
+  const length = Math.max(a.length, b.length);
+  for (let index = 0; index < length; index += 1) {
+    const x = a[index] ?? 0;
+    const y = b[index] ?? 0;
+    if (x !== y) return x > y ? 1 : -1;
+  }
+  return 0;
+}
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -33,9 +67,9 @@ function statusFor(plugin) {
 }
 
 export function showPluginMarket(runtime) {
-  if (activeMarket?.drawer?.isConnected) {
+  if (activeMarket?.panel?.isConnected) {
     activeMarket.focus?.();
-    return activeMarket.drawer;
+    return activeMarket.panel;
   }
 
   const emptySnapshot = {
@@ -64,28 +98,30 @@ export function showPluginMarket(runtime) {
     installing: null,
     storeError: null,
     storeNotice: null,
+    agreement: { loading: true, snapshot: null, error: null, viewing: false, accepting: false, saveError: null },
   };
 
   const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const layer = node('div', 'plugin-market-layer');
-  const scrim = node('div', 'plugin-market-scrim');
-  scrim.setAttribute('aria-hidden', 'true');
 
-  const drawer = document.createElement('aside');
-  drawer.id = 'pluginMarketDrawer';
-  drawer.className = 'plugin-market-drawer';
-  drawer.setAttribute('role', 'dialog');
-  drawer.setAttribute('aria-modal', 'true');
-  drawer.setAttribute('aria-labelledby', 'pluginMarketTitle');
-  drawer.tabIndex = -1;
-  drawer.dataset.noTranslate = '';
+  const panel = document.createElement('section');
+  panel.id = 'pluginMarketPanel';
+  panel.className = 'plugin-market-panel';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-modal', 'true');
+  panel.setAttribute('aria-labelledby', 'pluginMarketTitle');
+  panel.tabIndex = -1;
+  panel.dataset.noTranslate = '';
 
   const header = node('div', 'dialog-heading');
   const heading = node('h2', '', L('插件市场', 'Plugin market'));
   heading.id = 'pluginMarketTitle';
+  const headerActions = node('div', 'pm-header-actions');
+  const termsButton = makeButton(L('插件市场协议', 'Plugin market agreement'), 'pm-button pm-agreement-button', () => openAgreement());
   const closeButton = androidButton('pluginMarketClose', L('关闭', 'Close'), 'close', () => closeMarket());
   closeButton.classList.add('dialog-close');
-  header.append(heading, closeButton);
+  headerActions.append(termsButton, closeButton);
+  header.append(heading, headerActions);
 
   const body = node('div', 'plugin-market-body');
   const tabs = node('div', 'plugin-market-tabs');
@@ -106,11 +142,15 @@ export function showPluginMarket(runtime) {
   storePanel.setAttribute('role', 'tabpanel');
   storePanel.hidden = true;
   body.append(tabs, localPanel, storePanel);
-  drawer.append(header, body);
-  layer.append(scrim, drawer);
+  const updateBanner = node('div', 'pm-update-banner');
+  updateBanner.hidden = true;
+  const agreementOverlay = node('div', 'pm-agreement-overlay');
+  agreementOverlay.hidden = true;
+  panel.append(header, updateBanner, body, agreementOverlay);
+  layer.append(panel);
   document.body.append(layer);
 
-  activeMarket = { drawer, focus: () => drawer.focus({ preventScroll: true }) };
+  activeMarket = { panel, focus: () => panel.focus({ preventScroll: true }) };
   let unsubscribe = null;
   let closing = false;
 
@@ -125,7 +165,7 @@ export function showPluginMarket(runtime) {
     if (closing) return;
     closing = true;
     cleanup();
-    if (activeMarket?.drawer === drawer) activeMarket = null;
+    if (activeMarket?.panel === panel) activeMarket = null;
     layer.classList.remove('open');
     layer.inert = true;
     if (previouslyFocused?.isConnected) previouslyFocused.focus({ preventScroll: true });
@@ -134,31 +174,126 @@ export function showPluginMarket(runtime) {
     else setTimeout(remove, 230);
   }
 
+  function agreementAccepted() {
+    const snapshot = state.agreement.snapshot;
+    return Boolean(snapshot && Number.isFinite(snapshot.version) && Number.isFinite(snapshot.acceptedVersion) &&
+      snapshot.acceptedVersion >= snapshot.version);
+  }
+
+  function agreementVisible() {
+    return !agreementAccepted() || Boolean(state.agreement.viewing);
+  }
+
+  function focusAgreementCard() {
+    const card = agreementOverlay.querySelector('.pm-agreement-card');
+    if (card) card.focus({ preventScroll: true });
+  }
+
+  function openAgreement() {
+    if (!agreementAccepted()) return;
+    state.agreement.viewing = true;
+    render();
+    focusAgreementCard();
+  }
+
+  function closeAgreementView() {
+    state.agreement.viewing = false;
+    render();
+    termsButton.focus({ preventScroll: true });
+  }
+
+  async function loadAgreement() {
+    if (state.agreement.loading && state.agreement.snapshot) return;
+    state.agreement.loading = true;
+    state.agreement.error = null;
+    render();
+    try {
+      if (typeof runtime?.agreementGet !== 'function') {
+        throw new Error(L('插件运行时未初始化', 'Plugin runtime is not initialized'));
+      }
+      const result = await runtime.agreementGet();
+      if (!layer.isConnected || closing) return;
+      if (!result || typeof result !== 'object') {
+        throw new Error(L('无法读取插件市场协议状态', 'Could not read the plugin market agreement state'));
+      }
+      state.agreement.snapshot = result;
+    } catch (error) {
+      if (layer.isConnected && !closing) state.agreement.error = errorText(error);
+    } finally {
+      state.agreement.loading = false;
+      if (layer.isConnected && !closing) {
+        render();
+        if (!agreementAccepted()) focusAgreementCard();
+        else if (agreementVisible()) focusAgreementCard();
+        if (agreementAccepted() && !state.store.loaded && !state.store.loading) void loadStore();
+      }
+    }
+  }
+
+  async function acceptAgreement() {
+    if (state.agreement.accepting) return;
+    state.agreement.accepting = true;
+    state.agreement.saveError = null;
+    render();
+    try {
+      if (typeof runtime?.agreementAccept !== 'function') {
+        throw new Error(L('插件运行时未初始化', 'Plugin runtime is not initialized'));
+      }
+      const snapshot = await runtime.agreementAccept();
+      if (!snapshot || typeof snapshot !== 'object') {
+        throw new Error(L('无法保存插件市场协议状态', 'Could not save the plugin market agreement state'));
+      }
+      state.agreement.snapshot = snapshot;
+      state.agreement.viewing = false;
+      state.agreement.error = null;
+      if (!layer.isConnected || closing) return;
+      render();
+      termsButton.focus({ preventScroll: true });
+      if (!state.store.loaded && !state.store.loading) void loadStore();
+    } catch (error) {
+      state.agreement.saveError = errorText(error);
+    } finally {
+      state.agreement.accepting = false;
+      if (layer.isConnected && !closing) {
+        render();
+        if (!agreementAccepted()) focusAgreementCard();
+      }
+    }
+  }
+
   function onKeyDown(event) {
     const target = event.target instanceof Element ? event.target : null;
     if (event.key === 'Escape') {
       if (event.defaultPrevented || target?.closest('dialog[open], .popup-menu')) return;
       event.preventDefault();
       event.stopPropagation();
-      closeMarket();
+      if (agreementVisible()) {
+        if (agreementAccepted() && state.agreement.viewing) closeAgreementView();
+        else closeMarket();
+      } else {
+        closeMarket();
+      }
       return;
     }
     if (event.key !== 'Tab' || target?.closest('dialog[open], .popup-menu')) return;
-    const focusables = [...drawer.querySelectorAll(
+    const overlayVisible = agreementVisible();
+    const scope = overlayVisible ? agreementOverlay : panel;
+    const focusables = [...scope.querySelectorAll(
       'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
     )].filter(element => element.getClientRects().length > 0);
     if (!focusables.length) {
       event.preventDefault();
-      drawer.focus({ preventScroll: true });
+      if (overlayVisible) focusAgreementCard();
+      else panel.focus({ preventScroll: true });
       return;
     }
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
     const active = document.activeElement;
-    if (!drawer.contains(active)) {
+    if (!scope.contains(active) || !focusables.includes(active)) {
       event.preventDefault();
       (event.shiftKey ? last : first).focus();
-    } else if (event.shiftKey && (active === first || active === drawer)) {
+    } else if (event.shiftKey && active === first) {
       event.preventDefault();
       last.focus();
     } else if (!event.shiftKey && active === last) {
@@ -167,11 +302,30 @@ export function showPluginMarket(runtime) {
     }
   }
 
-  function updateTabs() {
+  function availableUpdates() {
+    const entries = Array.isArray(state.store.data?.catalog?.plugins) ? state.store.data.catalog.plugins : [];
+    const plugins = Array.isArray(state.data.plugins) ? state.data.plugins : [];
+    const updates = [];
+    for (const plugin of plugins) {
+      if (!plugin.valid) continue;
+      const entry = entries.find(item => item.id === plugin.id);
+      if (!entry || !entry.installable) continue;
+      if (compareVersions(entry.version, plugin.version) > 0) updates.push({ plugin, entry });
+    }
+    return updates;
+  }
+
+  function updateTabs(updates) {
     heading.textContent = L('插件市场', 'Plugin market');
     closeButton.setAttribute('aria-label', L('关闭', 'Close'));
+    termsButton.textContent = L('插件市场协议', 'Plugin market agreement');
     localTab.textContent = L('本地插件', 'Local plugins') + ' (' + (state.data.plugins?.length || 0) + ')';
-    storeTab.textContent = L('插件商店', 'Plugin store');
+    storeTab.replaceChildren(document.createTextNode(L('插件商店', 'Plugin store')));
+    if (updates.length) {
+      const count = node('span', 'pm-tab-count', String(updates.length));
+      count.setAttribute('aria-label', L(updates.length + ' 个更新', updates.length + ' updates'));
+      storeTab.append(count);
+    }
     for (const [tab, id] of [[localTab, 'local'], [storeTab, 'store']]) {
       const selected = state.view === id;
       tab.classList.toggle('active', selected);
@@ -181,15 +335,115 @@ export function showPluginMarket(runtime) {
     storePanel.hidden = state.view !== 'store';
   }
 
+  function renderUpdateBanner(updates) {
+    if (!updates.length) {
+      updateBanner.hidden = true;
+      updateBanner.replaceChildren();
+      return;
+    }
+    updateBanner.hidden = false;
+    const first = updates[0];
+    const text = updates.length === 1
+      ? L(
+        (first.plugin.name || first.plugin.id) + ' 可更新：v' + first.plugin.version + ' → v' + first.entry.version + '。',
+        (first.plugin.name || first.plugin.id) + ' can be updated: v' + first.plugin.version + ' → v' + first.entry.version + '.',
+      )
+      : L(
+        updates.length + ' 个插件可更新（包括 ' + (first.plugin.name || first.plugin.id) + '）。',
+        updates.length + ' plugins can be updated (including ' + (first.plugin.name || first.plugin.id) + ').',
+      );
+    updateBanner.replaceChildren(
+      node('span', 'pm-update-text', text),
+      makeButton(L('查看更新', 'View updates'), 'pm-button primary', () => setView('store')),
+    );
+    updateBanner.title = updates
+      .map(({ plugin, entry }) => (plugin.name || plugin.id) + ' v' + plugin.version + ' → v' + entry.version)
+      .join('\n');
+  }
+
+  function renderAgreement() {
+    const visible = agreementVisible();
+    const hadFocus = visible && agreementOverlay.contains(document.activeElement);
+    agreementOverlay.hidden = !visible;
+    header.inert = visible;
+    body.inert = visible;
+    updateBanner.inert = visible;
+    agreementOverlay.replaceChildren();
+    if (!visible) {
+      agreementOverlay.removeAttribute('role');
+      agreementOverlay.removeAttribute('aria-modal');
+      agreementOverlay.removeAttribute('aria-labelledby');
+      agreementOverlay.removeAttribute('aria-describedby');
+      return;
+    }
+    const accepted = agreementAccepted();
+    agreementOverlay.setAttribute('role', accepted ? 'dialog' : 'alertdialog');
+    agreementOverlay.setAttribute('aria-modal', 'true');
+    agreementOverlay.setAttribute('aria-labelledby', 'pmAgreementTitle');
+    agreementOverlay.setAttribute('aria-describedby', 'pmAgreementText');
+
+    const card = node('div', 'pm-agreement-card');
+    card.tabIndex = -1;
+    const title = node('h3', 'pm-agreement-title', AGREEMENT_TITLE);
+    title.id = 'pmAgreementTitle';
+    const text = node('div', 'pm-agreement-text');
+    text.id = 'pmAgreementText';
+    for (const paragraph of AGREEMENT_PARAGRAPHS) text.append(node('p', '', paragraph));
+    card.append(title, text);
+
+    const loading = state.agreement.loading && !state.agreement.snapshot;
+    const loadError = state.agreement.error && !state.agreement.snapshot;
+    if (loading) {
+      card.append(node('p', 'pm-hint', L('正在加载协议状态…', 'Loading agreement status…')));
+    } else if (loadError) {
+      card.append(node('p', 'pm-error', state.agreement.error));
+    } else if (!accepted) {
+      card.append(node('p', 'pm-hint', L(
+        '请阅读并同意以上协议后继续使用插件市场。',
+        'Read and accept the agreement to continue using the plugin market.',
+      )));
+      if (state.agreement.saveError) card.append(node('p', 'pm-error', state.agreement.saveError));
+    }
+
+    const footer = node('div', 'pm-agreement-actions');
+    if (loading) {
+      // No actions while the persisted agreement state is loading.
+    } else if (loadError) {
+      footer.append(
+        makeButton(L('重试', 'Retry'), 'pm-button primary', () => void loadAgreement()),
+        makeButton(L('关闭', 'Close'), 'pm-button', () => closeMarket()),
+      );
+    } else if (!accepted) {
+      footer.append(
+        makeButton(L('暂不使用', 'Not now'), 'pm-button', () => closeMarket(), { disabled: state.agreement.accepting }),
+        makeButton(
+          state.agreement.accepting ? L('同意中…', 'Accepting…') : L('同意并继续', 'Agree and continue'),
+          'pm-button primary',
+          () => void acceptAgreement(),
+          { disabled: state.agreement.accepting },
+        ),
+      );
+    } else {
+      footer.append(makeButton(L('关闭', 'Close'), 'pm-button primary', () => closeAgreementView()));
+    }
+    if (footer.childNodes.length) card.append(footer);
+    agreementOverlay.append(card);
+    if (hadFocus) card.focus({ preventScroll: true });
+  }
+
   function render() {
-    if (!layer.isConnected) return;
-    updateTabs();
+    if (!layer.isConnected || closing) return;
+    const updates = availableUpdates();
+    updateTabs(updates);
+    renderUpdateBanner(updates);
+    renderAgreement();
     if (state.view === 'local') renderLocal();
     else renderStore();
   }
 
   function setView(view) {
     if (state.view === view) return;
+    if (view === 'store' && !agreementAccepted()) return;
     state.view = view;
     state.localError = null;
     state.localNotice = null;
@@ -278,7 +532,8 @@ export function showPluginMarket(runtime) {
 
   function pluginCard(plugin) {
     const status = statusFor(plugin);
-    const card = node('article', 'pm-card pm-card-' + status.name);
+    const update = availableUpdates().find(item => item.plugin.id === plugin.id) || null;
+    const card = node('article', 'pm-card pm-card-' + status.name + (update ? ' pm-card-update' : ''));
     card.dataset.pluginId = plugin.id;
     const top = node('div', 'pm-card-top');
     const title = node('div', 'pm-card-title');
@@ -286,6 +541,11 @@ export function showPluginMarket(runtime) {
     title.append(name);
     if (plugin.version) title.append(node('span', 'pm-version', 'v' + plugin.version));
     title.append(node('span', 'pm-badge pm-badge-' + status.name, status.text));
+    if (update) {
+      const badge = node('span', 'pm-badge pm-badge-update', L('可更新 v', 'Update v') + update.entry.version);
+      badge.title = L('插件商店版本 v', 'Store version v') + update.entry.version;
+      title.append(badge);
+    }
     top.append(title);
 
     const busy = state.busy.has('toggle:' + plugin.id);
@@ -443,13 +703,19 @@ export function showPluginMarket(runtime) {
     const localSame = localPlugins.filter(plugin => plugin.id === entry.id);
     const installed = localSame.find(plugin => plugin.valid) || null;
     const broken = localSame.find(plugin => !plugin.valid) || null;
-    const sameVersion = installed && installed.version === entry.version;
+    const updateAvailable = Boolean(installed && compareVersions(entry.version, installed.version) > 0);
     const card = node('article', 'pm-card pm-store-card');
     card.dataset.storePluginId = entry.id;
     const top = node('div', 'pm-card-top');
     const title = node('div', 'pm-card-title');
     title.append(node('strong', 'pm-name', entry.name || entry.id), node('span', 'pm-version', 'v' + entry.version));
-    if (installed) title.append(node('span', 'pm-badge pm-badge-installed', sameVersion ? L('已安装', 'Installed') : L('可更新', 'Update available')));
+    if (installed) {
+      title.append(node(
+        'span',
+        'pm-badge ' + (updateAvailable ? 'pm-badge-update' : 'pm-badge-installed'),
+        updateAvailable ? L('可更新', 'Update available') : L('已安装', 'Installed'),
+      ));
+    }
     if (!entry.installable) title.append(node('span', 'pm-badge pm-badge-invalid', L('不可安装', 'Not installable')));
     top.append(title);
     card.append(top);
@@ -468,16 +734,16 @@ export function showPluginMarket(runtime) {
     const installing = state.installing === entry.id;
     const label = installing
       ? L('正在安装…', 'Installing…')
-      : installed && sameVersion
-        ? L('重新安装', 'Reinstall')
+      : updateAvailable
+        ? L('更新', 'Update')
         : installed
-          ? L('更新', 'Update')
+          ? L('重新安装', 'Reinstall')
           : L('安装', 'Install');
     actions.append(makeButton(label, 'pm-button primary', () => installPlugin(entry), {
       disabled: !entry.installable || Boolean(state.installing) || Boolean(broken),
       title: entry.installable === false ? (entry.error || '') : L('下载并安装到 Local-plugin', 'Download and install into Local-plugin'),
     }));
-    if (installed && !sameVersion) actions.append(node('span', 'pm-hint', L('已安装 v', 'Installed v') + installed.version));
+    if (updateAvailable) actions.append(node('span', 'pm-hint', L('已安装 v', 'Installed v') + installed.version));
     card.append(actions);
     return card;
   }
@@ -583,11 +849,11 @@ export function showPluginMarket(runtime) {
   const onLocale = () => render();
   document.addEventListener('ofmp:localechange', onLocale);
   document.addEventListener('keydown', onKeyDown, true);
-  scrim.addEventListener('click', closeMarket);
 
   render();
   layer.getBoundingClientRect();
   layer.classList.add('open');
-  drawer.focus({ preventScroll: true });
-  return drawer;
+  panel.focus({ preventScroll: true });
+  void loadAgreement();
+  return panel;
 }
