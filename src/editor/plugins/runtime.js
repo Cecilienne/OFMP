@@ -726,6 +726,14 @@ export function installPluginRuntime(options = {}) {
     return invokeBridge(desktop, 'pluginSetStoreSource', url);
   }
 
+  function agreementGet() {
+    return invokeBridge(desktop, 'pluginAgreementGet');
+  }
+
+  function agreementAccept() {
+    return invokeBridge(desktop, 'pluginAgreementAccept');
+  }
+
   function openFolder() {
     return invokeBridge(desktop, 'pluginOpenFolder');
   }
@@ -836,6 +844,8 @@ export function installPluginRuntime(options = {}) {
     install,
     store,
     setStoreSource,
+    agreementGet,
+    agreementAccept,
     openFolder,
     snapshot,
     info,

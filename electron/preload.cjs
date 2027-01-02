@@ -53,6 +53,8 @@ contextBridge.exposeInMainWorld('desktop', {
   pluginStore: () => ipcRenderer.invoke('plugins:store'),
   pluginSetStoreSource: (url) => ipcRenderer.invoke('plugins:set-store-source', url),
   pluginInstall: (id) => ipcRenderer.invoke('plugins:install', id),
+  pluginAgreementGet: () => ipcRenderer.invoke('plugins:agreement-get'),
+  pluginAgreementAccept: () => ipcRenderer.invoke('plugins:agreement-accept'),
   pluginStorageGet: (id, key) => ipcRenderer.invoke('plugins:storage-get', id, key),
   pluginStorageSet: (id, key, value) => ipcRenderer.invoke('plugins:storage-set', id, key, value),
   pluginStorageRemove: (id, key) => ipcRenderer.invoke('plugins:storage-remove', id, key),
