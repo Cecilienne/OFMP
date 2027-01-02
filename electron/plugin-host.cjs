@@ -10,6 +10,7 @@ const crypto = require('node:crypto');
 const zlib = require('node:zlib');
 
 const PLUGIN_API_VERSION = 1;
+const PLUGIN_AGREEMENT_VERSION = 1;
 const MANIFEST_FILE = 'plugin.json';
 const LOCAL_PLUGIN_FOLDER = 'Local-plugin';
 const PLUGIN_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,62}[a-z0-9]$/;
@@ -569,8 +570,16 @@ function createPluginHost(options) {
     } catch (error) {
       if (!error || error.code !== 'ENOENT') console.warn('[ofmp plugins] Could not read plugin state:', messageOf(error));
     }
-    const clean = { enabled: {}, storeSource: '', storage: {}, aiConfig: null };
+    const clean = { enabled: {}, storeSource: '', storage: {}, aiConfig: null, agreement: null };
     if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      if (raw.agreement && typeof raw.agreement === 'object' && !Array.isArray(raw.agreement)) {
+        const version = raw.agreement.version;
+        const acceptedAt = raw.agreement.acceptedAt;
+        if (Number.isInteger(version) && version >= 1 && typeof acceptedAt === 'string' &&
+            acceptedAt.length > 0 && acceptedAt.length <= 64 && Number.isFinite(Date.parse(acceptedAt))) {
+          clean.agreement = { version, acceptedAt };
+        }
+      }
       if (raw.aiConfig && typeof raw.aiConfig === 'object' && !Array.isArray(raw.aiConfig)) {
         try { clean.aiConfig = normalizeSharedAiConfig(raw.aiConfig); } catch { /* ignore invalid persisted AI config */ }
       }
@@ -612,6 +621,14 @@ function createPluginHost(options) {
       await fs.rm(temp, { force: true }).catch(() => {});
       throw error;
     }
+  }
+
+  function agreementSnapshot() {
+    return {
+      version: PLUGIN_AGREEMENT_VERSION,
+      acceptedVersion: state.agreement ? state.agreement.version : 0,
+      acceptedAt: state.agreement ? state.agreement.acceptedAt : null,
+    };
   }
 
   async function scanInternal() {
@@ -916,6 +933,22 @@ function createPluginHost(options) {
       return runExclusive(() => installInternal(id));
     },
 
+    agreementGet() {
+      return runExclusive(async () => {
+        await loadState();
+        return agreementSnapshot();
+      });
+    },
+
+    agreementAccept() {
+      return runExclusive(async () => {
+        await loadState();
+        state.agreement = { version: PLUGIN_AGREEMENT_VERSION, acceptedAt: new Date().toISOString() };
+        await saveState();
+        return agreementSnapshot();
+      });
+    },
+
     httpRequest(id, request, requestId) {
       if (typeof id !== 'string' || !PLUGIN_ID_PATTERN.test(id)) throw new Error('Invalid plugin id');
       if (requestId !== undefined && (typeof requestId !== 'string' || !HTTP_REQUEST_ID_PATTERN.test(requestId))) {
@@ -1069,6 +1102,7 @@ function createPluginHost(options) {
 module.exports = {
   createPluginHost,
   PLUGIN_API_VERSION,
+  PLUGIN_AGREEMENT_VERSION,
   MAX_COMMANDS,
   PLUGIN_ID_PATTERN,
   _test: {
